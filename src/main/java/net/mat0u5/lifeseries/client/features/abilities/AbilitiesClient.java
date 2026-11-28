@@ -39,6 +39,8 @@ public class AbilitiesClient {
 	private static final FontDescription ICONS = new FontDescription.Resource(IdentifierHelper.lifeseries("icons"));
 	//?}
 	private static final double HEALTH_VISION_DISTANCE_SQ = 4096; // Vanilla name tag distance
+	@Nullable
+	public static Entity healthOnlyEntity; // Used in <= 1.21
 
 	public record ActiveAbility(Abilities ability, int hearts) {}
 	public record HeartTexture(Identifier texture, int width, int height) {}

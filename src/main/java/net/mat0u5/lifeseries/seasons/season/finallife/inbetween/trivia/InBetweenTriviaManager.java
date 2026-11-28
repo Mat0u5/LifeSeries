@@ -71,7 +71,7 @@ public class InBetweenTriviaManager {
 
 	public static void tick(ServerPlayer player, InBetweenInstance inBetween) {
 		if (player == null || inBetween == null) return;
-		if (inBetween.triviaTicks >= FIREWORK_FACE || !hasTrivia(inBetween.deathNumber)) return;
+		if (inBetween.triviaTicks >= FIREWORK_FACE || !inBetween.hasTrivia()) return;
 		if (inBetween.triviaTicks < 0) {
 			if (inBetween.loadedTicks < INTRO_DELAY && inBetween.age < INTRO_TIMEOUT) return;
 			ModifiableSound.FINALLIFE_TRIVIA_INTRO.play(player, 0.7f, 1);

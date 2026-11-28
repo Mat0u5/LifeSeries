@@ -47,6 +47,7 @@
     "NbtUtilsMixin",
     "OwnableEntityMixin",
     "PlayerAccessor",
+    "PlayerAdvancementsMixin",
     "PlayerDataStorageMixin",
     "PlayerLikeEntityMixin",
     "PlayerListRespawnMixin",

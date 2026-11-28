@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.utils.interfaces.IPlayerManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.PlayerDataStorage;
@@ -15,7 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if > 1.20 {
 import net.minecraft.server.network.CommonListenerCookie;
@@ -70,6 +73,14 @@ public abstract class PlayerManagerMixin implements IPlayerManager {
         }
         else if (!FinalLifeBoogeymanManager.overwriteConnectionMessage(player, true)) {
             PlayerUtils.broadcastToVisiblePlayers(player, message);
+        }
+    }
+
+    @Inject(method = "broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Z)V", at = @At("HEAD"), cancellable = true)
+    private void hideAdvancement(Component message, boolean overlay, CallbackInfo ci) {
+        if (!FinalLifeBoogeymanManager.hideAdvancementMessage) return;
+        if (message.getContents() instanceof TranslatableContents contents && contents.getKey().startsWith("chat.type.advancement.")) {
+            ci.cancel();
         }
     }
 

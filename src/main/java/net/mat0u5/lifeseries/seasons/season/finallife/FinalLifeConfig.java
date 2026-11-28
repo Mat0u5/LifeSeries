@@ -101,6 +101,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls whether the boogeyman has a permanent speed effect.")
 			.setNew(true)
 			.group("season.boogeyman");
+	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_SPAWN = ConfigurableValue.register(this, "final_life_boogeyman_enter_inbetween_spawn", true)
+			.name("Enter In-Between after Spawning")
+			.description("Controls whether the boogeyman enters the in-between after they spawn in.")
+			.setNew(true)
+			.group("season.boogeyman");
+	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH = ConfigurableValue.register(this, "final_life_boogeyman_enter_inbetween_death", true)
+			.name("Enter In-Between after Death")
+			.description("Controls whether the boogeyman enters the in-between after dying.")
+			.setNew(true)
+			.group("season.boogeyman");
 
 	public final ConfigurableValue<Boolean> IN_BETWEEN = ConfigurableValue.register(this, "in_between", true)
 			.name("The In-Between")

@@ -28,7 +28,7 @@ public class InBetweenSounds {
 	}
 
 	private boolean hasTrivia() {
-		return InBetweenTriviaManager.hasTrivia(inBetween.deathNumber);
+		return inBetween.hasTrivia();
 	}
 
 	private boolean isNearChoices(ServerPlayer player) {
@@ -43,7 +43,7 @@ public class InBetweenSounds {
 		List<String> sounds = new ArrayList<>();
 		if (!trivia || backgroundSoundStarted) sounds.add("background");
 		if (!trivia) sounds.add("background_whisper");
-		int whispers = getWhisperDeath(inBetween.deathNumber);
+		int whispers = getWhisperDeath(inBetween.deathNumber, trivia);
 		if (whispers > 0) sounds.add("whispers;" + whispers);
 		SimplePackets.IN_BETWEEN_SOUNDS.sendToClient(sounds, player);
 	}
@@ -52,9 +52,8 @@ public class InBetweenSounds {
 		SimplePackets.IN_BETWEEN_SOUNDS.sendToClient(List.of(), player);
 	}
 
-	private static int getWhisperDeath(int deathNumber) {
+	private static int getWhisperDeath(int deathNumber, boolean trivia) {
 		if (deathNumber <= WHISPER_DEATHS) return Math.max(1, deathNumber);
-		boolean trivia = InBetweenTriviaManager.hasTrivia(deathNumber);
 		for (int death = WHISPER_DEATHS; death >= 1; death--) {
 			if (InBetweenTriviaManager.hasTrivia(death) == trivia) return death;
 		}

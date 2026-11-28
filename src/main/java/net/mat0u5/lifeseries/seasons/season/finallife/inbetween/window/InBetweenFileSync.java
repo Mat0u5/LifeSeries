@@ -148,7 +148,7 @@ public class InBetweenFileSync {
 
 	private static List<InBetweenMemory> getNeededMemories(ServerPlayer player, List<InBetweenMemory> memories) {
 		InBetweenInstance instance = InBetweenManager.getInstance(player);
-		if (instance != null) return filterCurrentMemories(memories, instance.deathNumber);
+		if (instance != null) return instance.isPlayerBoogeyman ? List.of() : filterCurrentMemories(memories, instance.deathNumber);
 		int deaths = InBetweenManager.getDeaths(player);
 		Set<InBetweenMemory> needed = new LinkedHashSet<>(filterCurrentMemories(memories, deaths + 1));
 		needed.addAll(filterCurrentMemories(memories, deaths));
