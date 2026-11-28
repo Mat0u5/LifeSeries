@@ -102,6 +102,12 @@ public class FinalLife extends Season {
 		return true;
 	}
 	@Override
+	public void addSessionActions() {
+		super.addSessionActions();
+		finalLifeBoogeymanManager.addSessionActions();
+	}
+
+	@Override
 	public void sessionEnd() {
 		finalLifeBoogeymanManager.onSessionEnd();
 		super.sessionEnd();

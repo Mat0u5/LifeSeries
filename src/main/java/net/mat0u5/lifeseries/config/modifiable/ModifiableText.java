@@ -89,6 +89,7 @@ public enum ModifiableText {
     ,SESSION_ACTION_ASSIGN_LIVES("Assign lives if necessary")
     ,SESSION_ACTION_RANDOM_TP("Random teleport distribution")
     ,SESSION_ACTION_ASSIGN_SOULMATES(Seasons.DOUBLE_LIFE, "Assign Soulmates if necessary")
+    ,SESSION_ACTION_FINALLIFE_BOOGEYMAN_SPAWN(Seasons.FINAL_LIFE, "Spawn the Boogeyman")
     ,SESSION_ACTION_TASKS(Seasons.SECRET_LIFE, "Assign Tasks")
     ,SESSION_ACTION_WILDCARD(Seasons.WILD_LIFE, "Activate Wildcard")
     ,SESSION_ACTION_ENTRY_LONG(Formatted.LOOSELY_STYLED,"§7- {} §f[{}]", List.of("action name", "trigger time"))

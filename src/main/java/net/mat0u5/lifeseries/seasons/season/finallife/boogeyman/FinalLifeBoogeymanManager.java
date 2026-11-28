@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.session.SessionAction;
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
@@ -15,6 +16,7 @@ import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.player.ProfileManager;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.events.EventResult;
+import net.mat0u5.matlib.utils.other.Time;
 import net.mat0u5.matlib.utils.other.Triple;
 import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.mat0u5.matlib.utils.player.PlayerReference;
@@ -43,6 +45,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
+import static net.mat0u5.lifeseries.LifeSeries.currentSession;
 import static net.mat0u5.lifeseries.LifeSeries.livesManager;
 
 //? if <= 26.1 {
@@ -65,6 +68,7 @@ public class FinalLifeBoogeymanManager {
 	public static boolean hideAdvancementMessage = false;
 	public final ConfigRef<Boolean> IN_BETWEEN_ON_SPAWN = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_SPAWN);
 	public final ConfigRef<Boolean> IN_BETWEEN_ON_DEATH = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH);
+	public final ConfigRef<Double> SPAWN_MINUTE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE);
 	public final ConfigRef<Boolean> BOOGEYMAN_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN);
 	public final ConfigRef<List<String>> BOOGEYMAN_LIST = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_LIST);
 	public final ConfigRef<Boolean> BOOGEYMAN_HIDE_IN_TAB = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_IN_TAB);
@@ -159,6 +163,20 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	public void onSessionStart() {
+		if (SPAWN_MINUTE.get() <= 0) spawnDeadBoogeymen();
+	}
+
+	public void addSessionActions() {
+		if (!isEnabled() || SPAWN_MINUTE.get() <= 0) return; // If = 0, session start already spawned them in.
+		currentSession.addSessionAction(new SessionAction(Time.minutes(SPAWN_MINUTE.get()), ModifiableText.SESSION_ACTION_FINALLIFE_BOOGEYMAN_SPAWN.getString()) {
+			@Override
+			public void trigger() {
+				spawnDeadBoogeymen();
+			}
+		});
+	}
+
+	public void spawnDeadBoogeymen() {
 		//? if <= 1.20.2 {
         /*for (Score entry : ScoreboardUtils.getScores(SCOREBOARD_NAME)) {
             String uuid = entry.getOwner();

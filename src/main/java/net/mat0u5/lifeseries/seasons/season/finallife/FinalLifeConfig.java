@@ -111,6 +111,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls whether the boogeyman enters the in-between after dying.")
 			.setNew(true)
 			.group("season.boogeyman");
+	public final ConfigurableValue<Double> FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE = ConfigurableValue.register(this, "final_life_boogeyman_spawn_minute", 30.0, ConfigTypes.MINUTES)
+			.name("Boogeyman Spawn Time")
+			.description("The number of minutes (in the session) after which the boogeyman is spawned in (put into survival).")
+			.setNew(true)
+			.group("season.boogeyman");
 
 	public final ConfigurableValue<Boolean> IN_BETWEEN = ConfigurableValue.register(this, "in_between", true)
 			.name("The In-Between")
