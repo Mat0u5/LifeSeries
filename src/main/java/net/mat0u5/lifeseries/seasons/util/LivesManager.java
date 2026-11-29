@@ -689,6 +689,10 @@ public class LivesManager {
 
     public boolean canChangeLives(ServerPlayer player) {
         if (isExcludedFromLivesSystem(player)) return false;
+        return canChangeLivesNoExclusions(player);
+    }
+
+    public boolean canChangeLivesNoExclusions(ServerPlayer player) {
         if (ONLY_CHANGE_LIVES_IN_SESSION.get() && currentSession != null && !AdvancedDeathsManager.hasQueuedDeath(player)) {
             return currentSession.statusStarted();
         }

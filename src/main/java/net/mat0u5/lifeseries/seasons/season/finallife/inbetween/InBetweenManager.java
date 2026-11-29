@@ -56,6 +56,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 //?}
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
+import static net.mat0u5.lifeseries.LifeSeries.livesManager;
 import static net.mat0u5.matlib.MatLib.server;
 
 public class InBetweenManager {
@@ -109,10 +110,10 @@ public class InBetweenManager {
 	public static boolean shouldEnterAfterDeath(ServerPlayer player) {
 		if (!isFinalLife() || !ENABLED.get()) return false;
 		if (getLevel() == null) return false;
+		if (!livesManager.canChangeLivesNoExclusions(player)) return false;
 		IPlayer pl = (IPlayer) player;
 		if (pl.ls$isWatcher()) return false;
 		if (!pl.ls$hasAssignedLives() || !pl.ls$isAlive()) return false;
-		if (currentSeason instanceof FinalLife finalLife && finalLife.finalLifeBoogeymanManager.isBoogeyman(player)) return false; //TODO this might not be correct
 		return true;
 	}
 
