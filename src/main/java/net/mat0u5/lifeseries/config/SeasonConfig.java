@@ -359,7 +359,7 @@ public class SeasonConfig extends DefaultConfigValues {
             List<String> info = new ArrayList<>();
             info.add(type);
             info.add(question.getQuestion());
-            info.add(String.valueOf(question.getCorrectAnswerIndex()));
+            info.add(TriviaQuestion.joinCorrectAnswerIndexes(question.getCorrectAnswers()));
             info.add(question.hasPlayer() ? question.getPlayer() : ""); // Optional player target
             info.addAll(question.getAnswers());
             result.add(new DynamicEntry(

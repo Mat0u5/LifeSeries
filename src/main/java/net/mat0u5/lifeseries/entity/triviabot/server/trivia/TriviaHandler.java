@@ -74,7 +74,7 @@ public abstract class TriviaHandler {
         if (bot.level().isClientSide()) return false;
         if (bot.submittedAnswer()) return false;
         bot.setSubmittedAnswer(true);
-        if (answer == question.getCorrectAnswerIndex()) {
+        if (question.isCorrectAnswer(answer)) {
             answeredCorrect();
         }
         else {

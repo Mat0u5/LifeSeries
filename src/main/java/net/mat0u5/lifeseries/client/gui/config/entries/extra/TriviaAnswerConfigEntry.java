@@ -11,11 +11,17 @@ import net.mat0u5.matlib.config.type.ConfigType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+//? if <= 1.21.6
+//import net.minecraft.client.gui.screens.Screen;
+//? if >= 1.21.9
+import net.minecraft.client.Minecraft;
 //? if >= 1.21.9
 import net.minecraft.client.input.*;
 
@@ -50,6 +56,7 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
         setCorrectButton = Button.builder(Component.nullToEmpty("✔"), this::setCorrect)
                 .bounds(0, 0, 16, 16)
                 .build();
+        setCorrectButton.setTooltip(Tooltip.create(Component.literal("Set as the correct answer.\nHold CTRL to select multiple answers, or to unselect them.")));
     }
 
     @Override
@@ -62,9 +69,9 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
 
         setCorrectButton.setX(currentX);
         setCorrectButton.setY(y+2);
+        setCorrectButton.active = !isCorrect || isControlDown();
         //~ renames_26_1_volatile
         setCorrectButton.extractRenderState(context, mouseX, mouseY, tickDelta);
-        setCorrectButton.active = !isCorrect;
         currentX += setCorrectButton.getWidth() + 5;
 
         textField.setY(y+1);
@@ -79,7 +86,20 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
         markChanged();
     }
 
+    private static boolean isControlDown() {
+        //? if <= 1.21.6 {
+        /*return Screen.hasControlDown();
+        *///?} else {
+        return Minecraft.getInstance().hasControlDown();
+        //?}
+    }
+
     public void setCorrect(Button button) {
+        if (isControlDown()) {
+            isCorrect = !isCorrect;
+            markChanged();
+            return;
+        }
         if (isCorrect) return;
         for (ConfigEntry entry : getSisterEntries()) {
             if (entry instanceof TriviaAnswerConfigEntry answerConfigEntry) {
@@ -100,9 +120,10 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
 
     @Override
     public void deleteEntry(Button button) {
-        boolean needsToMakeOtherCorrect = isCorrect;
+        List<ModifiableListEntry> sisterEntries = getSisterEntries();
+        boolean needsToMakeOtherCorrect = isCorrect && sisterEntries.stream().noneMatch(entry -> entry instanceof TriviaAnswerConfigEntry answerConfigEntry && answerConfigEntry.isCorrect);
         int answerIndex = 0;
-        for (ConfigEntry entry : getSisterEntries()) {
+        for (ConfigEntry entry : sisterEntries) {
             answerIndex++;
             if (entry instanceof TriviaAnswerConfigEntry answerConfigEntry) {
                 answerConfigEntry.answerIndex = answerIndex;
@@ -120,7 +141,7 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
         ConfigEntry newEntry = super.preventZeroEntries();
         if (newEntry != null) {
             if (newEntry instanceof TriviaAnswerConfigEntry answerConfigEntry) {
-                answerConfigEntry.isCorrect = true;
+                answerConfigEntry.isCorrect = isCorrect;
                 answerConfigEntry.answerIndex = 1;
             }
         }

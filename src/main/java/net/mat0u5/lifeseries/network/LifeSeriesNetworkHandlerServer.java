@@ -388,18 +388,19 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
                 List<TriviaQuestion> triviaQuestions = new ArrayList<>();
                 for (String questionStr : payload.value()) {
                     try {
-                        // question~~~correct answer index~~~player (opt)~~~answers...
+                        // question~~~correct answer indexes (comma separated, can be empty)~~~player (opt)~~~answers...
                         if (!questionStr.contains("~~~")) continue;
                         String[] splitQuestion = questionStr.split("~~~");
                         if (splitQuestion.length < 4) continue;
                         String questionText = splitQuestion[0];
-                        int correctAnswerIndex = Integer.parseInt(splitQuestion[1]);
+                        List<Integer> correctAnswers = TriviaQuestion.parseCorrectAnswerIndexes(splitQuestion[1]);
+                        correctAnswers.replaceAll(index -> index-1);
                         String playerName = splitQuestion[2];
                         List<String> answers = new ArrayList<>();
                         for (int i = 3; i < splitQuestion.length; i++) {
                             answers.add(splitQuestion[i]);
                         }
-                        triviaQuestions.add(new TriviaQuestion(questionText, answers, correctAnswerIndex-1, playerName));
+                        triviaQuestions.add(new TriviaQuestion(questionText, answers, correctAnswers, playerName));
                     }catch(Exception e) {}
                 }
                 TriviaQuestionManager manager = null;

@@ -132,7 +132,7 @@
 	{
 		"question": "In Last Life, Lizzie had 3 wolves. Identify one of the two incorrect names here.",
 		"answers": ["Troll", "Ogre", "Dragon", "Taxes", "Gas-Prices"],
-		"correct_answer_index": 0
+		"correct_answer_index": [0, 4]
 	},
 	{
 		"question": "Who stole Scar's llama \"Pizza\" in Third Life?",

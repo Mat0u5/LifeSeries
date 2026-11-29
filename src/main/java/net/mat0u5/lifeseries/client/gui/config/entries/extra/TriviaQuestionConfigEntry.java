@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.client.config.LifeSeriesConfigGuiClient;
 import net.mat0u5.lifeseries.config.LifeSeriesConfigTypes;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.TriviaQuestion;
 import net.mat0u5.matlib.client.gui.config.ConfigScreen;
 import net.mat0u5.matlib.client.gui.config.entries.ConfigEntry;
 import net.mat0u5.matlib.client.gui.config.entries.EmptyConfigEntry;
@@ -384,7 +385,7 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
         for (int i = 1; i <= getAnswerEntries().size(); i++) {
             answers.add("Answer #"+i);
         }
-        TriviaQuestionConfigEntry newEntry = getEntry(inboundGuiEntry, child.triviaType, "Placeholder Question", 0, "", answers);
+        TriviaQuestionConfigEntry newEntry = getEntry(inboundGuiEntry, child.triviaType, "Placeholder Question", List.of(0), "", answers);
         newEntry.setScreen(this.screen);
         return newEntry;
     }
@@ -410,18 +411,18 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
         List<String> args = new ArrayList<>(guiEntry.args);
         String triviaType = args.remove(0);
         String question = args.remove(0);
-        int correctAnswerIndex = Integer.parseInt(args.remove(0));
+        List<Integer> correctAnswers = TriviaQuestion.parseCorrectAnswerIndexes(args.remove(0));
         String player = args.remove(0);
-        return getEntry(guiEntry, triviaType, question, correctAnswerIndex, player, args);
+        return getEntry(guiEntry, triviaType, question, correctAnswers, player, args);
     }
 
-    public static TriviaQuestionConfigEntry getEntry(ConfigGuiEntry base, String triviaType, String question, int correctAnswerIndex, String player, List<String> answers) {
+    public static TriviaQuestionConfigEntry getEntry(ConfigGuiEntry base, String triviaType, String question, List<Integer> correctAnswers, String player, List<String> answers) {
         String id = "dynamic_trivia_entry_"+ UUID.randomUUID();
         List<ConfigEntry> childEntries = new ArrayList<>();
         int answerIndex = 0;
         for (String answerText : answers) {
             answerIndex++;
-            TriviaAnswerConfigEntry answerEntry = new TriviaAnswerConfigEntry(LifeSeriesConfigGuiClient.copyWithKey(base, id+"_ans"+answerIndex), answerText, answerIndex, (answerIndex-1) == correctAnswerIndex);
+            TriviaAnswerConfigEntry answerEntry = new TriviaAnswerConfigEntry(LifeSeriesConfigGuiClient.copyWithKey(base, id+"_ans"+answerIndex), answerText, answerIndex, correctAnswers.contains(answerIndex-1));
             childEntries.add(answerEntry);
         }
         return new TriviaQuestionConfigEntry(LifeSeriesConfigGuiClient.copyWithKey(base, id), question, triviaType, player, childEntries);
@@ -453,17 +454,17 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
         for (ModifiableListEntry entry : allTriviaQuestions) {
             if (entry instanceof TriviaQuestionConfigEntry questionConfigEntry) {
                 if (questionConfigEntry.sentToServer) return Optional.empty();
-                int correctAnswerIndex = 1;
+                List<Integer> correctAnswers = new ArrayList<>();
                 List<String> answers = new ArrayList<>();
                 for (TriviaAnswerConfigEntry answerConfigEntry : questionConfigEntry.getAnswerEntries()) {
                     answers.add(removeIllegal(answerConfigEntry.text));
                     if (answerConfigEntry.isCorrect) {
-                        correctAnswerIndex = answerConfigEntry.answerIndex;
+                        correctAnswers.add(answers.size());
                     }
                 }
                 String questionText = removeIllegal(questionConfigEntry.child.text);
                 String player = removeIllegal(questionConfigEntry.child.getPlayer());
-                list.add(questionText + "~~~" + correctAnswerIndex + "~~~" + player + "~~~" + String.join("~~~", answers));
+                list.add(questionText + "~~~" + TriviaQuestion.joinCorrectAnswerIndexes(correctAnswers) + "~~~" + player + "~~~" + String.join("~~~", answers));
             }
         }
         sentToServer = true;
