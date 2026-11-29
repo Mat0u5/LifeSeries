@@ -102,6 +102,11 @@ public class SubInManager {
         String targetProfileName = getName(getSubstitutedPlayer(player.getUUID()));
         if (targetProfileName == null) return;
 
+        Integer subInLives = livesManager.getScoreLives(targetProfileName);
+        if (!CHANGE_NAME.get() && ProfileManager.hasChangedName(player) && subInLives != null) {
+            livesManager.setScore(getName(getSubstituterOriginal(player.getUUID())), subInLives);
+        }
+
         ProfileManager.ProfileChange skinChange = CHANGE_SKIN.get() ? ProfileManager.ProfileChange.set(targetProfileName) : ProfileManager.ProfileChange.original();
         ProfileManager.ProfileChange nameChange = CHANGE_NAME.get() ? ProfileManager.ProfileChange.set(targetProfileName) : ProfileManager.ProfileChange.original();
         ProfileManager.modifyProfile(player, skinChange, nameChange);
@@ -238,6 +243,11 @@ public class SubInManager {
         GameProfile profile = getSubstitutingPlayer(uuid);
         if (profile == null) return null;
         return getId(profile);
+    }
+
+    public static String getLivesName(ServerPlayer player) {
+        GameProfile target = CHANGE_NAME.get() ? getSubstitutedPlayer(player.getUUID()) : null;
+        return target != null ? getName(target) : player.getScoreboardName();
     }
 
     public static UUID getOrSub(ServerPlayer player) {
