@@ -30,6 +30,7 @@
     "ItemEntityAccessor",
     "ItemEntityMixin",
     "ItemMixin",
+    "ItemStackAccessor",
     "ItemStackMixin",
     "LivingEntityMixin",
     "MannequinAccessor",
