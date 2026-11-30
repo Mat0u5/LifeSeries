@@ -415,7 +415,7 @@ public class LivesManager {
     public Integer getPlayerLives(ServerPlayer player) {
         if (player == null) return null;
         if (isWatcher(player)) return null;
-        return ScoreboardUtils.getScore(player, SCOREBOARD_NAME);
+        return ScoreboardUtils.getScore(SubInManager.getLivesName(player), SCOREBOARD_NAME);
     }
 
     public boolean hasAssignedLives(ServerPlayer player) {
@@ -440,7 +440,7 @@ public class LivesManager {
 
     public void resetPlayerLife(ServerPlayer player) {
         boolean livesChanged = ((IPlayer) player).ls$getLives() != null;
-        ScoreboardUtils.resetScore(player, SCOREBOARD_NAME);
+        ScoreboardUtils.resetScore(SubInManager.getLivesName(player), SCOREBOARD_NAME);
         currentSeason.reloadPlayerTeam(player);
         currentSeason.assignDefaultLives(player);
 
@@ -494,7 +494,7 @@ public class LivesManager {
         int lives = currentLives + amount;
         if (lives < 0) lives = 0;
         SessionTranscript.addRecordIfMissing(player);
-        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(player, SCOREBOARD_NAME, lives);
+        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(SubInManager.getLivesName(player), SCOREBOARD_NAME, lives);
     }
 
     public void receiveLifeFromOtherPlayer(Component playerName, ServerPlayer target, boolean isRevive) {
@@ -522,7 +522,7 @@ public class LivesManager {
         Integer livesBefore = getPlayerLives(player);
         boolean livesChanged = !Objects.equals(lives, livesBefore);
         SessionTranscript.addRecordIfMissing(player);
-        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(player, SCOREBOARD_NAME, lives);
+        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(SubInManager.getLivesName(player), SCOREBOARD_NAME, lives);
         if (lives <= 0 && !ignoreFinalDeath) {
             playerLostAllLives(player, livesBefore);
         }

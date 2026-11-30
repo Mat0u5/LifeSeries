@@ -1,15 +1,57 @@
 package net.mat0u5.lifeseries.resources.datapack;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
+import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.resource.ResourceHandler;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+
+//? if <= 1.21 {
+/*import net.minecraft.util.GsonHelper;
+*///?} else if <= 1.21.5 {
+/*import com.google.gson.JsonParser;
+*///?} else {
+import net.minecraft.util.StrictJsonParser;
+//?}
+//? if <= 1.20
+//import net.minecraft.world.level.storage.loot.LootDataType;
+//? if <= 1.20 && forge {
+/*import net.mat0u5.matlib.utils.other.IdentifierHelper;
+import net.minecraftforge.common.ForgeHooks;
+*///?}
+//? if >= 1.20.2
+import com.mojang.serialization.JsonOps;
+//? if >= 1.20.5
+import net.minecraft.resources.RegistryOps;
+//? if >= 26.3 {
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+
+import java.util.Optional;
+//?}
 
 public class DynamicDatapackManager {
     private static final String CONFIG_TABLE_TRIVIA = "./config/lifeseries/wildlife/trivia_reward_loottable_"+DatapackManager.getMinecraftVersion()+".json";
@@ -44,6 +86,8 @@ public class DynamicDatapackManager {
     private static final String DATAPACK_TABLE_TASK = DATAPACK_LOOTTABLE+"/task_reward_loottable.json";
     private static final String DATAPACK_TABLE_TASK_HARD = DATAPACK_LOOTTABLE+"/task_reward_loottable_hard.json";
     private static final String DATAPACK_TABLE_TASK_RED = DATAPACK_LOOTTABLE+"/task_reward_loottable_red.json";
+
+    private static final List<String> lootTableErrors = new ArrayList<>();
 
     public static void onServerStarted(MinecraftServer server) {
         createDatapack(server);
@@ -91,28 +135,114 @@ public class DynamicDatapackManager {
 
         File configTaskHard = new File(CONFIG_TABLE_TASK_HARD);
         File configTaskRed = new File(CONFIG_TABLE_TASK_RED);
+        lootTableErrors.clear();
         try {
-            Files.copy(configTrivia.toPath(), datapackFolder.resolve(DATAPACK_TABLE_TRIVIA), StandardCopyOption.REPLACE_EXISTING);
-            Files.copy(configNiceLifeTrivia.toPath(), datapackFolder.resolve(DATAPACK_TABLE_NICELIFE_TRIVIA), StandardCopyOption.REPLACE_EXISTING);
-            Files.copy(configFinalLifeTrivia1.toPath(), datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA1), StandardCopyOption.REPLACE_EXISTING);
-            Files.copy(configFinalLifeTrivia2.toPath(), datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA2), StandardCopyOption.REPLACE_EXISTING);
-            Files.copy(configFinalLifeTrivia3.toPath(), datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA3), StandardCopyOption.REPLACE_EXISTING);
-            Files.copy(configTask.toPath(), datapackFolder.resolve(DATAPACK_TABLE_TASK), StandardCopyOption.REPLACE_EXISTING);
-            if (configTaskHard.exists()) {
-                Files.copy(configTaskHard.toPath(), datapackFolder.resolve(DATAPACK_TABLE_TASK_HARD), StandardCopyOption.REPLACE_EXISTING);
-            }
-            else {
-                Files.deleteIfExists(datapackFolder.resolve(DATAPACK_TABLE_TASK_HARD));
-            }
-            if (configTaskRed.exists()) {
-                Files.copy(configTaskRed.toPath(), datapackFolder.resolve(DATAPACK_TABLE_TASK_RED), StandardCopyOption.REPLACE_EXISTING);
-            }
-            else {
-                Files.deleteIfExists(datapackFolder.resolve(DATAPACK_TABLE_TASK_RED));
-            }
+            copyTable(server, configTrivia, datapackFolder.resolve(DATAPACK_TABLE_TRIVIA), LOCAL_TABLE_TRIVIA);
+			copyTable(server, configNiceLifeTrivia, datapackFolder.resolve(DATAPACK_TABLE_NICELIFE_TRIVIA), LOCAL_TABLE_NICELIFE_TRIVIA);
+			copyTable(server, configFinalLifeTrivia1, datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA1), LOCAL_TABLE_FINALLIFE_TRIVIA1);
+			copyTable(server, configFinalLifeTrivia2, datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA2), LOCAL_TABLE_FINALLIFE_TRIVIA2);
+			copyTable(server, configFinalLifeTrivia3, datapackFolder.resolve(DATAPACK_TABLE_FINALLIFE_TRIVIA3), LOCAL_TABLE_FINALLIFE_TRIVIA3);
+            copyTable(server, configTask, datapackFolder.resolve(DATAPACK_TABLE_TASK), LOCAL_TABLE_TASK);
+            copyTable(server, configTaskHard, datapackFolder.resolve(DATAPACK_TABLE_TASK_HARD), null);
+            copyTable(server, configTaskRed, datapackFolder.resolve(DATAPACK_TABLE_TASK_RED), null);
         } catch (Exception e) {
             e.printStackTrace();
             LifeSeries.LOGGER.error("Error copying loot tables: {}", e.getMessage());
+        }
+    }
+
+    private static void copyTable(MinecraftServer server, File config, Path target, String bundledTable) throws IOException {
+        if (bundledTable == null && !config.exists()) {
+            Files.deleteIfExists(target);
+            return;
+        }
+        String error = getLootTableError(server, config.toPath());
+        if (error != null) {
+            String replacement = "The previous version";
+            if (!Files.exists(target) || getLootTableError(server, target) != null) {
+                if (bundledTable != null) {
+                    replacement = "The default loot table";
+                    new ResourceHandler().copyBundledSingleFile(bundledTable, target, true);
+                }
+                else {
+                    replacement = "An empty loot table";
+                    Files.writeString(target, "{}");
+                }
+            }
+            LifeSeries.LOGGER.error("[CONFIG] Invalid loot table {}: {}", config.getPath(), error);
+            String message = "§c[CONFIG] Invalid loot table " + config.getPath() + ". " + replacement + " will be used instead. Read console for error info.";
+            lootTableErrors.add(message);
+            PlayerUtils.broadcastMessageToAdmins(Component.nullToEmpty(message));
+            return;
+        }
+        Files.copy(config.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    private static String getLootTableError(MinecraftServer server, Path file) {
+        try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
+            //? if <= 1.21 {
+            /*JsonElement json = GsonHelper.parse(reader);
+            *///?} else if <= 1.21.5 {
+            /*JsonElement json = JsonParser.parseReader(reader);
+            *///?} else {
+            JsonElement json = StrictJsonParser.parse(reader);
+            //?}
+            return parseLootTable(server, json);
+        } catch (JsonParseException e) {
+            return e.getMessage();
+        } catch (Exception e) {
+            return e.toString();
+        }
+    }
+
+    private static String parseLootTable(MinecraftServer server, JsonElement json) {
+        //? if <= 1.20 && forge {
+        /*ForgeHooks.loadLootTable(LootDataType.TABLE.parser(), IdentifierHelper.of("lifeseriesdynamic", "validation"), json, true);
+        return null;
+        *///?} else if <= 1.20 {
+        /*LootDataType.TABLE.parser().fromJson(json, LootTable.class);
+        return null;
+        *///?} else if <= 1.20.3 {
+        /*return LootTable.CODEC.parse(JsonOps.INSTANCE, json).error().map(error -> error.message()).orElse(null);
+        *///?} else if <= 26.2 {
+        /*return LootTable.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, server.registryAccess()), json).error().map(error -> error.message()).orElse(null);
+        *///?} else {
+        return LootTable.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, createLookup(server)), json).error().map(error -> error.message()).orElse(null);
+        //?}
+    }
+
+    //? if >= 26.3 {
+    private static RegistryOps.RegistryInfoLookup createLookup(MinecraftServer server) {
+        HolderLookup.Provider registries = server.reloadableRegistries().lookup();
+        Path lootTables = server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(DATAPACK_LOOTTABLE);
+        HolderGetter<LootTable> loaded = registries.lookupOrThrow(Registries.LOOT_TABLE);
+        HolderGetter<LootTable> loadedAndDynamic = new HolderGetter<>() {
+            @Override
+            public Optional<Holder.Reference<LootTable>> get(ResourceKey<LootTable> key) {
+                if (!key.identifier().getNamespace().equals("lifeseriesdynamic")) return loaded.get(key);
+                if (!Files.exists(lootTables.resolve(key.identifier().getPath() + ".json"))) return Optional.empty();
+                return Optional.of(Holder.Reference.createStandAlone(this, key));
+            }
+
+            @Override
+            public Optional<HolderSet.Named<LootTable>> get(TagKey<LootTable> tag) {
+                return loaded.get(tag);
+            }
+        };
+        return new RegistryOps.RegistryInfoLookup() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+                if (key.equals(Registries.LOOT_TABLE)) return Optional.of((HolderGetter<T>) loadedAndDynamic);
+                return registries.lookup(key).map(lookup -> (HolderGetter<T>) lookup);
+            }
+        };
+    }
+    //?}
+
+    public static void sendLootTableErrors(ServerPlayer player) {
+        for (String error : lootTableErrors) {
+            player.sendSystemMessage(Component.nullToEmpty(error));
         }
     }
 

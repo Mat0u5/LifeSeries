@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.events;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.resources.datapack.DatapackManager;
+import net.mat0u5.lifeseries.resources.datapack.DynamicDatapackManager;
 import net.mat0u5.lifeseries.seasons.boogeyman.advanceddeaths.AdvancedDeathsManager;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
@@ -21,6 +22,7 @@ import net.mat0u5.lifeseries.seasons.util.WatcherManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.LifeSkinsManager;
+import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.player.ProfileManager;
@@ -73,6 +75,7 @@ public class Events {
     public static void onReloadEnd(MinecraftServer server, CloseableResourceManager resourceManager, boolean success) {
         if (LifeSeries.modDisabled()) return;
         if (!LifeSeries.isLogicalSide()) return;
+        if (!success) return; // Prevents infinite looping.
         DatapackManager.onReloadEnd();
     }
 
@@ -99,6 +102,7 @@ public class Events {
             TaskScheduler.scheduleTask(10, () -> PlayerUtils.resendCommandTree(ref.get()));
             MorphManager.onPlayerDisconnect(player);
             MorphManager.syncToPlayer(player);
+            if (PermissionManager.isAdmin(player)) DynamicDatapackManager.sendLootTableErrors(player);
         } catch(Exception e) {e.printStackTrace();}
     }
 

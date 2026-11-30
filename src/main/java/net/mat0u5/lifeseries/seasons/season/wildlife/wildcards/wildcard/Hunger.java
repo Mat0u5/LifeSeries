@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard;
 
+import net.mat0u5.lifeseries.mixin.ItemStackAccessor;
 import net.mat0u5.lifeseries.seasons.season.wildlife.WildLifeConfig;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
@@ -39,7 +40,6 @@ import static net.mat0u5.lifeseries.LifeSeries.currentSession;
 
 //? if >= 1.20.5 {
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 //?}
@@ -244,25 +244,21 @@ public class Hunger extends Wildcard {
     }
 
     public static void updateInventory(ServerPlayer player) {
+        //? if >= 1.20.5 {
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
             if (stack.isEmpty()) continue;
 
-            //? if < 1.20.5 {
-            //ItemStack newItem = stack.copy();
-            //?} else {
             stack.set(DataComponents.FOOD, stack.getPrototype().get(DataComponents.FOOD));
             //? if >= 1.21.2 {
             stack.set(DataComponents.CONSUMABLE, stack.getPrototype().get(DataComponents.CONSUMABLE));
              //?}
 
-            DataComponentPatch changes = stack.getComponentsPatch();
-            ItemStack newItem = new ItemStack(stack.getItem(), stack.getCount());
-            newItem.applyComponentsAndValidate(changes);
-            //?}
-            inventory.setItem(i, newItem);
+            PatchedDataComponentMap components = PatchedDataComponentMap.fromPatch(stack.getPrototype(), stack.getComponentsPatch());
+            ((ItemStackAccessor) (Object) stack).ls$setComponents(components);
         }
+        //?}
 
         PlayerUtils.updatePlayerInventory(player);
     }
