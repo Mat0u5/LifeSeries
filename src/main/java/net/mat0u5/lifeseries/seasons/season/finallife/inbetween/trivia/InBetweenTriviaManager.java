@@ -74,7 +74,7 @@ public class InBetweenTriviaManager {
 		if (inBetween.triviaTicks >= FIREWORK_FACE || !inBetween.hasTrivia()) return;
 		if (inBetween.triviaTicks < 0) {
 			if (inBetween.loadedTicks < INTRO_DELAY && inBetween.age < INTRO_TIMEOUT) return;
-			ModifiableSound.FINALLIFE_TRIVIA_INTRO.play(player, 0.7f, 1);
+			ModifiableSound.FINALLIFE_TRIVIA_INTRO.play(InBetweenManager.withSoulmate(player), 0.7f, 1);
 		}
 		inBetween.triviaTicks++;
 		if (inBetween.triviaTicks == LIGHTS_ON) inBetween.triviaPos = pickSpawnPos(player, inBetween);
@@ -109,7 +109,7 @@ public class InBetweenTriviaManager {
 	}
 
 	public static void sendPacketInfo(ServerPlayer player, String... values) {
-		SimplePackets.IN_BETWEEN_TRIVIA.sendToClient(List.of(values), player);
+		SimplePackets.IN_BETWEEN_TRIVIA.sendToClient(List.of(values), InBetweenManager.withSoulmate(player));
 	}
 
 	private static Vec3 pickSpawnPos(ServerPlayer player, InBetweenInstance inBetween) {
@@ -136,7 +136,7 @@ public class InBetweenTriviaManager {
 		if (inBetween.triviaTicks < 0) return;
 		ServerPlayer player = PlayerUtils.getPlayer(inBetween.playerUUID);
 		if (player == null) return;
-		if (inBetween.triviaTicks < BOT_SPAWN) SimplePackets.STOP_TRIVIA_SOUNDS.sendToClient(player);
+		if (inBetween.triviaTicks < BOT_SPAWN) SimplePackets.STOP_TRIVIA_SOUNDS.sendToClient(InBetweenManager.withSoulmate(player));
 		sendPacketInfo(player, "stop");
 	}
 

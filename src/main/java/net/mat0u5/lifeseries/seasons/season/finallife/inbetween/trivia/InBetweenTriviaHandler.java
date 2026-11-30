@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.entity.triviabot.server.trivia.TriviaHandler;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.TriviaQuestion;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
@@ -144,7 +145,7 @@ public class InBetweenTriviaHandler extends TriviaHandler {
 	@Override
 	public void startTrivia(ServerPlayer boundPlayer) {
 		if (!bot.interactedWith()) {
-			ModifiableSound.FINALLIFE_TRIVIA_INTRO.stop(boundPlayer);
+			InBetweenManager.withSoulmate(boundPlayer).forEach(ModifiableSound.FINALLIFE_TRIVIA_INTRO::stop);
 		}
 		super.startTrivia(boundPlayer);
 	}

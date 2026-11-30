@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
 import net.mat0u5.lifeseries.client.features.abilities.AirJumpClient;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenEffectsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenMemoryCache;
@@ -142,6 +143,7 @@ public class ClientEvents {
                 tryTripleJump(player);
                 AirJumpClient.tick(player);
                 DashClient.tick(player);
+                SummonClient.tick(player);
                 checkOnGroundFor(player);
                 InBetweenEffectsClient.tick(player);
                 InBetweenWindowsClient.tick(player);

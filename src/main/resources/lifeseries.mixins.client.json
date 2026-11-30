@@ -31,6 +31,7 @@
     "GameRendererMixin",
     "GuiAccessor",
     "GuiMixin",
+    "HumanoidModelMixin",
     "InBedChatScreenAccessor",
     "InBedChatScreenMixin",
     "IntegratedServerMixin",

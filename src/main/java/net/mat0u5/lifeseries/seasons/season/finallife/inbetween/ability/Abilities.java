@@ -33,8 +33,8 @@ public enum Abilities {
 	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", ChatFormatting.DARK_RED, PASSIVE, "Your model and hitbox are slightly smaller and harder to hit. ", "")
 	//?}
 	,SNAIL_PROTECT(EmptyAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", ChatFormatting.DARK_RED, ACTIVE, "Unknown", "") //TODO description + color
-	,SOULMATE(EmptyAbility::new, AbilityIcon.custom("soulmate"), "???", ChatFormatting.DARK_RED, RED, "???", "§ePress [{}] to activate")
 	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, PASSIVE, "Permanent Speed I", "")
+	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", ChatFormatting.DARK_RED, RED, "???", "§ePress [{}] to activate")
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, ACTIVE, "Unknown", "") //TODO description + color
 
 	//,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, ACTIVE, "Unknown", "")
@@ -92,8 +92,8 @@ public enum Abilities {
 			case SMALLER -> config.ABILITY_SMALLER_ENABLED;
 			//?}
 			case SNAIL_PROTECT -> config.ABILITY_SNAIL_PROTECT_ENABLED;
-			case SOULMATE -> config.ABILITY_SOULMATE_ENABLED;
 			case SPEED -> config.ABILITY_SPEED_ENABLED;
+			case SUMMON -> config.ABILITY_SUMMON_ENABLED;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_ENABLED;
 			default -> null;
 		};
@@ -124,8 +124,8 @@ public enum Abilities {
 			case SMALLER -> config.ABILITY_SMALLER_HEARTS;
 			//?}
 			case SNAIL_PROTECT -> config.ABILITY_SNAIL_PROTECT_HEARTS;
-			case SOULMATE -> config.ABILITY_SOULMATE_HEARTS;
 			case SPEED -> config.ABILITY_SPEED_HEARTS;
+			case SUMMON -> config.ABILITY_SUMMON_HEARTS;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_HEARTS;
 			default -> null;
 		};

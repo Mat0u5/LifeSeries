@@ -14,6 +14,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetwee
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoiceManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoices;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.sound.InBetweenSounds;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
@@ -28,6 +29,7 @@ import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -118,18 +120,40 @@ public class InBetweenManager {
 	}
 
 	public static boolean hasInBetweenInstance(ServerPlayer player) {
-		return player != null && instances.containsKey(player.getUUID());
+		return getInstance(player) != null;
 	}
 
 	@Nullable
 	public static InBetweenInstance getInstance(ServerPlayer player) {
-		return player == null ? null : instances.get(player.getUUID());
+		// Summoned players are in the same instance as their sumoners
+		if (player == null) return null;
+		return instances.get(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()));
+	}
+
+	public static List<ServerPlayer> withSoulmate(ServerPlayer player) {
+		ServerPlayer soulmate = SummonAbility.getSoulmate(player.getUUID());
+		return isInInBetween(soulmate) ? List.of(player, soulmate) : List.of(player);
+	}
+
+	private static void exitSoulmateFromInBetween(UUID uuid) {
+		ServerPlayer soulmate = SummonAbility.getSoulmate(uuid);
+		if (soulmate == null) return;
+		if (soulmate.isAlive() && isInInBetween(soulmate)) {
+			exitInBetween(soulmate,null);
+		}
+	}
+
+	private static void forceRespawnPlayer(ServerPlayer player) {
+		if (player == null || player.isAlive()) return;
+		player.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
 	}
 
 	public static void onPlayerRespawn(ServerPlayer player) {
 		boolean prepared = preparedRespawns.remove(player.getUUID());
 		if (hasInBetweenInstance(player) && isInInBetween(player)) {
-			if (prepared) onEnteredInBetween(player, instances.get(player.getUUID()));
+			if (prepared) {
+				onEnteredInBetween(player, getInstance(player));
+			}
 			return;
 		}
 		// Fallback, in case the instant respawn failed
@@ -142,7 +166,7 @@ public class InBetweenManager {
 		PlayerReference ref = PlayerReference.of(originalPlayer);
 		TaskScheduler.scheduleTask(1, () -> {
 			ServerPlayer player = ref.get();
-			if (player == null || !isInInBetween(player) || hasInBetweenInstance(player)) return;
+			if (player == null || !isInInBetween(player) || instances.containsKey(player.getUUID())) return;
 			if (!isFinalLife() || !ENABLED.get() || player.isSpectator() || !enterInBetween(player)) {
 				exitInBetween(player, null);
 			}
@@ -202,9 +226,12 @@ public class InBetweenManager {
 	public static InBetweenInstance prepareInBetweenInstance(ServerPlayer deadPlayer) {
 		if (!shouldEnterAfterDeath(deadPlayer)) return null;
 		discardInstance(deadPlayer); // In case there already was one
+		if (SummonAbility.isSummoned(deadPlayer.getUUID())) {
+			// No waiting for them to click respawn.
+			forceRespawnPlayer(PlayerUtils.getPlayer(SummonAbility.getUUIDOrSummonerUUID(deadPlayer.getUUID())));
+		}
 		InBetweenInstance instance = createInstance(deadPlayer);
 		if (instance == null) return null;
-		instances.put(deadPlayer.getUUID(), instance);
 		preparedRespawns.add(deadPlayer.getUUID());
 		startEnterTransition(deadPlayer);
 		return instance;
@@ -212,6 +239,9 @@ public class InBetweenManager {
 
 	@Nullable
 	private static InBetweenInstance createInstance(ServerPlayer player) {
+		if (SummonAbility.isSummoned(player.getUUID())) {
+			return getInstance(player);
+		}
 		ServerLevel level = getLevel();
 		if (level == null) {
 			LifeSeries.LOGGER.error("[In-Between] Dimension not found.");
@@ -228,6 +258,7 @@ public class InBetweenManager {
 			return null;
 		}
 		instance.inBetweenBuilder.build();
+		instances.put(player.getUUID(), instance);
 		return instance;
 	}
 
@@ -249,8 +280,6 @@ public class InBetweenManager {
 	public static boolean enterInBetween(ServerPlayer player) {
 		InBetweenInstance instance = createInstance(player);
 		if (instance == null) return false;
-		UUID uuid = player.getUUID();
-		instances.put(uuid, instance);
 
 		player.resetFallDistance();
 		player.setDeltaMovement(Vec3.ZERO);
@@ -270,11 +299,21 @@ public class InBetweenManager {
 		sendPathYaw(player, instance);
 		InBetweenFileSync.updatePlayer(player);
 		playDimensionTransition(player, ModifiableSound.FINALLIFE_INBETWEEN_ENTER);
+
+		ServerPlayer soulmate = SummonAbility.getSoulmate(player.getUUID());
+		if (soulmate == null || isInInBetween(soulmate) || soulmate.isSpectator()) return;
+		if (soulmate.isAlive()) {
+			enterInBetween(soulmate);
+		}
+		else {
+			PlayerReference ref = PlayerReference.of(soulmate);
+			TaskScheduler.scheduleTask(1, () -> forceRespawnPlayer(ref.get()));
+		}
 	}
 
 	// Received from the client once the in-between is visible after loading
 	public static void onClientLoaded(ServerPlayer player) {
-		InBetweenInstance instance = getInstance(player);
+		InBetweenInstance instance = instances.get(player.getUUID());
 		if (instance != null && instance.loadedTicks < 0 && isInInBetween(player)) instance.loadedTicks = 0;
 	}
 
@@ -320,6 +359,7 @@ public class InBetweenManager {
 		}
 		playDimensionTransition(player);
 		FinalLifeBoogeymanManager.onExitInBetween(player);
+		exitSoulmateFromInBetween(uuid);
 	}
 
 	public static void discardInstance(ServerPlayer player) {
@@ -336,6 +376,7 @@ public class InBetweenManager {
 		InBetweenInstance instance = instances.remove(uuid);
 		if (instance != null) {
 			instance.destroy();
+			exitSoulmateFromInBetween(uuid);
 		}
 		InBetweenTriviaManager.onInstanceDiscarded(uuid);
 	}
@@ -433,12 +474,12 @@ public class InBetweenManager {
 	}
 
 	public static void onChoiceEntered(ServerPlayer player) {
-		SimplePackets.IN_BETWEEN_TRANSITION.sendToClient("swallow", player);
-		ModifiableSound.FINALLIFE_DIMENSION_LEAVE.play(player, 0.25f, 1);
+		SimplePackets.IN_BETWEEN_TRANSITION.sendToClient("swallow", withSoulmate(player));
+		ModifiableSound.FINALLIFE_DIMENSION_LEAVE.play(withSoulmate(player), 0.25f, 1);
 	}
 
 	public static void onChoiceLeft(ServerPlayer player) {
-		SimplePackets.IN_BETWEEN_TRANSITION.sendToClient("unswallow", player);
-		ModifiableSound.FINALLIFE_DIMENSION_LEAVE.stop(player);
+		SimplePackets.IN_BETWEEN_TRANSITION.sendToClient("unswallow", withSoulmate(player));
+		withSoulmate(player).forEach(ModifiableSound.FINALLIFE_DIMENSION_LEAVE::stop);
 	}
 }

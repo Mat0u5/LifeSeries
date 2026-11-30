@@ -327,16 +327,6 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.snailprotect");
-	public final ConfigurableValue<Boolean> ABILITY_SOULMATE_ENABLED = ConfigurableValue.register(this, "ability_soulmate_enabled", true)
-			.name("Soulmate Enabled")
-			.description("Controls whether this ability is enabled.")
-			.setNew(true)
-			.group("season.abilities.soulmate").groupHeader(true);
-	public final ConfigurableValue<Integer> ABILITY_SOULMATE_HEARTS = ConfigurableValue.register(this, "ability_soulmate_hearts", 10, ConfigTypes.PLAYER_HEARTS)
-			.bounded(-10, 10)
-			.name("Ability Hearts")
-			.description("Controls how many hearts this ability will add/subtract.")
-			.group("season.abilities.soulmate");
 	public final ConfigurableValue<Boolean> ABILITY_SPEED_ENABLED = ConfigurableValue.register(this, "ability_speed_enabled", true)
 			.name("Speed Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -347,6 +337,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.speed");
+	public final ConfigurableValue<Boolean> ABILITY_SUMMON_ENABLED = ConfigurableValue.register(this, "ability_summon_enabled", true)
+			.name("Summon Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.summon").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_SUMMON_HEARTS = ConfigurableValue.register(this, "ability_summon_hearts", 10, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.summon");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)
 			.name("Throw Swords Enabled")
 			.description("Controls whether this ability is enabled.")

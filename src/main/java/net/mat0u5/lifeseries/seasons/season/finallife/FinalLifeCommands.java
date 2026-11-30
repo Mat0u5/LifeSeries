@@ -11,6 +11,8 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
+import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.other.TextUtils;
 import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.minecraft.commands.CommandSourceStack;
@@ -24,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 public class FinalLifeCommands extends CustomCommand {
 	@Override
@@ -96,6 +99,28 @@ public class FinalLifeCommands extends CustomCommand {
 						.then(literal("clear")
 								.then(argument("player", EntityArgument.players())
 										.executes(context -> clearAbilities(context.getSource(), EntityArgument.getPlayers(context, "player")))
+								)
+						)
+						.then(literal("options")
+								.then(literal("summon")
+										.then(literal("add")
+												.then(argument("player", StringArgumentType.word())
+														.suggests((context, builder) -> SharedSuggestionProvider.suggest(PlayerUtils.getAllPlayers().stream().map(ServerPlayer::getScoreboardName), builder))
+														.executes(context -> addWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
+												)
+										)
+										.then(literal("remove")
+												.then(argument("player", StringArgumentType.word())
+														.suggests((context, builder) -> SharedSuggestionProvider.suggest(SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw), builder))
+														.executes(context -> removeWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
+												)
+										)
+										.then(literal("list")
+												.executes(context -> listWaitingPlayers(context.getSource()))
+										)
+										.then(literal("clear")
+												.executes(context -> clearWaitingPlayers(context.getSource()))
+										)
 								)
 						)
 		);
@@ -275,6 +300,68 @@ public class FinalLifeCommands extends CustomCommand {
 		else {
 			sendCommandFeedback(source, ModifiableText.FINALLIFE_ABILITIES_COMMAND_CLEAR_MULTIPLE.get(cleared));
 		}
+		return 1;
+	}
+
+	@Nullable
+	private static UUID parsePlayer(CommandSourceStack source, String name) {
+		UUID uuid = PlayerUtils.getUUIDFromNameOrUUID(name);
+		if (uuid == null) {
+			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_UNKNOWN.get(name));
+		}
+		return uuid;
+	}
+
+	public int addWaitingPlayer(CommandSourceStack source, String name) {
+		if (checkBanned(source)) return -1;
+		UUID uuid = parsePlayer(source, name);
+		if (uuid == null) return -1;
+
+		if (SummonAbility.waitingPlayers.contains(uuid) || SummonAbility.isSummoned(uuid)) {
+			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD_ALREADY.get(name));
+			return -1;
+		}
+		SummonAbility.addWaitingPlayer(uuid);
+		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD.get(name));
+		return 1;
+	}
+
+	public int removeWaitingPlayer(CommandSourceStack source, String name) {
+		if (checkBanned(source)) return -1;
+		UUID uuid = parsePlayer(source, name);
+		if (uuid == null) return -1;
+
+		if (!SummonAbility.waitingPlayers.contains(uuid)) {
+			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_REMOVE_MISSING.get(name));
+			return -1;
+		}
+		SummonAbility.removeWaitingPlayer(uuid);
+		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_REMOVE.get(name));
+		return 1;
+	}
+
+	public int listWaitingPlayers(CommandSourceStack source) {
+		if (checkBanned(source)) return -1;
+		if (SummonAbility.waitingPlayers.isEmpty()) {
+			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_NONE.get());
+			return -1;
+		}
+
+		List<String> names = SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw).toList();
+		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_LIST.get(String.join(", ", names)));
+		return 1;
+	}
+
+	public int clearWaitingPlayers(CommandSourceStack source) {
+		if (checkBanned(source)) return -1;
+		if (SummonAbility.waitingPlayers.isEmpty()) {
+			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_NONE.get());
+			return -1;
+		}
+
+		List<UUID> waitingPlayers = new ArrayList<>(SummonAbility.waitingPlayers);
+		waitingPlayers.forEach(SummonAbility::removeWaitingPlayer);
+		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_CLEAR.get());
 		return 1;
 	}
 }

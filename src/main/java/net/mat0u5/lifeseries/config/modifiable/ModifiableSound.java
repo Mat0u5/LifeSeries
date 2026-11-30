@@ -192,6 +192,7 @@ public enum ModifiableSound {
 	,FINALLIFE_AIR_JUMP(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
 	,FINALLIFE_DASH(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
 	//~}
+	,FINALLIFE_ABILITY_SUMMON(Seasons.FINAL_LIFE, SoundEvents.WARDEN_EMERGE)
 	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.throw"))
 	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.strong"))
 	,FINALLIFE_ABILITY_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))

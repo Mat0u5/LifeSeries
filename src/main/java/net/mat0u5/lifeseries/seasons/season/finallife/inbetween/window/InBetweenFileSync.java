@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.network.packets.InBetweenMemoryPayload;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenInstance;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.network.NetworkHandlerServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,7 +81,7 @@ public class InBetweenFileSync {
 			return;
 		}
 		UUID uuid = player.getUUID();
-		String name = player.getScoreboardName();
+		String name = PlayerUtils.getNameFromUUIDOrRaw(SummonAbility.getUUIDOrSummonerUUID(uuid));
 		loading.add(uuid);
 		CompletableFuture.supplyAsync(() -> InBetweenMemoryManager.loadMemories(name), InBetweenMemoryManager.EXECUTOR)
 				.whenCompleteAsync((loadedMemories, error) -> {

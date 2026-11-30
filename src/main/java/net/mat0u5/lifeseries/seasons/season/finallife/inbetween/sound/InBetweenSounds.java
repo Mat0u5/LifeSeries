@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.sound;
 
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenInstance;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +25,7 @@ public class InBetweenSounds {
 		if (backgroundSoundStarted || !hasTrivia()) return;
 		if (!InBetweenTriviaManager.isOver(inBetween) || !isNearChoices(player)) return;
 		backgroundSoundStarted = true;
-		sendToClient(player);
+		InBetweenManager.withSoulmate(player).forEach(this::sendToClient);
 	}
 
 	private boolean hasTrivia() {

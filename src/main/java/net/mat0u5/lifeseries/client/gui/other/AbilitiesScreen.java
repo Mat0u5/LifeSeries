@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 //? if >= 1.21.2 && <= 1.21.5
 //import net.minecraft.client.renderer.rendertype.RenderType;
@@ -41,8 +43,8 @@ public class AbilitiesScreen extends Screen {
 	private static final int TITLE_Y = 10;
 	private static final int LIST_TOP = 26;
 	private static final int LIST_BOTTOM_MARGIN = 6;
-	private static final int ROW_HEIGHT = 30;
-	private static final int HOVER_HEIGHT = 28;
+	private static final int ROW_HEIGHT = 28;
+	private static final int ROW_GAP = 2;
 	private static final int TEXT_X = 30;
 	private static final int TOOLTIP_WIDTH = 200;
 	private static final int HEARTS_PER_ROW = 10;
@@ -81,7 +83,7 @@ public class AbilitiesScreen extends Screen {
 		rows.clear();
 		bonusHearts = 0;
 		for (AbilitiesClient.ActiveAbility ability : abilities) {
-			rows.add(new AbilityEntry(ability.ability(), ability.hearts()));
+			rows.add(new AbilityEntry(ability));
 			bonusHearts += ability.hearts();
 		}
 	}
@@ -91,7 +93,8 @@ public class AbilitiesScreen extends Screen {
 	}
 
 	private int maxScroll() {
-		return Math.max(0, rows.size() * ROW_HEIGHT - (ROW_HEIGHT - HOVER_HEIGHT) - (listBottom() - LIST_TOP));
+		int listHeight = rows.stream().mapToInt(row -> row.height + ROW_GAP).sum() - ROW_GAP;
+		return Math.max(0, listHeight - (listBottom() - LIST_TOP));
 	}
 
 	//~ renames_26_1_volatile
@@ -124,23 +127,27 @@ public class AbilitiesScreen extends Screen {
 
 		RenderUtils.text(title, listX + 8, TITLE_Y).colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
 		int bottom = listBottom();
-		AbilityEntry hovered = null;
+		AbilityEntry hoveredEntry = null;
 		graphics.enableScissor(listX, LIST_TOP, width, bottom);
-		for (int i = 0; i < rows.size(); i++) {
-			int y = LIST_TOP + i * ROW_HEIGHT - (int) scroll;
-			if (y + HOVER_HEIGHT <= LIST_TOP || y >= bottom) continue;
-			boolean isHovered = mouseX >= listX + 4 && mouseX < width - 4 && mouseY >= Math.max(y, LIST_TOP) && mouseY < Math.min(y + HOVER_HEIGHT, bottom);
-			if (isHovered) hovered = rows.get(i);
-			renderRow(graphics, rows.get(i), y, isHovered);
+		int y = LIST_TOP - (int) scroll;
+		for (AbilityEntry row : rows) {
+			boolean isHovered = mouseX >= listX + 4 && mouseX < width - 4 && mouseY >= Math.max(y, LIST_TOP) && mouseY < Math.min(y + row.height, bottom);
+			if (isHovered) {
+				hoveredEntry = row;
+			}
+			if (y + row.height > LIST_TOP && y < bottom) {
+				renderRow(graphics, row, y, isHovered);
+			}
+			y += row.height + ROW_GAP;
 		}
 		graphics.disableScissor();
 		renderScrollbar(graphics, bottom);
 
-		if (hovered != null) {
+		if (hoveredEntry != null) {
 			//? if <= 1.21.5 {
-			//graphics.renderTooltip(font, hovered.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
+			//graphics.renderTooltip(font, hoveredEntry.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
 			//?} else {
-			graphics.setTooltipForNextFrame(font, hovered.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
+			graphics.setTooltipForNextFrame(font, hoveredEntry.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
 			//?}
 		}
 	}
@@ -184,23 +191,32 @@ public class AbilitiesScreen extends Screen {
 
 	private void renderRow(GuiGraphicsExtractor graphics, AbilityEntry row, int y, boolean hovered) {
 		if (hovered) {
-			graphics.fill(listX + 4, y, width - 4, y + HOVER_HEIGHT, HOVER_COLOR);
+			graphics.fill(listX + 4, y, width - 4, y + row.height, HOVER_COLOR);
 		}
-		if (row.icon.isTexture()) {
-			RenderUtils.texture(row.icon.texture(), listX + 7, y + 5, 18, 18).render(graphics);
+		int iconY = y + (row.height - 16) / 2;
+		if (row.summonedPlayer != null) {
+			Identifier skin = ClientUtils.getSkinTexture(row.summonedPlayer);
+			RenderUtils.texture(skin, listX + 8, iconY, 8, 8).outSize(16, 16).uv(8, 8).textureSize(64, 64).render(graphics);
+			RenderUtils.texture(skin, listX + 8, iconY, 8, 8).outSize(16, 16).uv(40, 8).textureSize(64, 64).render(graphics);
+		}
+		else if (row.icon.isTexture()) {
+			RenderUtils.texture(row.icon.texture(), listX + 7, iconY - 1, 18, 18).render(graphics);
 		}
 		else {
 			//~ renames_26_1_volatile
-			graphics.item(row.item, listX + 8, y + 6);
+			graphics.item(row.item, listX + 8, iconY);
 			//~ !renames_26_1_volatile
 		}
 		RenderUtils.text(row.name, listX + TEXT_X, y + 4).colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
-		RenderUtils.text(row.description, listX + TEXT_X, y + 15).colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
+		for (int i = 0; i < row.description.size(); i++) {
+			RenderUtils.text(row.description.get(i), listX + TEXT_X, y + 15 + i * font.lineHeight).colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
+		}
+		int heartsY = y + (row.height - 15) / 2;
 		if (row.heartTexture != null) {
-			RenderUtils.texture(row.heartTexture.texture(), width - 8 - row.heartTexture.width(), y + 6, row.heartTexture.width(), row.heartTexture.height()).render(graphics);
+			RenderUtils.texture(row.heartTexture.texture(), width - 8 - row.heartTexture.width(), heartsY, row.heartTexture.width(), row.heartTexture.height()).render(graphics);
 		}
 		else {
-			RenderUtils.text(row.fallbackHeartText, width - 8, y + 9).anchorRight().colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
+			RenderUtils.text(row.fallbackHeartText, width - 8, heartsY + 3).anchorRight().colored(TextColors.PURE_WHITE).withShadow().render(graphics, font);
 		}
 	}
 
@@ -237,7 +253,7 @@ public class AbilitiesScreen extends Screen {
 	//?} else {
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 	//?}
-		scroll = Mth.clamp(scroll - scrollY * ROW_HEIGHT / 2, 0, maxScroll());
+		scroll = Mth.clamp(scroll - scrollY * (ROW_HEIGHT + ROW_GAP) / 2, 0, maxScroll());
 		return true;
 	}
 
@@ -263,14 +279,32 @@ public class AbilitiesScreen extends Screen {
 	private class AbilityEntry {
 		private final AbilityIcon icon;
 		private final ItemStack item;
+		@Nullable
+		private PlayerInfo summonedPlayer;
 		private final Component name;
-		private final Component description;
+		private final List<FormattedCharSequence> description;
+		private final int height;
 		@Nullable
 		private final AbilitiesClient.HeartTexture heartTexture;
 		private final Component fallbackHeartText;
 		private final List<FormattedCharSequence> tooltip = new ArrayList<>();
 
-		private AbilityEntry(Abilities ability, double hearts) {
+		private AbilityEntry(AbilitiesClient.ActiveAbility activeAbility) {
+			Abilities ability = activeAbility.ability();
+			int hearts = activeAbility.hearts();
+			String title = ability.title();
+			String descriptionText = ability.description().trim();
+			String additionalDescription = ability.additionalDescription().trim();
+			if (ability == Abilities.SUMMON) {
+				additionalDescription = TextUtils.formatString(additionalDescription, ClientKeybinds.triggerAbility.getTranslatedKeyMessage().getString());
+			}
+			String[] summoned = activeAbility.extraInfo().split(";", 2);
+			if (summoned.length == 2) {
+				title = "Summon " + summoned[1];
+				descriptionText = "Summon " + summoned[1] + "! Your health bars are soulbound together.";
+				additionalDescription = "• Can only be used once.\n\n" + additionalDescription;
+				summonedPlayer = minecraft.getConnection().getPlayerInfo(UUID.fromString(summoned[0]));
+			}
 			icon = ability.icon();
 			item = icon.itemStack();
 			var abilityType = ability.abilityType();
@@ -284,28 +318,20 @@ public class AbilitiesScreen extends Screen {
 			else {
 				color = ChatFormatting.GREEN;
 			}
-			name = Component.literal(ability.title()).withStyle(color);
+			name = Component.literal(title).withStyle(color);
 			heartTexture = AbilitiesClient.findHeartTexture(hearts);
 			fallbackHeartText = AbilitiesClient.smallCaps(InBetweenChoice.heartsText(hearts).getString()).withStyle(ChatFormatting.RED);
 			int texWidth = heartTexture != null ? heartTexture.width() : font.width(fallbackHeartText);
-			description = Component.literal(clip(ability.description().trim(), width - 14 - texWidth - listX - TEXT_X)).withStyle(ChatFormatting.GRAY);
+			description = font.split(Component.literal(descriptionText).withStyle(ChatFormatting.GRAY), width - 14 - texWidth - listX - TEXT_X);
+			height = ROW_HEIGHT + Math.max(0, description.size() - 1) * font.lineHeight;
 
 			tooltip.addAll(font.split(name, TOOLTIP_WIDTH));
 			tooltip.add(FormattedCharSequence.EMPTY);
-			tooltip.addAll(font.split(Component.literal(ability.description().trim()), TOOLTIP_WIDTH));
-			if (!ability.additionalDescription().isBlank()) {
+			tooltip.addAll(font.split(Component.literal(descriptionText), TOOLTIP_WIDTH));
+			if (!additionalDescription.isEmpty()) {
 				tooltip.add(FormattedCharSequence.EMPTY);
-				String additionalDescription = ability.additionalDescription().trim();
-				if (ability == Abilities.SOULMATE) {
-					additionalDescription = TextUtils.formatString(additionalDescription, ClientKeybinds.triggerAbility.getTranslatedKeyMessage().getString());
-				}
 				tooltip.addAll(font.split(Component.literal(additionalDescription).withStyle(ChatFormatting.GRAY), TOOLTIP_WIDTH));
 			}
-		}
-
-		private String clip(String text, int maxWidth) {
-			if (font.width(text) <= maxWidth) return text;
-			return font.plainSubstrByWidth(text, Math.max(0, maxWidth - font.width("..."))).trim() + "...";
 		}
 	}
 }

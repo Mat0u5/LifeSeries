@@ -95,8 +95,10 @@ public class InBetweenInstance {
 		if (finished) return;
 		age++;
 		if (loadedTicks >= 0) loadedTicks++;
-		forceInBounds(player);
-		particleManager.tick(player);
+		for (ServerPlayer target : InBetweenManager.withSoulmate(player)) {
+			forceInBounds(target);
+			particleManager.tick(target);
+		}
 		choiceManager.tick(player, age);
 		if (finished) return; // choice manager can change this, needs to be checked again.
 		soundManager.tick(player);

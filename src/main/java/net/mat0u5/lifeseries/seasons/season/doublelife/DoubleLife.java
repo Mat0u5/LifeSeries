@@ -582,7 +582,12 @@ public class DoubleLife extends Season {
         if (SOULBOUND_INVENTORIES.get() && server != null && !keepInventory) {
             soulmate.getInventory().clearContent();
         }
+        killSoulmate(player, soulmate);
 
+        TaskScheduler.scheduleTask(1, this::checkForEnding);
+    }
+
+    public static void killSoulmate(ServerPlayer player, ServerPlayer soulmate) {
         //? if <=1.21 {
         /*DamageSource damageSource = new DamageSource( soulmate.level().registryAccess()
                 .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SOULMATE_DAMAGE));
@@ -600,9 +605,6 @@ public class DoubleLife extends Season {
         //?}
         soulmate.hurtServer(((IPlayer) soulmate).ls$getServerLevel(), damageSource, 1000);
         //?}
-
-
-        TaskScheduler.scheduleTask(1, this::checkForEnding);
     }
 
     public void syncAllPlayers() {

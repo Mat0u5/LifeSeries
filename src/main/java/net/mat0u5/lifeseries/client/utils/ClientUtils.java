@@ -88,6 +88,16 @@ public class ClientUtils extends net.mat0u5.matlib.client.utils.ClientUtils {
         //?}
     }
 
+    public static Identifier getSkinTexture(PlayerInfo info) {
+        //? if <= 1.20 {
+        //return info.getSkinLocation();
+        //?} else if <= 1.21.6 {
+        //return info.getSkin().texture();
+        //?} else {
+        return info.getSkin().body().texturePath();
+        //?}
+    }
+
     public record HeartStyle(String color, boolean hardcore) {}
 
     @Nullable

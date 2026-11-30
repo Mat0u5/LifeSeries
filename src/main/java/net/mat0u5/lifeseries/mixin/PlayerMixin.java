@@ -16,6 +16,7 @@ import net.mat0u5.lifeseries.utils.player.NicknameManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
@@ -49,7 +50,6 @@ import net.minecraft.world.level.gamerules.GameRule;
 /*import net.mat0u5.lifeseries.seasons.season.wildlife.morph.MorphComponent;
 import net.mat0u5.lifeseries.seasons.season.wildlife.morph.MorphManager;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.EntityType;
 *///?}
 
@@ -105,6 +105,16 @@ public abstract class PlayerMixin implements IPlayerUsername {
         }
     }
     *///?}
+
+    @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
+    private void keepEmergingPose(CallbackInfo ci) {
+        if (((Player) (Object) this).hasPose(Pose.EMERGING)) ci.cancel();
+    }
+
+    @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+    private void immobileWhileEmerging(CallbackInfoReturnable<Boolean> cir) {
+        if (((Player) (Object) this).hasPose(Pose.EMERGING)) cir.setReturnValue(true);
+    }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void updateHitbox(CallbackInfo ci) {

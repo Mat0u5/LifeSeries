@@ -42,7 +42,7 @@ public class AbilitiesClient {
 	@Nullable
 	public static Entity healthOnlyEntity; // Used in <= 1.21
 
-	public record ActiveAbility(Abilities ability, int hearts) {}
+	public record ActiveAbility(Abilities ability, int hearts, String extraInfo) {}
 	public record HeartTexture(Identifier texture, int width, int height) {}
 
 	private static List<ActiveAbility> activeAbilities = new ArrayList<>();
@@ -50,8 +50,8 @@ public class AbilitiesClient {
 		List<ActiveAbility> newAbilities = new ArrayList<>();
 		for (String str : payload) {
 			try {
-				String[] split = str.split(";", 2);
-				newAbilities.add(new ActiveAbility(Abilities.valueOf(split[0]), split.length > 1 ? Integer.parseInt(split[1]) : 0));
+				String[] split = str.split(";", 3);
+				newAbilities.add(new ActiveAbility(Abilities.valueOf(split[0]), Integer.parseInt(split[1]), split[2]));
 			}catch(Exception ignored) {}
 		}
 		List<ActiveAbility> sortedAbilities = new ArrayList<>();
@@ -109,7 +109,7 @@ public class AbilitiesClient {
 		else if (ability == Abilities.DASH) {
 			infoText.append("§7You have gained the ability to ").append(smallCaps(ability.title()).withStyle(ability.choiceColor())).append("§7!");
 		}
-		else if (ability == Abilities.SOULMATE) {
+		else if (ability == Abilities.SUMMON) {
 			showMoreDetailsText = false;
 			infoText.append("§7Press ").append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
 		}

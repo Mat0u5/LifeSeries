@@ -2,14 +2,17 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
+import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -37,6 +40,7 @@ public class AbilityManager {
 
 	public static void tick() {
 		checkDisabledAbilities();
+		PlayerUtils.getAllPlayers().forEach(SummonAbility::setToSpectatorIfWaitingSummon);
 		for (ServerPlayer player : PlayerUtils.getAllFunctioningPlayers()) {
 			getActiveAbilities(player).forEach(Ability::tick);
 		}
@@ -79,11 +83,14 @@ public class AbilityManager {
 	public static void resetAllAbilities() {
 		PlayerUtils.getAllPlayers().forEach(AbilityManager::clearAbilities);
 		abilities.clear();
+		SummonAbility.waitingPlayers.clear();
 		saveStoredAbilities();
 		sendUpdatePacket(PlayerUtils.getAllPlayers());
 	}
 
 	public static void onPlayerJoin(ServerPlayer player) {
+		SummonAbility.setToSpectatorIfWaitingSummon(player);
+		Events.updatePlayerListsNextTick = true;
 		sendUpdatePacket(player);
 		PlayerReference ref = PlayerReference.of(player);
 		TaskScheduler.scheduleTask(1, () -> {
@@ -199,8 +206,12 @@ public class AbilityManager {
 	}
 
 	public static List<Ability> getActiveAbilities(ServerPlayer player) {
+		return getActiveAbilities(player.getUUID());
+	}
+
+	private static List<Ability> getActiveAbilities(UUID uuid) {
 		List<Ability> active = new ArrayList<>();
-		for (Ability ability : getPlayerAbilities(player)) {
+		for (Ability ability : abilities.getOrDefault(uuid, List.of())) {
 			if (ability.ability().isEnabled()) {
 				active.add(ability);
 			}
@@ -232,12 +243,31 @@ public class AbilityManager {
 		return null;
 	}
 
+	// Gets the summon ability, uuid can be both the summoner and summoned player.
+	@Nullable
+	public static SummonAbility getSummonAbility(UUID uuid) {
+		for (UUID main : abilities.keySet()) {
+			for (Ability ability : getActiveAbilities(main)) {
+				if (!(ability instanceof SummonAbility summonAbility)) continue;
+				if (summonAbility.getSoulmateUUID() == null) continue;
+				if (main.equals(uuid) || summonAbility.getSoulmateUUID().equals(uuid)) {
+					return summonAbility;
+				}
+			}
+		}
+		return null;
+	}
+
 	public static void resetPlayerMaxHealth(ServerPlayer player) {
 		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get();
-		for (Ability ability : getActiveAbilities(player)) {
+		for (Ability ability : getActiveAbilities(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()))) {
 			health += ability.getHeartsChange()*2;
 		}
 		AttributeUtils.MAX_HEALTH.of(player).set(health);
+		ServerPlayer soulmate = SummonAbility.getSoulmate(player.getUUID());
+		if (soulmate != null) {
+			AttributeUtils.MAX_HEALTH.of(soulmate).set(health);
+		}
 	}
 
 	public static void sendUpdatePacket(ServerPlayer player) {
@@ -252,14 +282,20 @@ public class AbilityManager {
 		for (ServerPlayer player : players) {
 			List<String> abilities = new ArrayList<>();
 			for (Ability ability : getActiveAbilities(player)) {
-				abilities.add(ability.ability().name() + ";" + ability.getHeartsChange());
+				String extraInfo = "";
+				if (ability instanceof SummonAbility summonAbility) {
+					extraInfo = summonAbility.getSoulmateInfoForPacket();
+				}
+				abilities.add(ability.ability().name() + ";" + ability.getHeartsChange() + ";" + extraInfo);
 			}
 			SimplePackets.ACTIVE_ABILITIES.sendToClient(abilities, player);
 		}
 	}
 
 	public static void onTriggerAbilityPacket(ServerPlayer player) {
-		//TODO soulmate ability trigger
+		if (getAbility(player, Abilities.SUMMON) instanceof SummonAbility ability) {
+			ability.triggerSummon(player);
+		}
 	}
 }
 

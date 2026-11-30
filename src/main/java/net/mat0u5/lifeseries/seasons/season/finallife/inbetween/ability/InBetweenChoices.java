@@ -1,6 +1,7 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
@@ -33,8 +34,8 @@ public class InBetweenChoices {
 		register(Abilities.SMALLER, null, null);
 		//?}
 		register(Abilities.SNAIL_PROTECT, null, null);
-		register(Abilities.SOULMATE, null, null);
 		register(Abilities.SPEED, null, null);
+		register(Abilities.SUMMON, null, null);
 		register(Abilities.THROW_SWORDS, null, null);
 		//register(Abilities.TRIDENT, null, null);
 
@@ -50,7 +51,7 @@ public class InBetweenChoices {
 		boolean isFinalLifeBoogeyman = FinalLifeBoogeymanManager.isFinalLifeBoogeyman(player);
 		for (BoundedChoice boundedChoice : registered) {
 			//if (isFinalLifeBoogeyman && boundedChoice.ability().abilityType() != Ability.AbilityType.ACTIVE) continue;
-			if (isFinalLifeBoogeyman && boundedChoice.ability() == Abilities.SOULMATE) continue;
+			if (boundedChoice.ability() == Abilities.SUMMON && (isFinalLifeBoogeyman || SummonAbility.getFirstWaitingPlayer() == null)) continue;
 
 			Integer minDeaths = boundedChoice.minDeaths();
 			Integer maxDeaths = boundedChoice.maxDeaths();

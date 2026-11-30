@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.gui.trivia;
 
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.gui.EmptySleepScreen;
+import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.matlib.client.render.RenderUtils;
@@ -77,13 +78,7 @@ public class VotingScreen extends Screen {
         if (connection != null) {
             for (PlayerInfo playerInfo : connection.getOnlinePlayers()) {
                 String name = OtherUtils.profileName(playerInfo.getProfile());
-                //? if <= 1.20 {
-                //Identifier skin = playerInfo.getSkinLocation();
-                //?} else if <= 1.21.6 {
-                //Identifier skin = playerInfo.getSkin().texture();
-                //?} else {
-                var skin = playerInfo.getSkin().body().texturePath();
-                //?}
+                Identifier skin = ClientUtils.getSkinTexture(playerInfo);
                 if (!availablePlayers.contains(name)) continue;
                 players.add(new PlayerEntry(name, skin));
                 filteredPlayers.add(new PlayerEntry(name, skin));

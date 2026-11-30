@@ -9,6 +9,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeym
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeapon;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaHandler;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
@@ -19,8 +20,10 @@ import net.mat0u5.matlib.events.EventResult;
 import net.mat0u5.matlib.utils.player.ScoreboardUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
@@ -156,6 +159,7 @@ public class FinalLife extends Season {
 
 	@Override
 	public void onPlayerDeath(ServerPlayer player, DamageSource source) {
+		SummonAbility.onPlayerDeath(player);
 		InBetweenManager.onPlayerDeath(player);
 		super.onPlayerDeath(player, source);
 	}
@@ -164,6 +168,7 @@ public class FinalLife extends Season {
 	public EventResult onPrePlayerDamage(ServerPlayer player, DamageSource source, float amount) {
 		EventResult res = InBetweenManager.onPrePlayerDamage(player, source);
 		if (!res.isPass()) return res;
+		if (player.hasPose(Pose.EMERGING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return EventResult.DENY; //Disable damaging entities that are emerging from the ground
 		if (AbilityManager.preventDamage(player, source)) return EventResult.DENY;
 		return super.onPrePlayerDamage(player, source, amount);
 	}

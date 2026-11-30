@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import com.google.gson.*;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,14 +39,17 @@ public class AbilityStorage {
 				if (ability.isForced()) continue;
 				JsonObject json = new JsonObject();
 				json.addProperty("id", ability.ability().name().toLowerCase(Locale.ROOT));
-				//ability.saveExtraData(json);
+				ability.saveExtraData(json);
 				list.add(json);
 			}
 			players.add(entry.getKey().toString(), list);
 		}
+		JsonArray waitingPlayers = new JsonArray();
+		SummonAbility.waitingPlayers.forEach(uuid -> waitingPlayers.add(uuid.toString()));
 		JsonObject root = new JsonObject();
 		root.addProperty("version", VERSION);
 		root.add("players", players);
+		root.add("summon_waiting_players", waitingPlayers);
 
 		try {
 			Files.createDirectories(file.getParent());
@@ -60,11 +64,16 @@ public class AbilityStorage {
 
 	public static Map<UUID, List<Ability>> load() {
 		Map<UUID, List<Ability>> result = new HashMap<>();
+		SummonAbility.waitingPlayers.clear();
 		Path file = getFile();
 		if (file == null || !Files.exists(file)) return result;
 
 		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-			JsonObject players = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("players");
+			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+			if (root.has("summon_waiting_players")) {
+				root.getAsJsonArray("summon_waiting_players").forEach(uuid -> SummonAbility.waitingPlayers.add(UUID.fromString(uuid.getAsString())));
+			}
+			JsonObject players = root.getAsJsonObject("players");
 			if (players == null) return result;
 			for (Map.Entry<String, JsonElement> entry : players.entrySet()) {
 				UUID uuid = UUID.fromString(entry.getKey());
@@ -96,7 +105,7 @@ public class AbilityStorage {
 			return null;
 		}
 		Ability ability = type.createAbility();
-		//ability.loadExtraData(json);
+		ability.loadExtraData(json);
 		return ability;
 	}
 }
