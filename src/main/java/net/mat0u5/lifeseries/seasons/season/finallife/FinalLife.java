@@ -138,7 +138,6 @@ public class FinalLife extends Season {
 		InBetweenFileSync.switchOutOfSeason();
 		InBetweenTriviaManager.killAllBots();
 		finalLifeBoogeymanManager.switchOutOfSeason();
-		AbilityManager.resetAllAbilities();
 	}
 
 	@Override

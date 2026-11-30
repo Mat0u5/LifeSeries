@@ -101,6 +101,9 @@ public class SummonAbility extends Ability {
 			ServerPlayer soulmate = ref.get();
 			if (soulmate != null) {
 				AbilityManager.resetPlayerMaxHealth(soulmate);
+				if (isAliveInSurvival(soulmate) && InBetweenManager.isInInBetween(soulmate) && !InBetweenManager.hasInBetweenInstance(soulmate)) {
+					InBetweenManager.exitInBetween(soulmate, null);
+				}
 			}
 		});
 	}

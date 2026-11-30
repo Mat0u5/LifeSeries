@@ -81,7 +81,7 @@ import com.mojang.blaze3d.platform.CompareOp;
 //? if >= 26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
 //? if >= 26.3 {
-import com.mojang.renderpearl.api.commands.CommandEncoder;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
@@ -90,8 +90,10 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import com.mojang.renderpearl.frontend.FrontendCommandEncoder;
 import net.minecraft.client.renderer.oit.OitPipelineSet;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.function.Consumer;
 //?}
 
 public class InBetweenShaders {
@@ -609,6 +611,22 @@ public class InBetweenShaders {
 	}
 	//?}
 
+	//? if >= 26.3 {
+	public static void copySceneDepth(RenderPass renderPass, Consumer<RenderPass> translucent) {
+		if (!depthWanted) {
+			translucent.accept(renderPass);
+			return;
+		}
+		renderPass.close();
+		copySceneDepth();
+		RenderTarget target = mainTarget();
+		try (RenderPass newPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+			RenderSystem.bindDefaultUniforms(newPass);
+			translucent.accept(newPass);
+		}
+	}
+	//?}
+
 	public static void copySceneDepth() {
 		//? if >= 26.2 {
 		if (!depthWanted) return;
@@ -633,17 +651,7 @@ public class InBetweenShaders {
 			depthCopy.match(source, target.width, target.height);
 			GpuTexture destination = depthCopy.getTexture();
 			//?}
-			//? if <= 26.2 {
-			//RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source, destination, 0, 0, 0, 0, 0, target.width, target.height);
-			//?} else {
-			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-			if (encoder instanceof FrontendCommandEncoder frontend) {
-				frontend.backend().copyTextureToTexture(source, destination, 0, 0, 0, 0, 0, target.width, target.height);
-			}
-			else {
-				encoder.copyTextureToTexture(source, destination, 0, 0, 0, 0, 0, target.width, target.height);
-			}
-			//?}
+			RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source, destination, 0, 0, 0, 0, 0, target.width, target.height);
 			//?}
 			//? if >= 26.2
 			depthCopied = true;

@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.config.SeasonConfig;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.SnailSkins;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.TriviaSkins;
 import net.mat0u5.lifeseries.seasons.session.Session;
@@ -79,6 +80,7 @@ public class SeasonChanger {
 		LifeSeries.getMainConfig().setProperty("currentSeries", season.getId());
 		if (args.changeLives()) livesManager.resetAllPlayerLivesInner();
 		currentSeason.seasonSwitched(season);
+		AbilityManager.resetAllAbilities();
 		currentSeason.boogeymanManager.resetBoogeymen();
 		currentSeason.secretSociety.forceEndSociety();
 		if (args.changeSession()) currentSession.sessionEnd();

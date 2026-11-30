@@ -32,9 +32,11 @@ import net.mat0u5.lifeseries.client.render.ClientRenderer;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 *///?}
 //? if >= 26.3 {
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 //?}
 
 @Mixin(value = LevelRenderer.class, priority = 1)
@@ -52,9 +54,9 @@ public class LevelRendererMixin {
     *///?}
 
     //? if >= 26.3 {
-    @Inject(method = "executeClassicTransparency", at = @At("HEAD"))
-    private void onDepth(CallbackInfo ci) {
-        InBetweenShaders.copySceneDepth();
+    @WrapMethod(method = "executeClassicTransparency")
+    private void copyInBetweenDepth(ChunkSectionsToRender chunks, FeatureRenderDispatcher.PreparedFrame frame, RenderPass renderPass, Operation<Void> original) {
+        InBetweenShaders.copySceneDepth(renderPass, pass -> original.call(chunks, frame, pass));
     }
     //?}
 
