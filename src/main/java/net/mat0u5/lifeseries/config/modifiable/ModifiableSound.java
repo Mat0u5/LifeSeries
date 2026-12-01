@@ -134,8 +134,8 @@ public enum ModifiableSound {
 	,WILDLIFE_SNAIL_PROPELLER(Seasons.WILD_LIFE, IdentifierHelper.lifeseries("wildlife_snail_propeller"))
 	,WILDLIFE_SNAIL_WALK(Seasons.WILD_LIFE, IdentifierHelper.lifeseries("wildlife_snail_walk"))
 
-	,PASTLIFE_SOCIETY(Seasons.PAST_LIFE, IdentifierHelper.lifeseries("pastlife_society"))
-	,PASTLIFE_SOCIETY_END_MEMBER(Seasons.PAST_LIFE, IdentifierHelper.lifeseries("pastlife_society_end_member"))
+	,PASTLIFE_SOCIETY(IdentifierHelper.lifeseries("pastlife_society"))
+	,PASTLIFE_SOCIETY_END_MEMBER(IdentifierHelper.lifeseries("pastlife_society_end_member"))
 
 	,NICELIFE_SANTABOT_INTRO(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_santabot_intro"))
 	,NICELIFE_SANTABOT_SUSPENSE(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_santabot_suspense"))
@@ -165,8 +165,8 @@ public enum ModifiableSound {
 	,NICELIFE_NICELIST_END(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_nicelist_end"))
 	,NICELIFE_NICELIST_VOTE_FAIL(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_naughtylist"))
 	,NICELIFE_NICELIST_WINNER(Seasons.NICE_LIFE, SoundEvents.FIREWORK_ROCKET_LAUNCH)
-	,NICELIFE_SNOWMAN_HIT(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_snowman_hit"))
-	,NICELIFE_SNOWMAN_GROWL(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_snowman_growl"))
+	,NICELIFE_SNOWMAN_HIT(IdentifierHelper.lifeseries("nicelife_snowman_hit"))
+	,NICELIFE_SNOWMAN_GROWL(IdentifierHelper.lifeseries("nicelife_snowman_growl"))
 	;
 
 	final String name;

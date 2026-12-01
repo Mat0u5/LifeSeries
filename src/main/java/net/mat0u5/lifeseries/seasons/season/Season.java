@@ -391,8 +391,8 @@ public abstract class Season {
     }
 
     private void reloadPlayerTeam(ServerPlayer player, boolean waited) {
-        if (TEAMS_SYSTEM_DISABLED.get()) return;
         if (player == null) return;
+        if (isTeamsSystemDisabledFor(player)) return;
 
         if (!player.isAlive() && !waited) {
             PlayerReference ref = PlayerReference.of(player);
@@ -407,6 +407,16 @@ public abstract class Season {
             TeamUtils.addEntityToTeam(team, player);
             playerChangedTeam(player);
         }
+    }
+
+    public boolean isTeamsSystemDisabledFor(ServerPlayer player) {
+        if (TEAMS_SYSTEM_DISABLED.get()) return true;
+        //? if <= 1.21.11 {
+        //if (player.getTags().contains("lifeseries_disable_teams")) return true;
+        //?} else {
+        if (player.entityTags().contains("lifeseries_disable_teams")) return true;
+        //?}
+        return false;
     }
 
     public void playerChangedTeam(ServerPlayer player) {
