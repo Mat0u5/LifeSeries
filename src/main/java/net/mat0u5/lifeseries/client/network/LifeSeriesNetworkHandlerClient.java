@@ -8,6 +8,7 @@ import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.SnailProtectClient;
 import net.mat0u5.lifeseries.client.utils.ClientSeasonChanger;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
@@ -108,6 +109,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
         SimplePackets.SHIELD_BASH_COOLDOWN.setClientReceive(payload -> ShieldBashClient.onCooldownPayload(payload.value()));
         SimplePackets.ABILITY_CHARGES.setClientReceive(payload -> AbilityChargesClient.onChargesPayload(payload.value()));
         SimplePackets.DASH_GHOSTS.setClientReceive(payload -> DashClient.onDashGhostsPayload(payload.number()));
+        SimplePackets.SHOULDER_SNAILS_INFO.setClientReceive(payload -> SnailProtectClient.onShoulderSnailsPayload(payload.value()));
         SimplePackets.NICELIFE_LIVE_VOTING.setClientReceive(payload -> {
             LifeSeriesClient.liveVoting.clear();
             for (String string : payload.value()) {

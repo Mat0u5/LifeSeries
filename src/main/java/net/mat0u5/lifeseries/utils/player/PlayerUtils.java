@@ -235,4 +235,11 @@ public class PlayerUtils extends net.mat0u5.matlib.utils.player.PlayerUtils {
             ((IPlayer) player).ls$message(message);
         }
     }
+
+    //TODO use this in normal double life too.
+    @Deprecated
+    public static void damageTick(ServerPlayer player) {
+        //Fake-damages a player
+        ((IPlayer) player).ls$getServerLevel().broadcastDamageEvent(player, player.damageSources().generic());
+    }
 }

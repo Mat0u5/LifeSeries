@@ -135,8 +135,7 @@ public class SnailModel extends EntityModel<SnailRenderState> {
         boolean propellerHidden = !entity.clientData.flyAnimationState.isStarted() && !entity.clientData.startFlyAnimationState.isStarted();
         boolean triviaHidden = !entity.isFromTrivia();
 
-        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
-        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+        hideFlyingParts(parachuteHidden, propellerHidden);
         //this.trivia.traverse().forEach(part -> part.hidden = triviaHidden);
     }
 
@@ -181,9 +180,13 @@ public class SnailModel extends EntityModel<SnailRenderState> {
         boolean propellerHidden = !state.flyAnimationState.isStarted() && !state.startFlyAnimationState.isStarted();
         boolean triviaHidden = !state.fromTrivia;
 
-        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
-        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+        hideFlyingParts(parachuteHidden, propellerHidden);
         //this.trivia.traverse().forEach(part -> part.hidden = triviaHidden);
     }
     //?}
+
+    public void hideFlyingParts(boolean parachuteHidden, boolean propellerHidden) {
+        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
+        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+    }
 }

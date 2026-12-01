@@ -192,6 +192,7 @@ public class AbilitiesClient {
 		AbilityChargesClient.reset();
 		AirJumpClient.reset();
 		DashClient.reset();
+		SnailProtectClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none

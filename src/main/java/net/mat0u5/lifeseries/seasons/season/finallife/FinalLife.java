@@ -13,6 +13,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaHandler;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
+import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.PreBuiltSnailSkins;
 import net.mat0u5.lifeseries.seasons.util.LivesManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
@@ -81,6 +82,7 @@ public class FinalLife extends Season {
 	public void createScoreboards() {
 		super.createScoreboards();
 		finalLifeBoogeymanManager.createScoreboardsIfNecessary();
+		PreBuiltSnailSkins.initialize();
 		ScoreboardUtils.createObjective(DEATHS_SCOREBOARD, DEATHS_SCOREBOARD, ObjectiveCriteria.DEATH_COUNT);
 	}
 
@@ -95,6 +97,7 @@ public class FinalLife extends Season {
 			InBetweenManager.playDimensionTransition(player);
 		}
 		AbilityManager.onPlayerJoin(player);
+		PreBuiltSnailSkins.onPlayerJoin(player);
 	}
 
 	@Override
@@ -168,7 +171,7 @@ public class FinalLife extends Season {
 		EventResult res = InBetweenManager.onPrePlayerDamage(player, source);
 		if (!res.isPass()) return res;
 		if (player.hasPose(Pose.EMERGING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return EventResult.DENY; //Disable damaging entities that are emerging from the ground
-		if (AbilityManager.preventDamage(player, source)) return EventResult.DENY;
+		if (AbilityManager.preventDamage(player, source, amount)) return EventResult.DENY;
 		return super.onPrePlayerDamage(player, source, amount);
 	}
 

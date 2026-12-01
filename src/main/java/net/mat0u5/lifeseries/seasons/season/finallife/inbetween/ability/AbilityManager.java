@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
@@ -44,6 +45,7 @@ public class AbilityManager {
 		for (ServerPlayer player : PlayerUtils.getAllFunctioningPlayers()) {
 			getActiveAbilities(player).forEach(Ability::tick);
 		}
+		SnailProtectAbility.updateShoulderSnails();
 	}
 
 	private static void checkDisabledAbilities() {
@@ -110,9 +112,9 @@ public class AbilityManager {
 		return amount;
 	}
 
-	public static boolean preventDamage(ServerPlayer player, DamageSource source) {
+	public static boolean preventDamage(ServerPlayer player, DamageSource source, float amount) {
 		for (Ability ability : getActiveAbilities(player)) {
-			if (ability.preventDamage(source)) return true;
+			if (ability.preventDamage(source, amount)) return true;
 		}
 		return false;
 	}
@@ -277,8 +279,10 @@ public class AbilityManager {
 	public static void sendUpdatePacket(List<ServerPlayer> players) {
 		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
 			SimplePackets.ACTIVE_ABILITIES.sendToClient(List.of(), players);
+			SimplePackets.SHOULDER_SNAILS_INFO.sendToClient(List.of(), players);
 			return;
 		}
+		SnailProtectAbility.sendShoulderSnailPackets(players);
 		for (ServerPlayer player : players) {
 			List<String> abilities = new ArrayList<>();
 			for (Ability ability : getActiveAbilities(player)) {

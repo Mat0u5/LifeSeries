@@ -132,6 +132,7 @@ public class SnailPathfinding {
         Vec3 targetPos = target.position();
 
         BlockPos groundPos = getGroundBlock();
+        boolean preferFlying = false;
 
         if (groundPos != null) {
             Vec3 originalPos = snail.position();
@@ -149,14 +150,16 @@ public class SnailPathfinding {
             }
 
             cachedCanPathOnGround =  groundPath != null && groundPath.getEndNode() != null && OtherUtils.getCenter(groundPath.getEndNode().asBlockPos()).distanceTo(targetPos) < 2;
+            preferFlying = cachedCanPathOnGround && snail.serverData.prefersFlyingOver(groundPath, target);
         }
         else {
             cachedCanPathOnGround = false;
         }
 
-        if (!cachedCanPathOnGround) {
+        if (!cachedCanPathOnGround || preferFlying) {
             Path flyingPath = flyingNavigation.createPath(target, 0);
             cachedCanPathFlying =  flyingPath != null && flyingPath.getEndNode() != null && OtherUtils.getCenter(flyingPath.getEndNode().asBlockPos()).distanceTo(targetPos) < 2;
+            if (cachedCanPathFlying) cachedCanPathOnGround = false;
         }
         else {
             cachedCanPathFlying = true;

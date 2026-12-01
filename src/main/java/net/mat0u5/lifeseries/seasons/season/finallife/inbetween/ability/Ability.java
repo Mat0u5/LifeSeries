@@ -73,7 +73,7 @@ public abstract class Ability {
 		return amount;
 	}
 
-	public boolean preventDamage(DamageSource source) {
+	public boolean preventDamage(DamageSource source, float amount) {
 		return false;
 	}
 

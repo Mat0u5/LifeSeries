@@ -41,6 +41,7 @@
     "LevelMixin",
     "LevelRendererMixin",
     "LivingEntityMixin",
+    "LivingEntityRendererAccessor",
     "LivingEntityRendererMixin",
     "MinecraftMixin",
     "ModelPartMixin",

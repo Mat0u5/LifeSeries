@@ -55,6 +55,11 @@ public class WildLifeCommands extends CustomCommand {
         return Component.nullToEmpty("This command is only available when playing Wild Life.");
     }
 
+    private boolean checkBannedTextures(CommandSourceStack source) {
+        if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && !LifeSeries.modDisabled()) return false;
+        return checkBanned(source);
+    }
+
     public List<String> getAdminCommands() {
         return List.of("wildcard", "snail", "superpower", "hunger", "mobswap");
     }
@@ -347,7 +352,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int snailTexturesPreset(CommandSourceStack source, Collection<ServerPlayer> targets, String name) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
 
         if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(targets.iterator().next().getScoreboardName().toLowerCase(Locale.ROOT))) {
             sendCommandFailure(source, ModifiableText.WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM.get());
@@ -374,7 +379,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int snailTexturesPresetRandom(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
 
         if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(targets.iterator().next().getScoreboardName().toLowerCase(Locale.ROOT))) {
             sendCommandFailure(source, ModifiableText.WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM.get());
@@ -396,7 +401,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int snailTexturesPresetReset(CommandSourceStack source, Collection<ServerPlayer> targets) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
 
         for (ServerPlayer player : targets) {
             PreBuiltSnailSkins.resetPrebuiltSkin(player);
@@ -556,7 +561,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int snailTexturesReload(CommandSourceStack source) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
         ServerPlayer player = source.getPlayer();
         if (player == null) return -1;
 
@@ -568,7 +573,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int getSnailTexturesInfo(CommandSourceStack source) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
         ServerPlayer player = source.getPlayer();
         if (player == null) return -1;
 
@@ -578,7 +583,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int getSnailPresetsInfo(CommandSourceStack source) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
         ServerPlayer player = source.getPlayer();
         if (player == null) return -1;
 
@@ -588,7 +593,7 @@ public class WildLifeCommands extends CustomCommand {
     }
 
     public int getSnailTextures(CommandSourceStack source, boolean containBuiltin) {
-        if (checkBanned(source)) return -1;
+        if (checkBannedTextures(source)) return -1;
         List<String> textures = SnailSkins.getAllSkins(containBuiltin);
         if (textures.isEmpty()) {
             sendCommandFeedbackQuiet(source, ModifiableText.WILDLIFE_SNAIL_TEXTURES_NONE.get());

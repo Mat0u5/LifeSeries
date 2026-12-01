@@ -39,7 +39,7 @@ public class FinalLifeCommands extends CustomCommand {
 	}
 
 	public List<String> getAdminCommands() {
-		return List.of("inbetween", "ability");
+		return List.of("inbetween", "ability", "snail textures");
 	}
 
 	@Override

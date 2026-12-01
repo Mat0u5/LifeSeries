@@ -19,13 +19,7 @@ public class SnailRenderer extends MobRenderer<Snail, SnailModel<Snail>> {
     public Identifier getTextureLocation(Snail entity) {
         if (entity.isFromTrivia()) return Snail.TRIVIA_TEXTURE;
         if (entity.isBoundPlayerDead()) return Snail.ZOMBIE_TEXTURE;
-
-        var dynamicTexture = SnailSkinsClient.getSnailTexture(entity.getSkinName());
-        if (dynamicTexture != null) return dynamicTexture;
-        var prebuiltAssignTexture = SnailSkinsClient.getPrebuiltAssignTexture(entity.getSkinName());
-        if (prebuiltAssignTexture != null) return prebuiltAssignTexture;
-
-        return Snail.DEFAULT_TEXTURE;
+        return SnailSkinsClient.getTextureOrDefault(entity.getSkinName());
     }
 
     @Override
@@ -50,13 +44,7 @@ public class SnailRenderer extends AgeableMobRenderer<Snail, SnailRenderState, S
     public Identifier getTextureLocation(SnailRenderState state) {
         if (state.fromTrivia) return Snail.TRIVIA_TEXTURE;
         if (state.boundPlayerDead) return Snail.ZOMBIE_TEXTURE;
-
-        var dynamicTexture = SnailSkinsClient.getSnailTexture(state.skinName);
-        if (dynamicTexture != null) return dynamicTexture;
-        var prebuiltAssignTexture = SnailSkinsClient.getPrebuiltAssignTexture(state.skinName);
-        if (prebuiltAssignTexture != null) return prebuiltAssignTexture;
-
-        return Snail.DEFAULT_TEXTURE;
+        return SnailSkinsClient.getTextureOrDefault(state.skinName);
     }
 
     @Override

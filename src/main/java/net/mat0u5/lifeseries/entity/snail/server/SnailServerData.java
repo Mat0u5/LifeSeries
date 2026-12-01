@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -83,6 +84,10 @@ public class SnailServerData implements PlayerBoundEntity {
         if (PlayerJoinTracker.isCurrentlyJoining(player.getUUID())) return false;
         if (player.isSpectator() && !SuperpowersWildcard.hasActivatedPower(player, Superpowers.ASTRAL_PROJECTION)) return false;
         return true;
+    }
+
+    public boolean prefersFlyingOver(Path groundPath, LivingEntity target) {
+        return false;
     }
 
     public int dontAttackFor = 0;
@@ -306,10 +311,13 @@ public class SnailServerData implements PlayerBoundEntity {
 
     public void updateSkin(Player player) {
         if (player == null) return;
-        String skinName = player.getScoreboardName().toLowerCase(Locale.ROOT);
+        snail.setSkinName(getSkinName(player));
+    }
+
+    public static String getSkinName(Player player) {
         if (SubInManager.isSubbingIn(player.getUUID())) {
-            skinName = OtherUtils.profileName(SubInManager.getSubstitutedPlayer(player.getUUID())).toLowerCase(Locale.ROOT);
+            return OtherUtils.profileName(SubInManager.getSubstitutedPlayer(player.getUUID())).toLowerCase(Locale.ROOT);
         }
-        snail.setSkinName(skinName);
+        return player.getScoreboardName().toLowerCase(Locale.ROOT);
     }
 }

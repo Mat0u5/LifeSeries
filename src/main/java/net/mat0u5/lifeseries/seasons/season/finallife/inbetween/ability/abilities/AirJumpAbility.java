@@ -44,7 +44,7 @@ public class AirJumpAbility extends ChargeAbility {
 	}
 
 	@Override
-	public boolean preventDamage(DamageSource source) {
+	public boolean preventDamage(DamageSource source, float amount) {
 		ServerPlayer player = getPlayer();
 		if (!airJumped || player == null || !source.is(DamageTypeTags.IS_FALL)) return false;
 		airJumped = false;

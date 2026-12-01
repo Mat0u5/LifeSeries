@@ -3,14 +3,19 @@ package net.mat0u5.lifeseries.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.mat0u5.lifeseries.client.entity.snail.SnailShoulderLayer;
 import net.mat0u5.lifeseries.client.gui.EmptySleepScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.NewQuizScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.QuizScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.VotingScreen;
 import net.mat0u5.matlib.client.render.RenderUtils;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.LifeSeries;
 //? if <= 1.21.11 {
@@ -34,8 +39,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.LivingEntity;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?} else if <= 1.21.11 {
 /*import net.mat0u5.matlib.client.utils.interfaces.IEntityRenderState;
 import net.minecraft.world.entity.player.Player;
@@ -59,8 +62,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 *///?} else {
 import net.minecraft.world.entity.EntityAttachment;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //?}
 //? if >= 1.21.2 && <= 1.21.6
 //import net.minecraft.client.player.AbstractClientPlayer;
@@ -81,6 +82,11 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 //?}
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public abstract class PlayerEntityRendererMixin {
+
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void addSnailLayer(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
+        ((LivingEntityRendererAccessor) this).ls$addLayer(new SnailShoulderLayer((RenderLayerParent) this, context.getModelSet()));
+    }
 
     //? if <= 1.20.2 {
     /*@Redirect(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/chat/Component;literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;"))

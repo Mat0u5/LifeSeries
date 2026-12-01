@@ -35,6 +35,7 @@ public class SimplePackets {
     public static final SimpleStringListPacket SECOND_WIND = new SimpleStringListPacket("SECOND_WIND");
     public static final SimpleStringListPacket SHIELD_BASH_COOLDOWN = new SimpleStringListPacket("SHIELD_BASH_COOLDOWN");
     public static final SimpleStringListPacket ABILITY_CHARGES = new SimpleStringListPacket("ABILITY_CHARGES");
+    public static final SimpleStringListPacket SHOULDER_SNAILS_INFO = new SimpleStringListPacket("SHOULDER_SNAILS_INFO");
 
     public static final SimpleStringPacket CURRENT_SEASON = new SimpleStringPacket("CURRENT_SEASON");
     public static final SimpleStringPacket SESSION_STATUS = new SimpleStringPacket("SESSION_STATUS");

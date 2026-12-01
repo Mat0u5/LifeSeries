@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features;
 
+import net.mat0u5.lifeseries.entity.snail.Snail;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.PreBuiltSnailSkins;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.SnailSkins;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -13,6 +14,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class SnailSkinsClient {
     private static final Map<String, Identifier> prebuiltAssignments = new ConcurrentHashMap<>();
+
+    public static Identifier getTextureOrDefault(String skinName) {
+        Identifier dynamicTexture = getSnailTexture(skinName);
+        if (dynamicTexture != null) return dynamicTexture;
+        Identifier prebuiltAssignTexture = getPrebuiltAssignTexture(skinName);
+        if (prebuiltAssignTexture != null) return prebuiltAssignTexture;
+        return Snail.DEFAULT_TEXTURE;
+    }
 
     public static Identifier getSnailTexture(String skinName) {
         return SyncedTexturesClient.getTexture(SnailSkins.TEXTURES.getId(), skinName);

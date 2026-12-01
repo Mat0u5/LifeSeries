@@ -193,6 +193,25 @@ public enum ModifiableSound {
 	,FINALLIFE_DASH(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
 	//~}
 	,FINALLIFE_ABILITY_SUMMON(Seasons.FINAL_LIFE, SoundEvents.WARDEN_EMERGE)
+	,FINALLIFE_SNAIL_PROTECT_BLOCK(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.shield.block"))
+	,FINALLIFE_SNAIL_PROTECT_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.knockback"))
+	,FINALLIFE_SNAIL_PROTECT_RETURN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)
+	,FINALLIFE_SNAIL_PROTECT_READY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
+	,FINALLIFE_SNAIL_PROTECT_ATTACK(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
+	,FINALLIFE_SNAIL_PROTECT_BURN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_burn"))
+	,FINALLIFE_SNAIL_PROTECT_DROWN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_drown"))
+	,FINALLIFE_SNAIL_PROTECT_FALL(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_fall"))
+	,FINALLIFE_SNAIL_PROTECT_FLY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_fly"))
+	,FINALLIFE_SNAIL_PROTECT_LAVA(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_lava"))
+	,FINALLIFE_SNAIL_PROTECT_PROPELLER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_propeller"))
+	,FINALLIFE_SNAIL_PROTECT_WALK(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_walk"))
+	,FINALLIFE_SNAIL_PROTECT_HURT(Seasons.FINAL_LIFE, SoundEvents.HOSTILE_HURT)
+	,FINALLIFE_SNAIL_PROTECT_DEATH(Seasons.FINAL_LIFE, SoundEvents.HOSTILE_DEATH)
+	//? if <= 1.20.2 {
+	//,FINALLIFE_SNAIL_PROTECT_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.ENDERMAN_TELEPORT)
+	//?} else {
+	,FINALLIFE_SNAIL_PROTECT_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
+	//?}
 	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.throw"))
 	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.strong"))
 	,FINALLIFE_ABILITY_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))

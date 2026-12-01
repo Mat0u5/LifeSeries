@@ -424,24 +424,26 @@ public enum ModifiableText {
     ,SECRETLIFE_TASK_RESET_USED(Seasons.SECRET_LIFE, "Reset all saved tasks")
     ,SECRETLIFE_SESSION_START_INFO(Seasons.SECRET_LIFE, "§fClick {}§f to learn more about Task Selection on the Wiki.", List.of("ClickHere"))
     ,SECRETLIFE_FINALE_TASK(Seasons.SECRET_LIFE, "Win Secret Life.")
-    ,WILDLIFE_SNAIL_TEXTURE_INFO(Seasons.WILD_LIFE,"§fClick {}§f to open the Snail Textures info page on the Wiki.", List.of("ClickHere"))
-    ,WILDLIFE_SNAIL_TEXTURE_PRESET_INFO(Seasons.WILD_LIFE,"§fClick {}§f to open the Snail Texture Presets info page on the Wiki.", List.of("ClickHere"))
     ,WILDLIFE_SNAIL_DEFAULT_NAME(Seasons.WILD_LIFE, Formatted.PLAIN,"{}'s Snail", List.of("Player"))
     ,WILDLIFE_SNAIL_NAME_REQUEST(Seasons.WILD_LIFE, "{}§7 requests their snail name to be §f{}§7", List.of("Player", "name"))
     ,WILDLIFE_SNAIL_NAME_REQUEST_PROMPT(Seasons.WILD_LIFE, "§7Click {}§7 to accept.", List.of("ClickHere"))
-    ,WILDLIFE_SNAIL_TEXTURES_LIST(Seasons.WILD_LIFE, "§7The following skins have been found: §f{}", List.of("list"))
     ,WILDLIFE_SNAIL_NAME_SET(Seasons.WILD_LIFE, "Set {}'s snail name to {}", List.of("Player", "name"))
     ,WILDLIFE_SNAIL_NAME_RESET_SINGLE(Seasons.WILD_LIFE, "Reset {}'s snail name to {}", List.of("Player", "name"))
     ,WILDLIFE_SNAIL_NAME_RESET_MULTIPLE(Seasons.WILD_LIFE, "Reset the snail name for {} targets", List.of("number of targets"))
     ,WILDLIFE_SNAIL_NAME_GET(Seasons.WILD_LIFE, "{}'s snail is called {}", List.of("Player", "name"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR(Seasons.WILD_LIFE, "Invalid snail skin preset")
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM(Seasons.WILD_LIFE, "That player already has a custom snail skin")
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_SET_SINGLE(Seasons.WILD_LIFE, "{}'s snail skin preset was set to '{}'", List.of("Player", "skin"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_SET_MULTIPLE(Seasons.WILD_LIFE, "Set snail skin preset of {} targets to '{}'", List.of("number of targets", "skin"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RANDOM_SINGLE(Seasons.WILD_LIFE, "Randomized {}'s snail skin preset", List.of("Player"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RANDOM_MULTIPLE(Seasons.WILD_LIFE, "Randomized snail skin preset of {} targets", List.of("number of targets"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RESET_SINGLE(Seasons.WILD_LIFE, "Reset {}'s snail skin preset", List.of("Player"))
-    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RESET_MULTIPLE(Seasons.WILD_LIFE, "Reset snail skin preset of {} targets", List.of("number of targets"))
+    ,WILDLIFE_SNAIL_TEXTURE_INFO(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE),"§fClick {}§f to open the Snail Textures info page on the Wiki.", List.of("ClickHere"))
+    ,WILDLIFE_SNAIL_TEXTURE_PRESET_INFO(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE),"§fClick {}§f to open the Snail Texture Presets info page on the Wiki.", List.of("ClickHere"))
+    ,WILDLIFE_SNAIL_TEXTURES_LIST(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "§7The following skins have been found: §f{}", List.of("list"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Invalid snail skin preset")
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "That player already has a custom snail skin")
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_SET_SINGLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "{}'s snail skin preset was set to '{}'", List.of("Player", "skin"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_SET_MULTIPLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Set snail skin preset of {} targets to '{}'", List.of("number of targets", "skin"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RANDOM_SINGLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Randomized {}'s snail skin preset", List.of("Player"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RANDOM_MULTIPLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Randomized snail skin preset of {} targets", List.of("number of targets"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RESET_SINGLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Reset {}'s snail skin preset", List.of("Player"))
+    ,WILDLIFE_SNAIL_TEXTURES_PRESET_RESET_MULTIPLE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "Reset snail skin preset of {} targets", List.of("number of targets"))
+    ,WILDLIFE_SNAIL_TEXTURES_RELOAD(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "§7Reloading snail textures...")
+    ,WILDLIFE_SNAIL_TEXTURES_NONE(List.of(Seasons.WILD_LIFE, Seasons.FINAL_LIFE), "§7No snail skins have been added yet. Run '§f/snail textures info§7' to learn how to add them.")
     ,WILDLIFE_SUPERPOWER_ASSIGN_RESET_SINGLE(Seasons.WILD_LIFE, "Reset {}'s superpower assignment", List.of("Player"))
     ,WILDLIFE_SUPERPOWER_ASSIGN_RESET_MULTIPLE(Seasons.WILD_LIFE, "Reset the superpower assignment of {} targets", List.of("number of targets"))
     ,WILDLIFE_SUPERPOWER_ASSIGN_SINGLE(Seasons.WILD_LIFE, "Forced {}'s superpower to be {} when the next superpower randomization happens", List.of("Player", "power"))
@@ -485,8 +487,6 @@ public enum ModifiableText {
     ,WILDLIFE_HUNGER_RANDOMIZE_MANUAL(Seasons.WILD_LIFE, "§7Randomizing food...")
     ,WILDLIFE_MOBSWAP_INACTIVE(Seasons.WILD_LIFE, "The Mob Swap wildcard is not active right now.")
     ,WILDLIFE_MOBSWAP_SWAP_MANUAL(Seasons.WILD_LIFE, "§7Swapping...")
-    ,WILDLIFE_SNAIL_TEXTURES_RELOAD(Seasons.WILD_LIFE, "§7Reloading snail textures...")
-    ,WILDLIFE_SNAIL_TEXTURES_NONE(Seasons.WILD_LIFE, "§7No snail skins have been added yet. Run '§f/snail textures info§7' to learn how to add them.")
     ,WILDLIFE_TRIVIA_TEXTURES_RELOAD(Seasons.WILD_LIFE, "§7Reloading trivia textures...")
     ,WILDLIFE_TRIVIA_TEXTURES_NONE(Seasons.WILD_LIFE, "§7No trivia skins have been added yet. Run '§f/trivia textures info§7' to learn how to add them.")
     ,WILDLIFE_TRIVIA_TEXTURES_LIST(Seasons.WILD_LIFE, "§7The following skins have been found: §f{}", List.of("list"))
@@ -695,7 +695,7 @@ public enum ModifiableText {
     final String name;
     final String defaultValue;
     final List<String> args;
-    final Seasons requiredSeason;
+    final List<Seasons> requiredSeasons; // Empty = in all seasons
 
     ModifiableText(String defaultValue) {
         this(Formatted.STYLED, defaultValue);
@@ -707,7 +707,7 @@ public enum ModifiableText {
         this(formatted, defaultValue, null);
     }
     ModifiableText(Formatted formatted, String defaultValue, List<String> args) {
-        this(null, formatted, defaultValue, args);
+        this(List.of(), formatted, defaultValue, args);
     }
 
     ModifiableText(Seasons requiredSeason, String defaultValue) {
@@ -721,7 +721,18 @@ public enum ModifiableText {
     }
 
     ModifiableText(Seasons requiredSeason, Formatted formatted, String defaultValue, List<String> args) {
-        this.requiredSeason = requiredSeason;
+        this(List.of(requiredSeason), formatted, defaultValue, args);
+    }
+
+    ModifiableText(List<Seasons> requiredSeasons, String defaultValue) {
+        this(requiredSeasons, defaultValue, null);
+    }
+    ModifiableText(List<Seasons> requiredSeasons, String defaultValue, List<String> args) {
+        this(requiredSeasons, Formatted.STYLED, defaultValue, args);
+    }
+
+    ModifiableText(List<Seasons> requiredSeasons, Formatted formatted, String defaultValue, List<String> args) {
+        this.requiredSeasons = requiredSeasons;
         this.formatted = formatted;
         this.name = this.name().toLowerCase(Locale.ROOT).replace("_",".");
         this.defaultValue = ModifiableTextManager.fromMinecraftColorFormatting(defaultValue.replace("{}","%s"));
@@ -830,7 +841,7 @@ public enum ModifiableText {
             }
             */
 
-            if (modifiableText.requiredSeason != null && currentSeason != null && currentSeason.getSeason() != modifiableText.requiredSeason) continue;
+            if (!modifiableText.requiredSeasons.isEmpty() && currentSeason != null && !modifiableText.requiredSeasons.contains(currentSeason.getSeason())) continue;
             ModifiableTextManager.register(modifiableText.name, defaultValue, modifiableText.getRegisterArgs());
         }
     }

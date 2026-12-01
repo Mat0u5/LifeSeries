@@ -80,10 +80,10 @@ public class SummonAbility extends Ability {
 				return;
 			}
 			if (playerHealthChange < 0 && soulmateHealthChange >= 0) {
-				damageTick(soulmate); // Player lost damage, soulmate didnt
+				PlayerUtils.damageTick(soulmate); // Player lost damage, soulmate didnt
 			}
 			if (soulmateHealthChange < 0 && playerHealthChange >= 0) {
-				damageTick(player); // soulmate lost damage, Player didnt
+				PlayerUtils.damageTick(player); // soulmate lost damage, Player didnt
 			}
 			player.setHealth(newHealth);
 		}
@@ -164,12 +164,6 @@ public class SummonAbility extends Ability {
 		if (player == null) return;
 		BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, player.getBlockStateOn());
 		((IPlayer) player).ls$getServerLevel().sendParticles(particle, player.getX(), player.getY(), player.getZ(), 30, 0.35, 0, 0.35, 0);
-	}
-
-	private static void damageTick(ServerPlayer player) {
-		//Fake-damages a player
-		//TODO use this in normal double life too.
-		((IPlayer) player).ls$getServerLevel().broadcastDamageEvent(player, player.damageSources().generic());
 	}
 
 	private static boolean isAliveInSurvival(ServerPlayer player) {
