@@ -247,6 +247,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				"discord_url" to prop("mod.discord_url"),
 				"dependencies" to dependencies
 			)
+			inputs.properties(props)
+			inputs.property("breaks", breaks)
 
 			when {
 				isFabric -> {

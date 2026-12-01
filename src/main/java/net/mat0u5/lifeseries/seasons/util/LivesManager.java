@@ -315,7 +315,7 @@ public class LivesManager {
     //~ if >= 26.2 'ChatFormatting' -> 'TeamColor' {
     public TeamColor getColorForLives(ServerPlayer player) {
         var team = player.getTeam();
-        if (currentSeason.TEAMS_SYSTEM_DISABLED.get() && team != null) {
+        if (currentSeason.isTeamsSystemDisabledFor(player) && team != null) {
             //? if <= 26.1 {
             //return team.getColor();
             //?} else {
