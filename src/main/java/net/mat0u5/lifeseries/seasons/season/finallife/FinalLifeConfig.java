@@ -101,6 +101,17 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls whether the boogeyman has a permanent speed effect.")
 			.setNew(true)
 			.group("season.boogeyman");
+	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_HEARTBEAT = ConfigurableValue.register(this, "final_life_boogeyman_heartbeat", true)
+			.name("Heartbeat")
+			.description("Controls whether players hear their heartbeat when the boogeyman is close to them.")
+			.setNew(true)
+			.group("season.boogeyman");
+	public final ConfigurableValue<Double> FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE = ConfigurableValue.register(this, "final_life_boogeyman_heartbeat_range", 20.0)
+			.bounded(0.0, null)
+			.name("Heartbeat Range")
+			.description("How many blocks away from the boogeyman players start hearing their heartbeat.")
+			.setNew(true)
+			.group("season.boogeyman");
 	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_SPAWN = ConfigurableValue.register(this, "final_life_boogeyman_enter_inbetween_spawn", true)
 			.name("Enter In-Between after Spawning")
 			.description("Controls whether the boogeyman enters the in-between after they spawn in.")

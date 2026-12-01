@@ -27,6 +27,8 @@ import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -47,6 +49,7 @@ import org.jetbrains.annotations.Nullable;
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 import static net.mat0u5.lifeseries.LifeSeries.currentSession;
 import static net.mat0u5.lifeseries.LifeSeries.livesManager;
+import static net.mat0u5.matlib.MatLib.server;
 
 //? if <= 26.1 {
 //import net.minecraft.ChatFormatting;
@@ -65,6 +68,11 @@ public class FinalLifeBoogeymanManager {
 	private static final int SCOREBOARD_STATUS_DEAD = 2;
 	private static final int SCOREBOARD_STATUS_SPAWNING = 3; // Goes through the In-Between before spawning in
 	private static final int SCOREBOARD_STATUS_DYING = 4; // Goes through the In-Between after death
+	private static final int HEARTBEAT_DELAY_FAR = 40;
+	private static final int HEARTBEAT_DELAY_CLOSE = 10;
+	private static final float HEARTBEAT_VOLUME_FAR = 0.2f;
+	private static final float HEARTBEAT_VOLUME_CLOSE = 1;
+	private static final double HEARTBEAT_MAX_DISTANCE = 5;
 	public static boolean hideAdvancementMessage = false;
 	public final ConfigRef<Boolean> IN_BETWEEN_ON_SPAWN = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_SPAWN);
 	public final ConfigRef<Boolean> IN_BETWEEN_ON_DEATH = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH);
@@ -74,6 +82,8 @@ public class FinalLifeBoogeymanManager {
 	public final ConfigRef<Boolean> BOOGEYMAN_HIDE_IN_TAB = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_IN_TAB);
 	public static final ConfigRef<Boolean> BOOGEYMAN_HIDE_ARMOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_ARMOR); // Synced value
 	public final ConfigRef<Boolean> FINAL_LIFE_BOOGEYMAN_SPEED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPEED);
+	public final ConfigRef<Boolean> HEARTBEAT = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT);
+	public final ConfigRef<Double> HEARTBEAT_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE);
 
 	//? if <= 1.20.3 {
 	//private static final MobEffect SPEED_EFFECT = MobEffects.SPEED;
@@ -84,6 +94,7 @@ public class FinalLifeBoogeymanManager {
 	private List<UUID> boogeymen = new ArrayList<>();
 	private final Set<UUID> disguised = new HashSet<>();
 	private final Map<UUID, GameType> hiddenGameModes = new HashMap<>();
+	private final Map<UUID, Integer> lastHeartbeats = new HashMap<>();
 
 	public boolean isEnabled() {
 		return BOOGEYMAN_ENABLED.get();
@@ -135,6 +146,7 @@ public class FinalLifeBoogeymanManager {
 	public void onPlayerDisconnect(ServerPlayer player) {
 		disguised.remove(player.getUUID());
 		hiddenGameModes.remove(player.getUUID());
+		lastHeartbeats.remove(player.getUUID());
 	}
 
 	public EventResult onPlayerPreDeath(ServerPlayer player, DamageSource source) {
@@ -230,6 +242,7 @@ public class FinalLifeBoogeymanManager {
 		}
 		disguised.clear();
 		hiddenGameModes.clear();
+		lastHeartbeats.clear();
 		resetScoreboard();
 	}
 
@@ -252,6 +265,39 @@ public class FinalLifeBoogeymanManager {
 				}
 			}
 		}
+		if (isEnabled() && HEARTBEAT.get()) {
+			tickHeartbeats();
+		}
+	}
+
+	private void tickHeartbeats() {
+		List<ServerPlayer> activeBoogeymen = PlayerUtils.getAllPlayers();
+		activeBoogeymen.removeIf(player -> !isBoogeyman(player) || !canHeartbeat(player));
+		if (activeBoogeymen.isEmpty()) return;
+
+		int now = server.getTickCount();
+		double range = HEARTBEAT_RANGE.get();
+		for (ServerPlayer player : PlayerUtils.getAllFunctioningPlayers()) {
+			if (isBoogeyman(player) || !canHeartbeat(player)) continue;
+			double distance = Double.MAX_VALUE;
+			for (ServerPlayer boogeyman : activeBoogeymen) {
+				if (boogeyman.level() == player.level()) {
+					distance = Math.min(distance, boogeyman.distanceTo(player));
+				}
+			}
+			if (distance >= range) continue;
+
+			float closePercentage = (float) Math.min(1, (range - distance) / (range - Math.min(range, HEARTBEAT_MAX_DISTANCE)));
+			Integer lastHeartbeat = lastHeartbeats.get(player.getUUID());
+			if (lastHeartbeat != null && now - lastHeartbeat < Mth.lerp(closePercentage, HEARTBEAT_DELAY_FAR, HEARTBEAT_DELAY_CLOSE)) continue;
+			lastHeartbeats.put(player.getUUID(), now);
+			float volume = Mth.lerp(closePercentage, HEARTBEAT_VOLUME_FAR, HEARTBEAT_VOLUME_CLOSE);
+			ModifiableSound.FINALLIFE_BOOGEYMAN_HEARTBEAT.playWithSource(List.of(player), player, SoundSource.PLAYERS, volume, 1);
+		}
+	}
+
+	private static boolean canHeartbeat(ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && !InBetweenManager.isInInBetween(player);
 	}
 
 	public static boolean overwriteConnectionMessage(ServerPlayer player, boolean joined) {

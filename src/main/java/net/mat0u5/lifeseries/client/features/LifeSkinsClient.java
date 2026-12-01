@@ -36,6 +36,7 @@ public class LifeSkinsClient {
     //?} else {
     public static OptionalEventReturn<PlayerSkin> onGetSkin(PlayerInfo info, PlayerSkin originalReturn) {
     //?}
+        if (LifeSeries.modFullyDisabled()) return OptionalEventReturn.pass();
         UUID uuid = OtherUtils.profileId(info.getProfile());
 
         var lifeSkins = LifeSkinsClient.getTexture(uuid);
@@ -108,6 +109,11 @@ public class LifeSkinsClient {
         if (lifeSkin == null) return null;
         return lifeSkin.y;
         //?}
+    }
+
+    public static void reset() {
+        clearTextures();
+        currentPlayerSkinIds.clear();
     }
 
     public static void clearTextures() {

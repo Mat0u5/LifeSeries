@@ -61,6 +61,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 *///?} else {
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.minecraft.world.entity.EntityAttachment;
 //?}
 //? if >= 1.21.2 && <= 1.21.6
@@ -209,6 +210,11 @@ public abstract class PlayerEntityRendererMixin {
     private void healthVision(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
     //?}
     //? if >= 1.21.2 {
+        if (SummonClient.isEmergingPlayer(entity)) {
+            state.nameTag = null;
+            state.scoreText = null;
+            return;
+        }
         Component health = AbilitiesClient.healthVisionText(entity, state.distanceToCameraSq);
         if (health == null) return;
         if (state.nameTag != null) {

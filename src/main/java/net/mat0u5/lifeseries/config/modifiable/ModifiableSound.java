@@ -170,6 +170,7 @@ public enum ModifiableSound {
 	,NICELIFE_SNOWMAN_GROWL(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_snowman_growl"))
 
 	,FINALLIFE_BOOGEYMAN_JOIN(Seasons.FINAL_LIFE, SoundEvents.LIGHTNING_BOLT_THUNDER)
+	,FINALLIFE_BOOGEYMAN_HEARTBEAT(Seasons.FINAL_LIFE, SoundEvents.WARDEN_HEARTBEAT)
 	,FINALLIFE_INBETWEEN_ENTER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_enter"))
 	,FINALLIFE_INBETWEEN_EXIT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_exit"))
 	,FINALLIFE_DIMENSION_LEAVE(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("block.portal.trigger"))

@@ -661,6 +661,7 @@ public enum ModifiableText {
     ,FINALLIFE_ABILITIES_COMMAND_DISABLED(Seasons.FINAL_LIFE, "The {} ability is disabled in the config", List.of("ability"))
     ,FINALLIFE_ABILITIES_SUMMON_UNKNOWN(Seasons.FINAL_LIFE, "Could not find a player named {}", List.of("Player"))
     ,FINALLIFE_ABILITIES_SUMMON_NONE_ONLINE(Seasons.FINAL_LIFE, "There is nobody to summon right now")
+    ,FINALLIFE_ABILITIES_SUMMON_MESSAGE_JOIN(Seasons.FINAL_LIFE, Formatted.LOOSELY_STYLED, "§e{} joined the game", List.of("Player"))
     ,FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD(Seasons.FINAL_LIFE, "{} is now waiting to be summoned", List.of("Player"))
     ,FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD_ALREADY(Seasons.FINAL_LIFE, "{} is already waiting / has already been summoned", List.of("Player"))
     ,FINALLIFE_ABILITIES_SUMMON_COMMAND_REMOVE(Seasons.FINAL_LIFE, "{} is no longer waiting to be summoned", List.of("Player"))

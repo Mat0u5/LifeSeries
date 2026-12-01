@@ -154,8 +154,9 @@ public class SummonAbility extends Ability {
 		}
 		TaskScheduler.scheduleTask(EMERGE_TICKS, () -> {
 			ServerPlayer emerged = ref.get();
-			if (emerged != null) {
+			if (emerged != null && emerged.hasPose(Pose.EMERGING)) {
 				emerged.setPose(Pose.STANDING);
+				PlayerUtils.broadcastMessage(ModifiableText.FINALLIFE_ABILITIES_SUMMON_MESSAGE_JOIN.get(emerged.getDisplayName()));
 			}
 		});
 	}
