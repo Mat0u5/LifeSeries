@@ -61,6 +61,7 @@ public class NiceLifeConfig extends SeasonConfig {
             .description("Controls it snows when the session is not started.")
             .group("season");
     public final ConfigurableValue<Integer> SNOW_LAYER_INCREMENT_DELAY = ConfigurableValue.register(this, "snow_layer_increment_delay", 600, ConfigTypes.SECONDS)
+            .bounded(0, null)
             .name("Snow Layer Increment Delay")
             .description("Controls the interval between snow layer increments, in seconds.")
             .group("season");
@@ -92,6 +93,7 @@ public class NiceLifeConfig extends SeasonConfig {
             .description("Controls when there are long nights in trivia.")
             .group("season.trivia");
     public final ConfigurableValue<Integer> TRIVIA_QUESTION_TIME = ConfigurableValue.register(this, "trivia_question_time", 68, ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Trivia Question Time")
             .description("Controls how much time people have to answer the trivia, in seconds.")
             .group("season.trivia");
@@ -104,6 +106,7 @@ public class NiceLifeConfig extends SeasonConfig {
             .description("Controls whether block broken by descending santa bots drop items.")
             .group("season.trivia");
     public final ConfigurableValue<Integer> VOTING_TIME = ConfigurableValue.register(this, "voting_time", 60, ConfigTypes.SECONDS)
+            .bounded(0, null)
             .name("Voting Time")
             .description("Controls how much time people have for voting, in seconds.")
             .group("season.voting");
@@ -112,14 +115,17 @@ public class NiceLifeConfig extends SeasonConfig {
             .description("Controls red players can be voted for on the naughty list.")
             .group("season.voting");
     public final ConfigurableValue<Integer> NAUGHTY_LIST_PLAYERS = ConfigurableValue.register(this, "naughty_list_players", 3)
+            .bounded(0, null)
             .name("Naughty List Player Amount")
             .description("Controls the maximum number of players that can be on the naughty list.")
             .group("season.voting");
     public final ConfigurableValue<Integer> NICE_LIST_PLAYERS = ConfigurableValue.register(this, "nice_list_players", 3)
+            .bounded(0, null)
             .name("Nice List Player Amount")
             .description("Controls the maximum number of players that can be on the nice list.")
             .group("season.voting");
     public final ConfigurableValue<Double> NICE_LIST_CHANCE = ConfigurableValue.register(this, "nice_list_chance", 0.5, ConfigTypes.PERCENTAGE)
+            //.bounded(0.0, 1.0) - automatic
             .name("Nice List Chance")
             .description("Percentage of how often the nice list will be chosen for the vote instead of the naughty list.")
             .group("season.voting");

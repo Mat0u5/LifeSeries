@@ -34,6 +34,7 @@ public class ClientConfig extends GuiConfig {
             .description("Hearts will always appear as though you are in hardcore.");
 
     public final ConfigurableValue<Double> TEXT_HUD_SCALE = ConfigurableValue.register(this, "text_hud_scale", 1.0)
+            .bounded(0.0, null)
             .name("Side Text Hud Scale")
             .description("The scale at which the side texts, like the session timer render at.");
 

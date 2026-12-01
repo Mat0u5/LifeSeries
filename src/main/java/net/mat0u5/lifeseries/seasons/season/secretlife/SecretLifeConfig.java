@@ -54,10 +54,12 @@ public class SecretLifeConfig extends SeasonConfig {
             .description("Decides whether players drop their secret task book on death or if they keep it.")
             .group("season");
     public final ConfigurableValue<Double> ASSIGN_TASKS_MINUTE = ConfigurableValue.register(this, "assign_tasks_minute", 1.0, ConfigTypes.MINUTES)
+            .bounded(0.0, null)
             .name("Assign Tasks Time")
             .description("The number of minutes (in the session) after which the tasks get assigned.")
             .group("season");
-    public final ConfigurableValue<Integer> MAX_PLAYER_KILL_HEALTH = ConfigurableValue.register(this, "max_player_kill_health", 1000, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> MAX_PLAYER_KILL_HEALTH = ConfigurableValue.register(this, "max_player_kill_health", 1000, ConfigTypes.PLAYER_HEALTH)
+            .bounded(0, 1024)
             .name("Max Health After Killing")
             .description("The maximum health a player can have after killing a player (since killing gives hearts).")
             .group("season");
@@ -102,27 +104,27 @@ public class SecretLifeConfig extends SeasonConfig {
             .name("Only Lose Hearts In Session")
             .description("Makes players only lose hearts while a session is active.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_EASY_PASS = ConfigurableValue.register(this, "task_health_easy_pass", 20, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_EASY_PASS = ConfigurableValue.register(this, "task_health_easy_pass", 20, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Easy Pass")
             .description("The health you gain for passing an easy task.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_EASY_FAIL = ConfigurableValue.register(this, "task_health_easy_fail", 0, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_EASY_FAIL = ConfigurableValue.register(this, "task_health_easy_fail", 0, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Easy Fail")
             .description("The health you lose for failing an easy task.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_HARD_PASS = ConfigurableValue.register(this, "task_health_hard_pass", 40, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_HARD_PASS = ConfigurableValue.register(this, "task_health_hard_pass", 40, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Hard Pass")
             .description("The health you gain for passing a hard task.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_HARD_FAIL = ConfigurableValue.register(this, "task_health_hard_fail", -20, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_HARD_FAIL = ConfigurableValue.register(this, "task_health_hard_fail", -20, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Hard Fail")
             .description("The health you lose for failing a hard task.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_RED_PASS = ConfigurableValue.register(this, "task_health_red_pass", 10, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_RED_PASS = ConfigurableValue.register(this, "task_health_red_pass", 10, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Red Pass")
             .description("The health you gain for passing a red task.")
             .group("season.health");
-    public final ConfigurableValue<Integer> TASK_HEALTH_RED_FAIL = ConfigurableValue.register(this, "task_health_red_fail", -5, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> TASK_HEALTH_RED_FAIL = ConfigurableValue.register(this, "task_health_red_fail", -5, ConfigTypes.PLAYER_HEALTH)
             .name("Task Health Red Fail")
             .description("The health you lose for failing a red task.")
             .group("season.health");

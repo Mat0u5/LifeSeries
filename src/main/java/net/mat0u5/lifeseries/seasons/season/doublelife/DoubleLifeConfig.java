@@ -105,6 +105,7 @@ public class DoubleLifeConfig extends SeasonConfig {
             .description("Controls whether soulmates can hit each other.")
             .group("season");
     public final ConfigurableValue<Double> SOULMATES_ASSIGN_MINUTE = ConfigurableValue.register(this, "soulmates_assign_time", 1.0, ConfigTypes.MINUTES)
+            .bounded(0.0, null)
             .name("Soulmates Assign Time")
             .description("How many minutes after the session starts the soulmates get assigned.")
             .group("season");

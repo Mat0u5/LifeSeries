@@ -32,6 +32,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigHeader GROUP_SESSION = ConfigHeader.register(this, "group_session", "Session")
             .group("global.session").groupHeader(true);
     public final ConfigurableValue<Integer> DEFAULT_LIVES = ConfigurableValue.register(this, "default_lives", 3)
+            .bounded(1, null)
             .name("Default Lives")
             .description("The number of lives every player will have by default.")
             .group("global.lives");
@@ -40,7 +41,8 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("Controls whether you can see the players' lives in the tab list.")
             .group("global.lives.showlives").groupHeader(true);
 
-    public final ConfigurableValue<Integer> MAX_PLAYER_HEALTH = ConfigurableValue.register(this, "max_player_health", 20, ConfigTypes.HEARTS)
+    public final ConfigurableValue<Integer> MAX_PLAYER_HEALTH = ConfigurableValue.register(this, "max_player_health", 20, ConfigTypes.PLAYER_HEALTH)
+            .bounded(1, 1024)
             .name("Default Health")
             .description("The amount of health (half-hearts) every player will have by default.")
             .group("global.health").groupHeader(true)
@@ -54,19 +56,23 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global.worldborder").groupHeader(true);
     //? if < 1.21.9 {
     /*public final ConfigurableValue<Integer> WORLDBORDER_SIZE = ConfigurableValue.register(this, "worldborder_size", 500)
+            .bounded(1, 59_999_968)
             .name("Worldborder Size")
             .description("Sets the worldborder size.")
-            .group("global");
+            .group("global.worldborder");
     *///?} else {
     public final ConfigurableValue<Integer> WORLDBORDER_SIZE = ConfigurableValue.register(this, "worldborder_size", 500)
+            .bounded(1, 59_999_968)
             .name("Worldborder Size")
             .description("Sets the worldborder size in the overworld.")
             .group("global.worldborder");
     public final ConfigurableValue<Integer> WORLDBORDER_NETHER_SIZE = ConfigurableValue.register(this, "worldborder_nether_size", 500)
+            .bounded(1, 59_999_968)
             .name("Worldborder Nether Size")
             .description("Sets the worldborder size in the nether.")
             .group("global.worldborder");
     public final ConfigurableValue<Integer> WORLDBORDER_END_SIZE = ConfigurableValue.register(this, "worldborder_end_size", 500)
+            .bounded(1, 59_999_968)
             .name("Worldborder End Size")
             .description("Sets the worldborder size in the end.")
             .group("global.worldborder");
@@ -105,6 +111,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("Shows a message in chat when a player gains a life by killing a player.")
             .group("global");
     public final ConfigurableValue<Double> ADDITIONAL_WITHER_SKULL_RATE = ConfigurableValue.register(this, "additional_wither_skull_rate", 0.05, ConfigTypes.PERCENTAGE)
+            //.bounded(0.0, 1.0) - automatic
             .name("Additional Wither Skull Rate")
             .description("Controls the additional chance for wither skeletons to drop skulls.")
             .group("global");
@@ -244,10 +251,12 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global.blacklist");
 
     public final ConfigurableValue<Integer> BOOGEYMAN_MIN_AMOUNT = ConfigurableValue.register(this, "boogeyman_min_amount", 1)
+            .bounded(0, null)
             .name("Minimum Boogeyman Amount")
             .description("The minimum amount of Boogeymen a session can have.")
             .group("global.boogeyman");
     public final ConfigurableValue<Integer> BOOGEYMAN_MAX_AMOUNT = ConfigurableValue.register(this, "boogeyman_max_amount", 99)
+            .bounded(0, null)
             .name("Maximum Boogeyman Amount")
             .description("The maximum amount of Boogeymen a session can have.")
             .group("global.boogeyman");
@@ -256,6 +265,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("Enables the advanced deaths (seen in Past Life), where you actually die by different causes instead of your lives just being set to 1.")
             .group("global.boogeyman");
     public final ConfigurableValue<Double> BOOGEYMAN_CHANCE_MULTIPLIER = ConfigurableValue.register(this, "boogeyman_chance_multiplier", 0.5, ConfigTypes.PERCENTAGE)
+            //.bounded(0.0, 1.0) - automatic
             .name("Boogeyman Chance Multiplier")
             .description("Controls how likely it is to get one extra boogeyman.")
             .group("global.boogeyman");
@@ -268,6 +278,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("A list of players that are forced to become the boogeyman.")
             .group("global.boogeyman");
     public final ConfigurableValue<Double> BOOGEYMAN_CHOOSE_MINUTE = ConfigurableValue.register(this, "boogeyman_choose_minute", 10.0, ConfigTypes.MINUTES)
+            .bounded(0.0, null)
             .name("Boogeyman Choose Time")
             .description("The number of minutes (in the session) after which the boogeyman gets picked.")
             .group("global.boogeyman");
@@ -280,10 +291,12 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("When any boogeyman is cured, a new one will replace them immediatelly.")
             .group("global.boogeyman.infinite").groupHeader(true);
     public final ConfigurableValue<Integer> BOOGEYMAN_INFINITE_LAST_PICK = ConfigurableValue.register(this, "boogeyman_infinite_last_pick", 1800, ConfigTypes.SECONDS)
+            .bounded(0, null)
             .name("Last Roll Before End Of Session")
             .description("Controls how long before the end of session the infinite boogey picking will stop, in seconds.")
             .group("global.boogeyman.infinite");
     public final ConfigurableValue<Integer> BOOGEYMAN_INFINITE_AUTO_FAIL = ConfigurableValue.register(this, "boogeyman_infinite_auto_fail", 360000, ConfigTypes.SECONDS)
+            .bounded(0, null)
             .name("Automatic Fail")
             .description("Controls how long a Boogeyman has to kill someone before they automatically fail, in seconds.")
             .group("global.boogeyman.infinite");
@@ -292,6 +305,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("Shows every Boogeyman a list of the other players that are also Boogeymen in chat.")
             .group("global.boogeyman");
     public final ConfigurableValue<Integer> BOOGEYMAN_KILLS_NEEDED = ConfigurableValue.register(this, "boogeyman_kills_needed", 1)
+            .bounded(1, null)
             .name("Boogeyman Kills Needed")
             .description("Controls how many kills you need as the Boogeyman to be cured.")
             .group("global.boogeyman");
@@ -305,10 +319,12 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global.boogeyman");
 
     public final ConfigurableValue<Integer> SECRET_SOCIETY_MEMBER_AMOUNT = ConfigurableValue.register(this, "secret_society_member_amount", 3)
+            .bounded(0, null)
             .name("Member Amount")
             .description("The number of players that are a part of the Secret Society")
             .group("global.society");
     public final ConfigurableValue<Double> SECRET_SOCIETY_START_TIME = ConfigurableValue.register(this, "secret_society_start_time", 5.0, ConfigTypes.MINUTES)
+            .bounded(0.0, null)
             .name("Society Start Time")
             .description("Controls when in the session the Society will start, in minutes.")
             .group("global.society");
@@ -329,6 +345,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("The amount of lives all Members of the society lose if they fail.")
             .group("global.society");
     public final ConfigurableValue<Integer> SECRET_SOCIETY_KILLS_REQUIRED = ConfigurableValue.register(this, "secret_society_kills_required", 2)
+            .bounded(1, null)
             .name("Kills Required To Succeed")
             .description("The number of kills the Members need to succeed in the Society.")
             .group("global.society");
@@ -359,6 +376,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global.finaldeath");
 
     public final ConfigurableValue<Integer> GIVELIFE_LIVES_MAX = ConfigurableValue.register(this, "givelife_lives_max", 99)
+            .bounded(0, null)
             .name("Max Givelife Lives")
             .description("The maximum amount of lives a player can have from other players giving them lives using /givelife.")
             .group("global.givelife");
@@ -377,6 +395,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global.lives.showlives");
 
     public final ConfigurableValue<Double> SPAWN_EGG_DROP_CHANCE = ConfigurableValue.register(this, "spawn_egg_drop_chance", 0.05, ConfigTypes.PERCENTAGE)
+            //.bounded(0.0, 1.0) - automatic
             .name("Spawn Egg Drop Chance")
             .description("Modifies the chance of mobs dropping their spawn egg. (0.05 = 5%)")
             .group("global.spawnegg");
@@ -429,10 +448,12 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("If there are enough players, it forces at least one occurrence of every possible life amount.")
             .group("global.lives.random");
     public final ConfigurableValue<Integer> LIVES_RANDOMIZE_MIN = ConfigurableValue.register(this, "lives_randomize_min", 2)
+            .bounded(1, null)
             .name("Minimum Lives")
             .description("The minimum number of lives any player can have after randomization.")
             .group("global.lives.random");
     public final ConfigurableValue<Integer> LIVES_RANDOMIZE_MAX = ConfigurableValue.register(this, "lives_randomize_max", 6)
+            .bounded(1, null)
             .name("Maximum Lives")
             .description("The maximum number of lives any player can have after randomization.")
             .group("global.lives.random");
@@ -440,10 +461,12 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .name("Custom Average Lives")
             .group("global.lives.random.customavg").groupHeader(true);
     public final ConfigurableValue<Double> LIVES_RANDOMIZE_AVERAGE = ConfigurableValue.register(this, "lives_randomize_average", 4.0)
+            .bounded(1.0, null)
             .name("Average Lives")
             .description("The average number of lives a player gets after randomization.")
             .group("global.lives.random.customavg");
     public final ConfigurableValue<Double> LIVES_RANDOMIZE_MINUTE = ConfigurableValue.register(this, "lives_randomize_time", 1.0, ConfigTypes.MINUTES)
+            .bounded(0.0, null)
             .name("Lives Randomize Time")
             .description("How many minutes after the session starts the lives get picked.")
             .group("global.lives.random");
