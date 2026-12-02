@@ -1,1 +1,2 @@
-Fully recreated first 4 sessions of Final Life.
+Recreated session 5 of Final Life.
+Bug fixes.
