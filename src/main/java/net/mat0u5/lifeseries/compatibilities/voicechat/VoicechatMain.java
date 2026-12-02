@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.compatibilities.voicechat;
 
+import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.api.*;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
@@ -9,6 +10,9 @@ import de.maxhenkel.voicechat.api.opus.OpusDecoder;
 import de.maxhenkel.voicechat.api.opus.OpusEncoder;
 import de.maxhenkel.voicechat.api.packets.LocationalSoundPacket;
 import de.maxhenkel.voicechat.api.packets.MicrophonePacket;
+import de.maxhenkel.voicechat.voice.common.PlayerState;
+import de.maxhenkel.voicechat.voice.server.PlayerStateManager;
+import de.maxhenkel.voicechat.voice.server.Server;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RadioEffect;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RoboticVoice;
@@ -69,6 +73,17 @@ public class VoicechatMain implements VoicechatPlugin {
 
     public static boolean isConnectedToSVC(UUID uuid) {
         return connectedPlayers.containsKey(uuid);
+    }
+
+    public static void updatePlayerName(ServerPlayer player) {
+        Server server = Voicechat.SERVER == null ? null : Voicechat.SERVER.getServer();
+        if (server == null) return;
+        PlayerStateManager manager = server.getPlayerStateManager();
+        PlayerState state = manager.getState(player.getUUID());
+        String name = player.getScoreboardName();
+        if (state == null || name.equals(state.getName())) return;
+        state.setName(name);
+        manager.setGroup(player, state.getGroup());
     }
 
 

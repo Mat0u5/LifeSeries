@@ -45,6 +45,12 @@ public class ServerGamePacketListenerImplMixin {
     @Shadow
     public ServerPlayer player;
 
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void disguiseBeforeJoin(CallbackInfo ci) {
+        if (LifeSeries.isClientOrDisabled()) return;
+        FinalLifeBoogeymanManager.disguiseBeforeJoin(player);
+    }
+
     @Inject(method = "broadcastChatMessage", at = @At("HEAD"), cancellable = true)
     private void onHandleDecoratedMessage(PlayerChatMessage message, CallbackInfo ci) {
         if (LifeSeries.isClientOrDisabled()) return;

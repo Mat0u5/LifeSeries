@@ -138,7 +138,7 @@ public class FinalLifeBoogeymanManager {
 			// To hide them before their profile is finished loading
 			hiddenGameModes.put(player.getUUID(), player.gameMode.getGameModeForPlayer());
 			player.setGameMode(GameType.SPECTATOR);
-			PlayerUtils.updatePlayerLists(); //TODO it still shows the name for a tick or so.
+			PlayerUtils.updatePlayerLists();
 		}
 		TaskScheduler.scheduleTask(1, () -> checkBoogeymanStatus(ref.get(), false));
 	}
@@ -298,6 +298,13 @@ public class FinalLifeBoogeymanManager {
 
 	private static boolean canHeartbeat(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && !InBetweenManager.isInInBetween(player);
+	}
+
+	public static void disguiseBeforeJoin(ServerPlayer player) {
+		if (!(currentSeason instanceof FinalLife finalLife)) return;
+		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
+		if (!bm.isBoogeyman(player)) return;
+		ProfileManager.renameBeforeJoin(player, bm.getBoogeymanUsername());
 	}
 
 	public static boolean overwriteConnectionMessage(ServerPlayer player, boolean joined) {
