@@ -19,7 +19,7 @@ public enum Abilities {
 	,EXTRA_REACH(ExtraReachAbility::new, AbilityIcon.item(Items.RABBIT_FOOT), "Extra Reach", ChatFormatting.DARK_RED, PASSIVE, "+0.5 blocks of attack reach.", "")
 	//?}
 	,FEATHER_FALLING(FeatherFallingAbility::new, AbilityIcon.custom("slow_falling"), "Feather Falling", ChatFormatting.WHITE, PASSIVE, "Permanent Feather Falling IV.", "• This is in addition to your armour enchantments.")
-	,FIRE_RESISTANCE(FireResistanceAbility::new, AbilityIcon.effect("fire_resistance"), "Fire Resistance", ChatFormatting.GOLD, PASSIVE, "Permanent Fire Resistance I.", "• This is in addition to your armour enchantments.")
+	,FIRE_RESISTANCE(FireResistanceAbility::new, AbilityIcon.effect("fire_resistance"), "Fire Resistance", ChatFormatting.GOLD, PASSIVE, "Permanent Fire Resistance.", "• This is in addition to your armour enchantments.")
 	,HASTE(HasteAbility::new, AbilityIcon.effect("haste"), "Haste", ChatFormatting.GOLD, PASSIVE, "Permanent Haste II.", "")
 	,HEALTH_VISION(HealthVisionAbility::new, AbilityIcon.custom("health_vision"), "Health Vision", ChatFormatting.RED, ACTIVE, "See other players' health underneath their name tags.", "")
 	,KNOCKBACK_RESISTANCE(KnockbackResistanceAbility::new, AbilityIcon.item(Items.IRON_CHESTPLATE), "Knockback Resistance", ChatFormatting.GRAY, PASSIVE, "Take 75% less knockback.", "")
@@ -27,7 +27,7 @@ public enum Abilities {
 	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", ChatFormatting.DARK_RED, PASSIVE, "Take 50% less projectile damage.", "• This is in addition to your armour enchantments.")
 	,RESISTANCE(ResistanceAbility::new, AbilityIcon.effect("resistance"), "Resistance", ChatFormatting.GRAY, PASSIVE, "Permanent Resistance I.", "• This is in addition to your armour enchantments.")
 	,SATURATION(SaturationAbility::new, AbilityIcon.effect("saturation"), "Saturation", ChatFormatting.GOLD, PASSIVE, "Regenerate health twice as fast when your hunger bar is nearly full.", "") //TODO extended description
-	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, ACTIVE, "Unknown", "") //TODO description + color
+	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, ACTIVE, "When you drop below 5 hearts, quickly heal back up to 12.", "")
 	,SHIELD_BASH(ShieldBashAbility::new, AbilityIcon.custom("shield_bash"), "Shield Bash", ChatFormatting.DARK_RED, ACTIVE, "Launch back nearby players with a shield attack. ", "• Attack while blocking with a shield to activate.")
 	//? if > 1.20.3 {
 	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", ChatFormatting.DARK_RED, PASSIVE, "Your model and hitbox are slightly smaller and harder to hit. ", "")
@@ -37,7 +37,16 @@ public enum Abilities {
 	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", ChatFormatting.DARK_RED, RED, "???", "§ePress [{}] to activate")
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, ACTIVE, "Unknown", "") //TODO description + color
 
-	//,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, ACTIVE, "Unknown", "")
+	,INVISIBILITY(EmptyAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
+	,THROW_AXES(EmptyAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
+	,THROW_END_CRYSTALS(EmptyAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
+	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
+	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", ChatFormatting.DARK_RED, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
+	,GRAPPLING_CROSSBOW(EmptyAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", ChatFormatting.DARK_RED, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
+	,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
+
+	//,RIDE_RAVAGER(EmptyAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, RED, "Unknown", "") //TODO description + color + behavior
+	//,PARRY(EmptyAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, RED, "Unknown", "")// TODO description + color + behavior
 
 	;
 
