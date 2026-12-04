@@ -96,11 +96,6 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.boogeyman");
-	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_SPEED = ConfigurableValue.register(this, "final_life_boogeyman_speed", true)
-			.name("Speed Boost")
-			.description("Controls whether the boogeyman has a permanent speed effect.")
-			.setNew(true)
-			.group("season.boogeyman");
 	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_HEARTBEAT = ConfigurableValue.register(this, "final_life_boogeyman_heartbeat", true)
 			.name("Heartbeat")
 			.description("Controls whether players hear their heartbeat when the boogeyman is close to them.")

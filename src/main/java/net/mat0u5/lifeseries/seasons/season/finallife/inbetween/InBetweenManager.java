@@ -345,21 +345,29 @@ public class InBetweenManager {
 		InBetweenSounds.sendClientClearSounds(player);
 		InBetweenChoiceManager.sendClientClearLabels(player);
 
+		if (choice != null && FinalLifeBoogeymanManager.shouldEnterInBetweenAgain(player) && enterInBetween(player)) {
+			returnItems(player, droppedItems);
+			return;
+		}
+
 		restoreGameMode(player);
 		startTransition(player);
 		teleportToRespawnPoint(player);
 		InBetweenFileSync.updatePlayer(player);
+		returnItems(player, droppedItems);
+		playDimensionTransition(player);
+		FinalLifeBoogeymanManager.onExitInBetween(player);
+		exitSoulmateFromInBetween(uuid);
+	}
 
-		for (ItemStack stack : droppedItems) {
+	private static void returnItems(ServerPlayer player, List<ItemStack> items) {
+		for (ItemStack stack : items) {
 			if (!player.getInventory().add(stack) && !stack.isEmpty()) {
 				ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
 				item.setNoPickUpDelay();
 				player.level().addFreshEntity(item);
 			}
 		}
-		playDimensionTransition(player);
-		FinalLifeBoogeymanManager.onExitInBetween(player);
-		exitSoulmateFromInBetween(uuid);
 	}
 
 	public static void discardInstance(ServerPlayer player) {

@@ -40,7 +40,9 @@ public enum Abilities {
 	,INVISIBILITY(EmptyAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
 	,THROW_AXES(EmptyAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
 	,THROW_END_CRYSTALS(EmptyAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
+	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
 	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
+	//~}
 	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", ChatFormatting.DARK_RED, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
 	,GRAPPLING_CROSSBOW(EmptyAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", ChatFormatting.DARK_RED, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")

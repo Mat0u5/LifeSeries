@@ -46,10 +46,13 @@ public class AbilityStorage {
 		}
 		JsonArray waitingPlayers = new JsonArray();
 		SummonAbility.waitingPlayers.forEach(uuid -> waitingPlayers.add(uuid.toString()));
+		JsonObject permanentHearts = new JsonObject();
+		AbilityManager.permanentHearts.forEach((uuid, hearts) -> permanentHearts.addProperty(uuid.toString(), hearts));
 		JsonObject root = new JsonObject();
 		root.addProperty("version", VERSION);
 		root.add("players", players);
 		root.add("summon_waiting_players", waitingPlayers);
+		root.add("permanent_hearts", permanentHearts);
 
 		try {
 			Files.createDirectories(file.getParent());
@@ -65,6 +68,7 @@ public class AbilityStorage {
 	public static Map<UUID, List<Ability>> load() {
 		Map<UUID, List<Ability>> result = new HashMap<>();
 		SummonAbility.waitingPlayers.clear();
+		AbilityManager.permanentHearts.clear();
 		Path file = getFile();
 		if (file == null || !Files.exists(file)) return result;
 
@@ -72,6 +76,9 @@ public class AbilityStorage {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 			if (root.has("summon_waiting_players")) {
 				root.getAsJsonArray("summon_waiting_players").forEach(uuid -> SummonAbility.waitingPlayers.add(UUID.fromString(uuid.getAsString())));
+			}
+			if (root.has("permanent_hearts")) {
+				root.getAsJsonObject("permanent_hearts").entrySet().forEach(entry -> AbilityManager.permanentHearts.put(UUID.fromString(entry.getKey()), entry.getValue().getAsInt()));
 			}
 			JsonObject players = root.getAsJsonObject("players");
 			if (players == null) return result;

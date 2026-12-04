@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.session.SessionAction;
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
@@ -62,6 +63,7 @@ import net.minecraft.core.Holder;
 
 public class FinalLifeBoogeymanManager {
 	public static final String SCOREBOARD_NAME = "finallife_boogeyman";
+	public static final String INBETWEEN_ENTERS_SCOREBOARD_NAME = "finallife_boogeyman_inbetween_enters";
 	public static final String TEAM_NAME = "finallife_boogeyman";
 	public static final String DEFAULT_USERNAME = "The_Boogeyman";
 	private static final int SCOREBOARD_STATUS_ALIVE = 1;
@@ -74,14 +76,13 @@ public class FinalLifeBoogeymanManager {
 	private static final float HEARTBEAT_VOLUME_CLOSE = 1;
 	private static final double HEARTBEAT_MAX_DISTANCE = 5;
 	public static boolean hideAdvancementMessage = false;
-	public final ConfigRef<Boolean> IN_BETWEEN_ON_SPAWN = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_SPAWN);
+	public final ConfigRef<Integer> IN_BETWEEN_SPAWN_VISITS = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_INBETWEEN_SPAWN_VISITS);
 	public final ConfigRef<Boolean> IN_BETWEEN_ON_DEATH = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH);
 	public final ConfigRef<Double> SPAWN_MINUTE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE);
 	public final ConfigRef<Boolean> BOOGEYMAN_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN);
 	public final ConfigRef<List<String>> BOOGEYMAN_LIST = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_LIST);
 	public final ConfigRef<Boolean> BOOGEYMAN_HIDE_IN_TAB = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_IN_TAB);
 	public static final ConfigRef<Boolean> BOOGEYMAN_HIDE_ARMOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_ARMOR); // Synced value
-	public final ConfigRef<Boolean> FINAL_LIFE_BOOGEYMAN_SPEED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPEED);
 	public final ConfigRef<Boolean> HEARTBEAT = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT);
 	public final ConfigRef<Double> HEARTBEAT_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE);
 
@@ -125,10 +126,12 @@ public class FinalLifeBoogeymanManager {
 
 	public void createScoreboardsIfNecessary() {
 		ScoreboardUtils.createObjective(SCOREBOARD_NAME);
+		ScoreboardUtils.createObjective(INBETWEEN_ENTERS_SCOREBOARD_NAME);
 	}
 
 	public void resetScoreboard() {
 		ScoreboardUtils.removeObjective(SCOREBOARD_NAME);
+		ScoreboardUtils.removeObjective(INBETWEEN_ENTERS_SCOREBOARD_NAME);
 		createScoreboardsIfNecessary();
 	}
 
@@ -199,9 +202,9 @@ public class FinalLifeBoogeymanManager {
 			int score = entry.value();
 			//?}
 			if (score == SCOREBOARD_STATUS_DEAD || score == SCOREBOARD_STATUS_DYING) {
-				ScoreboardUtils.setScore(uuid, SCOREBOARD_NAME, SCOREBOARD_STATUS_SPAWNING);
 				try {
 					UUID uuidReal = UUID.fromString(uuid);
+					setStoredSpawning(uuidReal);
 					ServerPlayer player = PlayerUtils.getPlayer(uuidReal);
 					if (player != null && isBoogeyman(player)) {
 						checkBoogeymanGameMode(player);
@@ -247,24 +250,6 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	public void tick() {
-		for (ServerPlayer player : PlayerUtils.getAllPlayers()) {
-			if (isEnabled() && isBoogeyman(player) && !player.isSpectator() && FINAL_LIFE_BOOGEYMAN_SPEED.get()) {
-				boolean giveSpeed = false;
-				MobEffectInstance effect = player.getEffect(SPEED_EFFECT);
-				if (effect == null) {
-					giveSpeed = true;
-				}
-				else {
-					if (effect.endsWithin(20)) giveSpeed = true;
-					if (effect.getAmplifier() > 0) {
-						giveSpeed = false;
-					}
-				}
-				if (giveSpeed) {
-					player.addEffect(new MobEffectInstance(SPEED_EFFECT, 100, 0, false, false, false));
-				}
-			}
-		}
 		if (isEnabled() && HEARTBEAT.get()) {
 			tickHeartbeats();
 		}
@@ -400,7 +385,7 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	public void spawnBoogeyman(UUID uuid) {
-		setStoredStatus(uuid, SCOREBOARD_STATUS_SPAWNING);
+		setStoredSpawning(uuid);
 		ServerPlayer player = PlayerUtils.getPlayer(uuid);
 		if (player == null) return;
 		checkBoogeymanGameMode(player);
@@ -450,6 +435,15 @@ public class FinalLifeBoogeymanManager {
 		}
 	}
 
+	public static boolean shouldEnterInBetweenAgain(ServerPlayer player) {
+		if (!(currentSeason instanceof FinalLife finalLife)) return false;
+		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
+		if (!bm.isBoogeyman(player) || !bm.isStoredSpawning(player.getUUID())) return false;
+		int visits = bm.getSpawnInBetweenEnters(player.getUUID()) + 1;
+		ScoreboardUtils.setScore(player.getUUID().toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME, visits);
+		return visits < bm.IN_BETWEEN_SPAWN_VISITS.get();
+	}
+
 	public static void onExitInBetween(ServerPlayer player) {
 		if (!(currentSeason instanceof FinalLife finalLife)) return;
 		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
@@ -483,7 +477,7 @@ public class FinalLifeBoogeymanManager {
 			}
 			return;
 		}
-		boolean spawnInInBetween = isStoredSpawning(uuid) && IN_BETWEEN_ON_SPAWN.get() &&InBetweenManager.ENABLED.get();
+		boolean spawnInInBetween = isStoredSpawning(uuid) && getSpawnInBetweenEnters(uuid) < IN_BETWEEN_SPAWN_VISITS.get() && InBetweenManager.ENABLED.get();
 		if (spawnInInBetween && !InBetweenManager.isInInBetween(player) && enterInBetweenHidden(player, hiddenGameMode)) {
 			return;
 		}
@@ -576,6 +570,17 @@ public class FinalLifeBoogeymanManager {
 	private boolean isStoredSpawning(UUID uuid) {
 		Integer status = getStoredStatus(uuid);
 		return status != null && status == SCOREBOARD_STATUS_SPAWNING;
+	}
+
+	private void setStoredSpawning(UUID uuid) {
+		setStoredStatus(uuid, SCOREBOARD_STATUS_SPAWNING);
+		ScoreboardUtils.setScore(uuid.toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME, 0);
+		AbilityManager.removeAbilitiesKeepHearts(uuid);
+	}
+
+	private int getSpawnInBetweenEnters(UUID uuid) {
+		Integer visits = ScoreboardUtils.getScore(uuid.toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME);
+		return visits == null ? 0 : visits;
 	}
 
 	private void setStoredStatus(UUID uuid, int status) {

@@ -20,6 +20,7 @@ import java.util.*;
 public class AbilityManager {
 	private static final Map<UUID, List<Ability>> abilities = new HashMap<>();
 	private static final Set<Abilities> disabledAbilities = EnumSet.noneOf(Abilities.class);
+	public static final Map<UUID, Integer> permanentHearts = new HashMap<>();
 
 	public static void saveStoredAbilities() {
 		AbilityStorage.save(abilities);
@@ -83,6 +84,7 @@ public class AbilityManager {
 	}
 
 	public static void resetAllAbilities() {
+		permanentHearts.clear();
 		PlayerUtils.getAllPlayers().forEach(AbilityManager::clearAbilities);
 		abilities.clear();
 		SummonAbility.waitingPlayers.clear();
@@ -176,10 +178,35 @@ public class AbilityManager {
 		boolean hadAbilities = !getPlayerAbilities(player).isEmpty();
 		getActiveAbilities(player).forEach(Ability::onEnd);
 		abilities.put(player.getUUID(), new ArrayList<>());
+		permanentHearts.remove(player.getUUID());
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
 		sendUpdatePacket(player);
 		if (hadAbilities) removeAbilityMessage(player);
+	}
+
+	public static void removeAbilitiesKeepHearts(UUID uuid) {
+		List<Ability> currentAbilities = abilities.get(uuid);
+		if (currentAbilities == null || currentAbilities.isEmpty()) return;
+		ServerPlayer player = PlayerUtils.getPlayer(uuid);
+		int hearts = 0;
+		for (Ability ability : getActiveAbilities(uuid)) {
+			if (ability.isForced()) continue;
+			hearts += ability.getHeartsChange();
+			if (player != null) {
+				ability.onEnd();
+			}
+		}
+		currentAbilities.removeIf(ability -> !ability.isForced());
+
+		if (hearts != 0) {
+			permanentHearts.merge(uuid, hearts, Integer::sum);
+		}
+		saveStoredAbilities();
+		if (player != null) {
+			resetPlayerMaxHealth(player);
+			sendUpdatePacket(player);
+		}
 	}
 
 	public static void removeAbility(ServerPlayer player, Abilities ability) {
@@ -261,8 +288,9 @@ public class AbilityManager {
 	}
 
 	public static void resetPlayerMaxHealth(ServerPlayer player) {
-		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get();
-		for (Ability ability : getActiveAbilities(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()))) {
+		UUID healthOwner = SummonAbility.getUUIDOrSummonerUUID(player.getUUID());
+		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get() + permanentHearts.getOrDefault(healthOwner, 0) * 2;
+		for (Ability ability : getActiveAbilities(healthOwner)) {
 			health += ability.getHeartsChange()*2;
 		}
 		AttributeUtils.MAX_HEALTH.of(player).set(health);
