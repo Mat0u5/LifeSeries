@@ -58,5 +58,20 @@
 		"question": "The axe Martyn used to behead Ren was named...",
 		"answers": ["THE RED ARMY IS COMING", "THE RED KING RISES", "RED WINTER IS HERE", "RED WINTER IS COMING"],
 		"correct_answer_index": 3
+	},
+	{
+		"question": "Who was the only player BigB killes as Boogeyman?",
+		"answers": ["Cleo", "Lizzie", "Scott", "Pearl"],
+		"correct_answer_index": 0
+	},
+	{
+		"question": "Which of these was NOT one of the paper passes Scar sold in Third Life?",
+		"answers": ["Free Cactus Pass", "Free Sand Pass", "Free Prank Pass", "No Kill Pass"],
+		"correct_answer_index": 2
+	},
+	{
+		"question": "Which season was the \"Scarlet Pearl\" persona first seen?",
+		"answers": ["Last Life", "Double Life", "Wild Life", "Past Life"],
+		"correct_answer_index": 1
 	}
 ]
