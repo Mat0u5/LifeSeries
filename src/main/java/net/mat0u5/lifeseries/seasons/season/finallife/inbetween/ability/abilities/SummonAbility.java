@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.Nullable;
 
@@ -205,6 +206,26 @@ public class SummonAbility extends Ability {
 		if (isAliveInSurvival(soulmate)) {
 			DoubleLife.killSoulmate(player, soulmate);
 		}
+	}
+
+	public static boolean preventsFoodHeal(ServerPlayer player) {
+		SummonAbility ability = AbilityManager.getSummonAbility(player.getUUID());
+		if (ability == null) return false;
+		ServerPlayer summoner = ability.getPlayer();
+		ServerPlayer soulmate = PlayerUtils.getPlayer(ability.soulmateUUID);
+		if (!isAliveInSurvival(summoner) || !isAliveInSurvival(soulmate)) return false;
+
+		//Only one player heals from food.
+		if (player == summoner) {
+			return getFoodRegenRate(soulmate) > getFoodRegenRate(summoner);
+		}
+		return getFoodRegenRate(summoner) >= getFoodRegenRate(soulmate);
+	}
+
+	private static int getFoodRegenRate(ServerPlayer player) {
+		FoodData food = player.getFoodData();
+		if (food.getFoodLevel() >= 20 && food.getSaturationLevel() > 0) return 2;
+		return food.getFoodLevel() >= 18 ? 1 : 0;
 	}
 
 	public static boolean isAwaitingSummon(ServerPlayer player) {

@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
@@ -21,6 +22,7 @@ public class AbilityManager {
 	private static final Map<UUID, List<Ability>> abilities = new HashMap<>();
 	private static final Set<Abilities> disabledAbilities = EnumSet.noneOf(Abilities.class);
 	public static final Map<UUID, Integer> permanentHearts = new HashMap<>();
+	private static final Map<UUID, List<Abilities>> pendingMessages = new HashMap<>();
 
 	public static void saveStoredAbilities() {
 		AbilityStorage.save(abilities);
@@ -85,6 +87,7 @@ public class AbilityManager {
 
 	public static void resetAllAbilities() {
 		permanentHearts.clear();
+		pendingMessages.clear();
 		PlayerUtils.getAllPlayers().forEach(AbilityManager::clearAbilities);
 		abilities.clear();
 		SummonAbility.waitingPlayers.clear();
@@ -121,6 +124,14 @@ public class AbilityManager {
 		return false;
 	}
 
+	// This runs after all the damage calculation, when we know at what health the player will end up at.
+	public static boolean preventHealthLoss(ServerPlayer player, DamageSource source, float newHealth) {
+		for (Ability ability : getActiveAbilities(player)) {
+			if (ability.preventHealthLoss(source, newHealth)) return true;
+		}
+		return false;
+	}
+
 	public static void onChosen(ServerPlayer player, InBetweenChoice choice) {
 		if (choice.isEmpty()) return;
 		Ability abilityInstance = choice.ability();
@@ -149,9 +160,8 @@ public class AbilityManager {
 
 		Abilities ability = abilityInstance.ability();
 		if (delayedMessage) {
-			TaskScheduler.schedulePriorityTask(100, () -> {
-				addAbilityMessage(player, ability);
-			});
+			pendingMessages.computeIfAbsent(uuid, key -> new ArrayList<>()).add(ability);
+			schedulePendingMessages(PlayerReference.of(player), 100);
 		}
 		else {
 			addAbilityMessage(player, ability);
@@ -179,6 +189,7 @@ public class AbilityManager {
 		getActiveAbilities(player).forEach(Ability::onEnd);
 		abilities.put(player.getUUID(), new ArrayList<>());
 		permanentHearts.remove(player.getUUID());
+		pendingMessages.remove(player.getUUID());
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
 		sendUpdatePacket(player);
@@ -198,6 +209,7 @@ public class AbilityManager {
 			}
 		}
 		currentAbilities.removeIf(ability -> !ability.isForced());
+		pendingMessages.remove(uuid);
 
 		if (hearts != 0) {
 			permanentHearts.merge(uuid, hearts, Integer::sum);
@@ -223,6 +235,19 @@ public class AbilityManager {
 	private static void addAbilityMessage(ServerPlayer player, Abilities ability) {
 		SimplePackets.ABILITY_GAIN_MESSAGE.sendToClient(ability.name(), player);
 		ModifiableSound.FINALLIFE_ABILITY_GAIN.play(player);
+	}
+
+	private static void schedulePendingMessages(PlayerReference ref, int delay) {
+		TaskScheduler.schedulePriorityTask(delay, () -> {
+			ServerPlayer player = ref.get();
+			if (player == null || !pendingMessages.containsKey(player.getUUID())) return;
+			if (InBetweenManager.isInInBetween(player)) {
+				schedulePendingMessages(ref, 20);
+				return;
+			}
+			pendingMessages.remove(player.getUUID()).forEach(ability -> SimplePackets.ABILITY_GAIN_MESSAGE.sendToClient(ability.name(), player));
+			ModifiableSound.FINALLIFE_ABILITY_GAIN.play(player);
+		});
 	}
 
 	private static void removeAbilityMessage(ServerPlayer player) {

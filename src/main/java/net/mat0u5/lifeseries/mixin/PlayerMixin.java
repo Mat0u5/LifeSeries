@@ -2,9 +2,13 @@ package net.mat0u5.lifeseries.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.superpower.Superspeed;
@@ -15,6 +19,7 @@ import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.utils.player.NicknameManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -68,6 +73,19 @@ public abstract class PlayerMixin implements IPlayerUsername {
                 doubleLife.canFoodHeal(serverPlayer, cir);
             }
         }
+        if (currentSeason instanceof FinalLife && (Object) this instanceof ServerPlayer serverPlayer && SummonAbility.preventsFoodHeal(serverPlayer)) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @WrapOperation(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setHealth(F)V"))
+    private void preventHealthLoss(Player player, float health, Operation<Void> original, @Local(argsOnly = true) DamageSource source) {
+        if (!LifeSeries.isClientOrDisabled() && currentSeason instanceof FinalLife && player instanceof ServerPlayer serverPlayer) {
+            if (health < player.getHealth() && AbilityManager.preventHealthLoss(serverPlayer, source, health)) {
+                return;
+            }
+        }
+        original.call(player, health);
     }
     //? if <= 1.20.3 {
     /*@Inject(method = "getStandingEyeHeight", at = @At("HEAD"), cancellable = true)

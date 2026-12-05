@@ -77,6 +77,10 @@ public abstract class Ability {
 		return false;
 	}
 
+	public boolean preventHealthLoss(DamageSource source, float newHealth) {
+		return false;
+	}
+
 	public enum AbilityType {
 		PASSIVE,
 		ACTIVE,
