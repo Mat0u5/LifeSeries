@@ -24,10 +24,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 //? if <= 1.21 {
-/*import net.minecraft.util.GsonHelper;
-*///?} else if <= 1.21.5 {
-/*import com.google.gson.JsonParser;
-*///?} else {
+//import net.minecraft.util.GsonHelper;
+//?} else if <= 1.21.5 {
+//import com.google.gson.JsonParser;
+//?} else {
 import net.minecraft.util.StrictJsonParser;
 //?}
 //? if <= 1.20
@@ -181,10 +181,10 @@ public class DynamicDatapackManager {
     private static String getLootTableError(MinecraftServer server, Path file) {
         try (Reader reader = new InputStreamReader(Files.newInputStream(file), StandardCharsets.UTF_8)) {
             //? if <= 1.21 {
-            /*JsonElement json = GsonHelper.parse(reader);
-            *///?} else if <= 1.21.5 {
-            /*JsonElement json = JsonParser.parseReader(reader);
-            *///?} else {
+            //JsonElement json = GsonHelper.parse(reader);
+            //?} else if <= 1.21.5 {
+            //JsonElement json = JsonParser.parseReader(reader);
+            //?} else {
             JsonElement json = StrictJsonParser.parse(reader);
             //?}
             return parseLootTable(server, json);
@@ -203,10 +203,10 @@ public class DynamicDatapackManager {
         /*LootDataType.TABLE.parser().fromJson(json, LootTable.class);
         return null;
         *///?} else if <= 1.20.3 {
-        /*return LootTable.CODEC.parse(JsonOps.INSTANCE, json).error().map(error -> error.message()).orElse(null);
-        *///?} else if <= 26.2 {
-        /*return LootTable.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, server.registryAccess()), json).error().map(error -> error.message()).orElse(null);
-        *///?} else {
+        //return LootTable.CODEC.parse(JsonOps.INSTANCE, json).error().map(error -> error.message()).orElse(null);
+        //?} else if <= 26.2 {
+        //return LootTable.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, server.registryAccess()), json).error().map(error -> error.message()).orElse(null);
+        //?} else {
         return LootTable.DIRECT_CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, createLookup(server)), json).error().map(error -> error.message()).orElse(null);
         //?}
     }

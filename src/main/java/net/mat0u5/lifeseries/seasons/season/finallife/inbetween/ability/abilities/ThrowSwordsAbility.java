@@ -9,7 +9,11 @@ import net.minecraft.server.level.ServerPlayer;
 public class ThrowSwordsAbility extends Ability {
 
 	public ThrowSwordsAbility() {
-		super(Abilities.THROW_SWORDS);
+		this(Abilities.THROW_SWORDS);
+	}
+
+	protected ThrowSwordsAbility(Abilities ability) {
+		super(ability);
 	}
 
 	@Override

@@ -81,7 +81,7 @@ public class SecondWindAbility extends Ability {
 	private void trigger(ServerPlayer player) {
 		cooldown = COOLDOWN;
 		healing = true;
-		heartbeatTimer = HEARTBEAT_INTERVAL;
+		heartbeatTimer = HEARTBEAT_INTERVAL / 3; // Faster start
 		heartbeatPlayer = player;
 		((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + player.getBbHeight() * 0.6, player.getZ(), 15, 0.5, 0.4, 0.5, 0);
 		SimplePackets.SECOND_WIND.sendToClient(List.of("trigger", String.valueOf(COOLDOWN)), player);

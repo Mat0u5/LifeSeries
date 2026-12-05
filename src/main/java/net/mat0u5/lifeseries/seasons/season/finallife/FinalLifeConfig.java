@@ -376,6 +376,28 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
 			.setNew(true)
 			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Boolean> ABILITY_THROW_AXES_ENABLED = ConfigurableValue.register(this, "ability_throw_axes_enabled", true)
+			.name("Throw Axes Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.throwaxes").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_THROW_AXES_HEARTS = ConfigurableValue.register(this, "ability_throw_axes_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.throwaxes");
+	public final ConfigurableValue<Double> ABILITY_THROW_AXES_THROW_RANGE = ConfigurableValue.register(this, "ability_throw_axes_throw_range", 25.0)
+			.bounded(0.0, null)
+			.name("Throw Range")
+			.description("How many blocks a thrown weapon flies before it returns to its thrower.")
+			.setNew(true)
+			.group("season.abilities.throwaxes");
+	public final ConfigurableValue<Double> ABILITY_THROW_AXES_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_axes_throw_charge_time", 0.5)
+			.bounded(0.0, null)
+			.name("Throw Charge Time")
+			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
+			.setNew(true)
+			.group("season.abilities.throwaxes");
 	/*
 	public final ConfigurableValue<Integer> ABILITY_TRIDENT_HEARTS = ConfigurableValue.register(this, "ability_trident_hearts", 1, ConfigTypes.PLAYER_HEARTS)
 			.bounded(-10, 10)

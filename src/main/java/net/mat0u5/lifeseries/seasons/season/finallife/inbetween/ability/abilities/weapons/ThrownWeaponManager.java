@@ -60,8 +60,10 @@ public class ThrownWeaponManager {
 	public static final double SOUND_RANGE = 32;
 
 	public static final ConfigRef<Boolean> WEAPONS_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_ENABLED);
-	public static final ConfigRef<Double> WEAPON_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_RANGE);
-	public static final ConfigRef<Double> WEAPON_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_CHARGE_TIME);
+	public static final ConfigRef<Double> SWORD_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_RANGE);
+	public static final ConfigRef<Double> SWORD_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_CHARGE_TIME);
+	public static final ConfigRef<Double> AXE_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_THROW_RANGE);
+	public static final ConfigRef<Double> AXE_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_THROW_CHARGE_TIME);
 
 	public static boolean isWeapon(ItemStack stack) {
 		return stack != null && !stack.isEmpty() && (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES));
@@ -79,14 +81,19 @@ public class ThrownWeaponManager {
 		return !LifeSeries.modDisabled() && currentSeason instanceof FinalLife;
 	}
 
-	public static boolean canThrowWeapon(ServerPlayer player) {
+	private static boolean hasThrowAbility(ServerPlayer player, ItemStack stack) {
+		if (!isWeapon(stack)) return false;
+		return AbilityManager.hasAbility(player, isAxe(stack) ? Abilities.THROW_AXES : Abilities.THROW_SWORDS);
+	}
+
+	public static boolean canThrowWeapon(ServerPlayer player, ItemStack stack) {
 		if (player == null || !areWeaponsActive()) return false;
-		return AbilityManager.hasAbility(player, Abilities.THROW_SWORDS) && !player.isSpectator();
+		return hasThrowAbility(player, stack) && !player.isSpectator();
 	}
 
 	public static boolean isBlacklistedFor(ServerPlayer player, ItemStack stack) {
 		if (player == null || !isThrowableWeapon(stack) || !areWeaponsActive()) return false;
-		return !AbilityManager.hasAbility(player, Abilities.THROW_SWORDS);
+		return !hasThrowAbility(player, stack);
 	}
 
 	private static final Map<UUID, ItemStack> currentCharging = new HashMap<>();
@@ -96,7 +103,7 @@ public class ThrownWeaponManager {
 		if (playedChargedSound.contains(player.getUUID())) return;
 		ItemStack chargingStack = currentCharging.get(player.getUUID());
 		if (chargingStack == null || !player.isUsingItem() || player.getUseItem() != chargingStack) return;
-		if (player.getTicksUsingItem() < getChargeTicks()) return;
+		if (player.getTicksUsingItem() < getChargeTicks(chargingStack)) return;
 		playedChargedSound.add(player.getUUID());
 		ModifiableSound.FINALLIFE_ABILITY_WEAPON_CHARGED.play(player);
 	}
@@ -110,7 +117,7 @@ public class ThrownWeaponManager {
 	public static UseResult onUseItem(ItemStack stack, Level level, Player player) {
 		if (LifeSeries.modDisabled() || !isThrowableWeapon(stack)) return UseResult.PASS;
 		if (level.isClientSide()) return UseResult.ACCEPT;
-		if (player instanceof ServerPlayer serverPlayer && canThrowWeapon(serverPlayer)) {
+		if (player instanceof ServerPlayer serverPlayer && canThrowWeapon(serverPlayer, stack)) {
 			currentCharging.put(serverPlayer.getUUID(), stack);
 			playedChargedSound.remove(serverPlayer.getUUID());
 			return UseResult.ACCEPT;
@@ -125,23 +132,25 @@ public class ThrownWeaponManager {
 		if (level.isClientSide()) return;
 		if (!(entity instanceof ServerPlayer player)) return;
 		ItemStack chargingStack = currentCharging.remove(player.getUUID());
-		if (!canThrowWeapon(player)) return;
+		if (!canThrowWeapon(player, stack)) return;
 		if (chargingStack != stack || player.getItemInHand(player.getUsedItemHand()) != stack) return;
-		if (player.getTicksUsingItem() >= getChargeTicks()) {
+		if (player.getTicksUsingItem() >= getChargeTicks(stack)) {
 			throwWeapon(player, stack, player.getUsedItemHand());
 		}
 	}
 
-	public static int getChargeTicks() {
+	public static int getChargeTicks(ItemStack stack) {
 		if (!(currentSeason instanceof FinalLife)) return 0;
-		return Math.max(0, (int) Math.round(WEAPON_CHARGE_TIME.get() * 20));
+		double seconds = isAxe(stack) ? AXE_CHARGE_TIME.get() : SWORD_CHARGE_TIME.get();
+		return Math.max(0, (int) Math.round(seconds * 20));
 	}
 
 	public static void throwWeapon(ServerPlayer player, ItemStack stack, InteractionHand hand) {
 		if (stack == null || stack.isEmpty()) return;
 		ServerLevel level = ((IPlayer)player).ls$getServerLevel();
 		Vec3 speed = player.getLookAngle().normalize().scale(THROW_SPEED);
-		ThrownWeapon.spawn(new ThrownWeapon(player, stack.copy(), hand, WEAPON_RANGE.get(), speed));
+		double range = isAxe(stack) ? AXE_RANGE.get() : SWORD_RANGE.get();
+		ThrownWeapon.spawn(new ThrownWeapon(player, stack.copy(), hand, range, speed));
 		player.setItemInHand(hand, ItemStack.EMPTY);
 		ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW.playWithSource(getNearbyPlayers(level, player.position(), SOUND_RANGE), player, SoundSource.PLAYERS, 0.5F, 1.0F);
 	}
@@ -169,23 +178,18 @@ public class ThrownWeaponManager {
 				removeThrowableWeaponNBTs(player);
 				continue;
 			}
-			if (canThrowWeapon(player)) {
-				Inventory inventory = player.getInventory();
-				for (int i = 0; i < inventory.getContainerSize(); i++) {
-					addThrowableWeaponNBT(inventory.getItem(i));
+			Inventory inventory = player.getInventory();
+			for (int i = 0; i < inventory.getContainerSize(); i++) {
+				ItemStack stack = inventory.getItem(i);
+				if (canThrowWeapon(player, stack)) {
+					addThrowableWeaponNBT(stack);
 				}
-				preventUseEnd(player);
-				onFullyCharged(player);
-			}
-			else {
-				Inventory inventory = player.getInventory();
-				for (int i = 0; i < inventory.getContainerSize(); i++) {
-					ItemStack stack = inventory.getItem(i);
-					if (isBlacklistedFor(player, stack)) {
-						removeThrowableWeaponNBT(stack);
-					}
+				else if (isBlacklistedFor(player, stack)) {
+					removeThrowableWeaponNBT(stack);
 				}
 			}
+			preventUseEnd(player);
+			onFullyCharged(player);
 		}
 	}
 

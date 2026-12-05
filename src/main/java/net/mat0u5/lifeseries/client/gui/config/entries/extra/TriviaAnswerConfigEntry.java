@@ -88,8 +88,8 @@ public class TriviaAnswerConfigEntry extends ModifiableListEntry {
 
     private static boolean isControlDown() {
         //? if <= 1.21.6 {
-        /*return Screen.hasControlDown();
-        *///?} else {
+        //return Screen.hasControlDown();
+        //?} else {
         return Minecraft.getInstance().hasControlDown();
         //?}
     }

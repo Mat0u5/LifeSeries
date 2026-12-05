@@ -7,11 +7,13 @@ import net.mat0u5.lifeseries.mixin.ItemDisplayAccessor;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.Holder;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -50,6 +53,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 //? if <= 1.20.5 {
 //import net.minecraft.world.item.enchantment.Enchantments;
 //?}
+//? if = 26.2
+//import net.minecraft.tags.BlockItemTags;
 
 public class ThrownWeapon {
 	public static final String ITEM_DISPLAY_TAG = "lifeseries_throwable_weapon";
@@ -174,6 +179,7 @@ public class ThrownWeapon {
 		if (blockHit.getType() != HitResult.Type.MISS) {
 			toPos = blockHit.getLocation();
 		}
+		breakPlants(owner, fromPos, toPos);
 
 		Set<Integer> touching = new HashSet<>();
 		for (Entity target : getEntitiesToHit(fromPos, toPos)) {
@@ -204,6 +210,29 @@ public class ThrownWeapon {
 				startReturning(0.3);
 			}
 		}
+	}
+
+	private void breakPlants(ServerPlayer owner, Vec3 from, Vec3 to) {
+		int steps = Math.max(1, Mth.ceil(from.distanceTo(to) / 0.25));
+		Set<BlockPos> checked = new HashSet<>();
+		for (int i = 0; i <= steps; i++) {
+			BlockPos pos = BlockPos.containing(from.lerp(to, (double) i / steps));
+			if (!checked.add(pos)) continue;
+			BlockState state = level.getBlockState(pos);
+			if (isBreakablePlant(state, pos) && level.mayInteract(owner, pos)) {
+				level.destroyBlock(pos, true, owner);
+			}
+		}
+	}
+
+	private boolean isBreakablePlant(BlockState state, BlockPos pos) {
+		if (state.isAir() || state.getDestroySpeed(level, pos) != 0 || !state.getCollisionShape(level, pos).isEmpty()) return false;
+		//? if = 26.2 {
+		//if (state.is(BlockItemTags.SAPLINGS.block())) return true;
+		//?} else {
+		if (state.is(BlockTags.SAPLINGS)) return true;
+		//?}
+		return state.is(BlockTags.FLOWERS) || state.is(BlockTags.REPLACEABLE_BY_TREES);
 	}
 
 	private List<Entity> getEntitiesToHit(Vec3 from, Vec3 to) {

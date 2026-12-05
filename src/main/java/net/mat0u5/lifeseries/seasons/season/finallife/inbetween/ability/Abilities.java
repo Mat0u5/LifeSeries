@@ -38,7 +38,7 @@ public enum Abilities {
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, ACTIVE, "Unknown", "") //TODO description + color
 
 	,INVISIBILITY(EmptyAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
-	,THROW_AXES(EmptyAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
+	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
 	,THROW_END_CRYSTALS(EmptyAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
 	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
 	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
@@ -106,6 +106,7 @@ public enum Abilities {
 			case SPEED -> config.ABILITY_SPEED_ENABLED;
 			case SUMMON -> config.ABILITY_SUMMON_ENABLED;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_ENABLED;
+			case THROW_AXES -> config.ABILITY_THROW_AXES_ENABLED;
 			default -> null;
 		};
 		return enabled != null && enabled.get();
@@ -138,6 +139,7 @@ public enum Abilities {
 			case SPEED -> config.ABILITY_SPEED_HEARTS;
 			case SUMMON -> config.ABILITY_SUMMON_HEARTS;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_HEARTS;
+			case THROW_AXES -> config.ABILITY_THROW_AXES_HEARTS;
 			default -> null;
 		};
 		return hearts == null ? 0 : hearts.get();
