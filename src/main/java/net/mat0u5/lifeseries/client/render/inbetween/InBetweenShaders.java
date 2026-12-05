@@ -65,8 +65,18 @@ import com.mojang.blaze3d.platform.SourceFactor;
 //? if >= 1.21.5 <= 1.21.11 {
 //import com.mojang.blaze3d.platform.DepthTestFunction;
 //?}
-//? if >= 1.21.6
+//? if >= 1.21.6 {
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//?}
+//? if = 1.21.6
+//import com.mojang.blaze3d.buffers.GpuBuffer;
+//? if >= 1.21.6 <= 26.1
+//import java.util.OptionalInt;
+//? if >= 1.21.6 <= 26.2
+//import com.mojang.blaze3d.systems.RenderPass;
+//? if = 26.2
+//import java.util.Optional;
 //? if >= 1.21.11 {
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -456,7 +466,7 @@ public class InBetweenShaders {
 	}
 
 	//? if >= 1.21.6 {
-	private static final TargetCopy sceneCopy = new TargetCopy(SCENE_TEXTURE, "Life Series In-Between transition", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, FilterMode.LINEAR);
+	private static final TargetCopy sceneCopy = new TargetCopy(SCENE_TEXTURE, "Life Series In-Between transition", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, FilterMode.LINEAR);
 	private static boolean sceneCopyRequested = false;
 
 	private static class TargetCopy extends AbstractTexture {
@@ -511,7 +521,38 @@ public class InBetweenShaders {
 		RenderTarget target = mainTarget();
 		GpuTexture source = target.getColorTexture();
 		if (source == null || !sceneCopy.matches(source, target.width, target.height)) return;
-		RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(source, sceneCopy.getTexture(), 0, 0, 0, 0, 0, target.width, target.height);
+		//? if <= 1.21.6 {
+		/*RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+		GpuBuffer indexBuffer = indices.getBuffer(6);
+		*///?}
+		//? if <= 26.1 {
+		//try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), OptionalInt.empty())) {
+		//?} else {
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), Optional.empty())) {
+		//?}
+			//? if <= 26.2 {
+			//pass.setPipeline(RenderPipelines.TRACY_BLIT);
+			//?} else {
+			pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+			//?}
+			RenderSystem.bindDefaultUniforms(pass);
+			//? if <= 1.21.9 {
+			//pass.bindSampler("InSampler", target.getColorTextureView());
+			//?} else if <= 26.2 {
+			//pass.bindTexture("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+			//?} else {
+			pass.setUniform("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+			//?}
+			//? if <= 1.21.6 {
+			/*pass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
+			pass.setIndexBuffer(indexBuffer, indices.type());
+			pass.drawIndexed(0, 0, 6, 1);
+			*///?} else if <= 26.1 {
+			//pass.draw(0, 3);
+			//?} else {
+			pass.draw(3, 1, 0, 0);
+			//?}
+		}
 	}
 	//?} else {
 	/*@Nullable
