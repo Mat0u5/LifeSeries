@@ -266,25 +266,34 @@ public abstract class LivingEntityMixin {
     }
 //?}
 
+    @Unique
+    private boolean ls$jumping;
+
     @Inject(method = "getBlockSpeedFactor", at = @At("RETURN"), cancellable = true)
     private void stickyFeetSpeed(CallbackInfoReturnable<Float> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity.onGround() && EffectRegistry.hasStickyFeet(entity)) {
-            cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_SPEED_FACTOR));
+        if ( EffectRegistry.hasStickyFeet(entity)) {
+            if (entity.onGround()) {
+                cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_SPEED_FACTOR));
+                return;
+            }
+            if (ls$jumping) {
+                cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_JUMP_SPEED_FACTOR));
+                return;
+            }
         }
     }
 
     @Inject(method = "jumpFromGround", at = @At("TAIL"))
     private void stickyFeetJump(CallbackInfo ci) {
-        EffectRegistry.playHoneyEffects((LivingEntity) (Object) this);
+        ls$jumping = true;
     }
 
-    @Inject(method = "checkFallDamage", at = @At("HEAD"))
-    private void stickyFeetLand(double y, boolean onGround, net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, CallbackInfo ci) {
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void stickyFeetEffects(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (onGround && entity.fallDistance > 0) {
-            EffectRegistry.playHoneyEffects(entity);
-        }
+        if (entity.onGround()) ls$jumping = false;
+        EffectRegistry.tickStickyFeet(entity);
     }
 
     //? if <= 26.2 {

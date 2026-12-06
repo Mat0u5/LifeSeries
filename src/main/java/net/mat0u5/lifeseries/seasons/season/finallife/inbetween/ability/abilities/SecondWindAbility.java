@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
+import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,6 +80,9 @@ public class SecondWindAbility extends Ability {
 	}
 
 	private void trigger(ServerPlayer player) {
+		player.setHealth(Math.min(TRIGGER_HEALTH + 2, player.getMaxHealth()));
+		PlayerUtils.damageTick(player);
+
 		cooldown = COOLDOWN;
 		healing = true;
 		heartbeatTimer = HEARTBEAT_INTERVAL / 3; // Faster start

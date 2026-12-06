@@ -52,7 +52,7 @@ public class InBetweenChoice {
 	}
 
 	public Component title() {
-		return this.ability == null ? Component.empty() : Component.literal(this.ability.ability().title()).withStyle(this.ability.ability().choiceColor()).withStyle(ChatFormatting.BOLD);
+		return this.ability == null ? Component.empty() : Component.literal(this.ability.ability().title()).withStyle(this.ability.ability().choiceStyle()).withStyle(ChatFormatting.BOLD);
 	}
 
 	public double getHearts() {

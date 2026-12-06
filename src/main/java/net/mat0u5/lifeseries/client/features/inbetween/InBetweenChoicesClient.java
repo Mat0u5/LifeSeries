@@ -36,14 +36,14 @@ public class InBetweenChoicesClient {
 	public static void onLabelsPacket(List<String> payload) {
 		clear();
 		for (String entry : payload) {
-			String[] split = entry.split(";", 7);
-			if (split.length != 7) {
+			String[] split = entry.split(";", 8);
+			if (split.length != 8) {
 				continue;
 			}
 			try {
 				Vec3 anchor = new Vec3(Double.parseDouble(split[0]), Double.parseDouble(split[1]), Double.parseDouble(split[2]));
 				Identifier icon = split[3].equals("-") ? null : IdentifierHelper.parse(split[3]);
-				labels.add(new ChoiceLabel(anchor, icon, AbilitiesClient.findHeartTexture(Double.parseDouble(split[4])), split[5], split[6]));
+				labels.add(new ChoiceLabel(anchor, icon, AbilitiesClient.findHeartTexture(Double.parseDouble(split[4])), Integer.parseInt(split[5]), split[6], split[7]));
 			} catch (Exception ignored) {}
 		}
 	}
@@ -119,11 +119,11 @@ public class InBetweenChoicesClient {
 		private ClientLevel particleLevel;
 		private boolean active = true;
 
-		private ChoiceLabel(Vec3 anchor, @Nullable Identifier icon, @Nullable AbilitiesClient.HeartTexture heartTexture, String title, String subtitle) {
+		private ChoiceLabel(Vec3 anchor, @Nullable Identifier icon, @Nullable AbilitiesClient.HeartTexture heartTexture, int titleColor, String title, String subtitle) {
 			this.anchor = anchor;
 			this.icon = icon;
 			this.heartTexture = heartTexture;
-			this.title = AbilitiesClient.smallCaps(title);
+			this.title = titleColor < 0 ? AbilitiesClient.smallCaps(title) : AbilitiesClient.smallCaps(title).withStyle(style -> style.withColor(titleColor));
 			this.fallbackSubtitle = AbilitiesClient.smallCaps(subtitle);
 			double top = InBetweenChoiceManager.ICON_OFFSET + InBetweenChoiceManager.ICON_SIZE;
 			this.boundingBox = new AABB(anchor.x - 3, anchor.y - 1, anchor.z - 3, anchor.x + 3, anchor.y + top, anchor.z + 3);

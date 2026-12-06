@@ -4,6 +4,8 @@ import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.*;
 import net.mat0u5.matlib.config.entry.ConfigurableValue;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Items;
 
 import java.util.function.Supplier;
@@ -16,7 +18,7 @@ public enum Abilities {
 	,BLAST_RESISTANCE(BlastResistanceAbility::new, AbilityIcon.effect("absorption"), "Blast Resistance", ChatFormatting.GRAY, PASSIVE, "Take 75% less explosion damage.", "")
 	,DASH(DashAbility::new, AbilityIcon.effect("speed"), "Dash", ChatFormatting.AQUA, ACTIVE, "Double-tap a movement key to dash 4 blocks in that direction.", "• Up to 3 charges that recharge over time.")
 	//? if > 1.20.3 {
-	,EXTRA_REACH(ExtraReachAbility::new, AbilityIcon.item(Items.RABBIT_FOOT), "Extra Reach", ChatFormatting.DARK_RED, PASSIVE, "+0.5 blocks of attack reach.", "")
+	,EXTRA_REACH(ExtraReachAbility::new, AbilityIcon.item(Items.RABBIT_FOOT), "Extra Reach", Abilities.BROWN_COLOR, PASSIVE, "+0.5 blocks of attack reach.", "")
 	//?}
 	,FEATHER_FALLING(FeatherFallingAbility::new, AbilityIcon.custom("slow_falling"), "Feather Falling", ChatFormatting.WHITE, PASSIVE, "Permanent Feather Falling IV.", "• This is in addition to your armour enchantments.")
 	,FIRE_RESISTANCE(FireResistanceAbility::new, AbilityIcon.effect("fire_resistance"), "Fire Resistance", ChatFormatting.GOLD, PASSIVE, "Permanent Fire Resistance.", "• This is in addition to your armour enchantments.")
@@ -24,17 +26,17 @@ public enum Abilities {
 	,HEALTH_VISION(HealthVisionAbility::new, AbilityIcon.custom("health_vision"), "Health Vision", ChatFormatting.RED, ACTIVE, "See other players' health underneath their name tags.", "")
 	,KNOCKBACK_RESISTANCE(KnockbackResistanceAbility::new, AbilityIcon.item(Items.IRON_CHESTPLATE), "Knockback Resistance", ChatFormatting.GRAY, PASSIVE, "Take 75% less knockback.", "")
 	,MORE_DROPS(MoreDropsAbility::new, AbilityIcon.effect("luck"), "More Drops", ChatFormatting.GREEN, PASSIVE, "Permanent Luck I, for more mob and block drops.", "")
-	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", ChatFormatting.DARK_RED, PASSIVE, "Take 50% less projectile damage.", "• This is in addition to your armour enchantments.")
+	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", Abilities.BROWN_COLOR, PASSIVE, "Take 50% less projectile damage.", "• This is in addition to your armour enchantments.")
 	,RESISTANCE(ResistanceAbility::new, AbilityIcon.effect("resistance"), "Resistance", ChatFormatting.GRAY, PASSIVE, "Permanent Resistance I.", "• This is in addition to your armour enchantments.")
 	,SATURATION(SaturationAbility::new, AbilityIcon.effect("saturation"), "Saturation", ChatFormatting.GOLD, PASSIVE, "Regenerate health twice as fast when your hunger bar is nearly full.", "") //TODO extended description
 	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, ACTIVE, "When you drop below 5 hearts, quickly heal back up to 12.", "")
-	,SHIELD_BASH(ShieldBashAbility::new, AbilityIcon.custom("shield_bash"), "Shield Bash", ChatFormatting.DARK_RED, ACTIVE, "Launch back nearby players with a shield attack. ", "• Attack while blocking with a shield to activate.")
+	,SHIELD_BASH(ShieldBashAbility::new, AbilityIcon.custom("shield_bash"), "Shield Bash", Abilities.BROWN_COLOR, ACTIVE, "Launch back nearby players with a shield attack. ", "• Attack while blocking with a shield to activate.")
 	//? if > 1.20.3 {
-	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", ChatFormatting.DARK_RED, PASSIVE, "Your model and hitbox are slightly smaller and harder to hit. ", "")
+	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", Abilities.BROWN_COLOR, PASSIVE, "Your model and hitbox are slightly smaller and harder to hit. ", "")
 	//?}
-	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", ChatFormatting.DARK_RED, ACTIVE, "Unknown", "") //TODO description + color
+	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, ACTIVE, "Unknown", "") //TODO description + color
 	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, PASSIVE, "Permanent Speed I", "")
-	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", ChatFormatting.DARK_RED, RED, "???", "§ePress [{}] to activate")
+	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", Abilities.BROWN_COLOR, RED, "???", "§ePress [{}] to activate")
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, ACTIVE, "Unknown", "") //TODO description + color
 
 	,INVISIBILITY(EmptyAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
@@ -43,8 +45,8 @@ public enum Abilities {
 	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
 	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	//~}
-	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", ChatFormatting.DARK_RED, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
-	,GRAPPLING_CROSSBOW(EmptyAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", ChatFormatting.DARK_RED, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
+	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
+	,GRAPPLING_CROSSBOW(EmptyAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
 	//,RIDE_RAVAGER(EmptyAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, RED, "Unknown", "") //TODO description + color + behavior
@@ -52,15 +54,25 @@ public enum Abilities {
 
 	;
 
+	private static final int BROWN_COLOR = 0xA06655;
+
 	private final AbilityIcon icon;
 	private final String title;
 	private final String description;
 	private final String additionalDescription;
 	private final Supplier<Ability> supplier;
-	private final ChatFormatting choiceColor;
+	private final TextColor choiceColor;
 	private final Ability.AbilityType abilityType;
 
 	Abilities(Supplier<Ability> supplier, AbilityIcon icon, String title, ChatFormatting choiceColor, Ability.AbilityType abilityType, String description, String additionalDescription) {
+		this(supplier, icon, title, TextColor.fromLegacyFormat(choiceColor), abilityType, description, additionalDescription);
+	}
+
+	Abilities(Supplier<Ability> supplier, AbilityIcon icon, String title, int choiceColor, Ability.AbilityType abilityType, String description, String additionalDescription) {
+		this(supplier, icon, title, TextColor.fromRgb(choiceColor), abilityType, description, additionalDescription);
+	}
+
+	Abilities(Supplier<Ability> supplier, AbilityIcon icon, String title, TextColor choiceColor, Ability.AbilityType abilityType, String description, String additionalDescription) {
 		this.supplier = supplier;
 		this.icon = icon;
 		this.title = title;
@@ -153,8 +165,8 @@ public enum Abilities {
 		return this.title;
 	}
 
-	public ChatFormatting choiceColor() {
-		return this.choiceColor;
+	public Style choiceStyle() {
+		return Style.EMPTY.withColor(this.choiceColor);
 	}
 
 	public Ability.AbilityType abilityType() {

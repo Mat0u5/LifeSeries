@@ -99,22 +99,22 @@ public class AbilitiesClient {
 		MutableComponent infoText = Component.empty();
 		boolean showMoreDetailsText = true;
 		if (ability == Abilities.RESISTANCE || ability == Abilities.FIRE_RESISTANCE || ability == Abilities.KNOCKBACK_RESISTANCE || ability == Abilities.PROJECTILE_PROTECTION || ability == Abilities.BLAST_RESISTANCE) {
-			infoText.append("§7You have gained ").append(smallCaps(ability.title()).withStyle(ability.choiceColor())).append("§7!");
+			infoText.append("§7You have gained ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
 		//? if > 1.20.3 {
 		else if (ability == Abilities.SMALLER) {
-			infoText.append("§7You are now ").append(smallCaps(ability.title()).withStyle(ability.choiceColor())).append("§7!");
+			infoText.append("§7You are now ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
 		//?}
 		else if (ability == Abilities.DASH) {
-			infoText.append("§7You have gained the ability to ").append(smallCaps(ability.title()).withStyle(ability.choiceColor())).append("§7!");
+			infoText.append("§7You have gained the ability to ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
 		else if (ability == Abilities.SUMMON) {
 			showMoreDetailsText = false;
 			infoText.append("§7Press ").append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
 		}
 		else {
-			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceColor())).append(" §7ability!");
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability!");
 		}
 
 		if (showMoreDetailsText) infoText.append(" §7Press ").append(ClientKeybinds.openAbilityScreen.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 for more details.");

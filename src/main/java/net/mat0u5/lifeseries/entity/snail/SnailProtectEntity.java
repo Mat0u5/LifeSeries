@@ -5,7 +5,6 @@ import net.mat0u5.lifeseries.entity.snail.goal.SnailJumpAttackPlayerGoal;
 import net.mat0u5.lifeseries.entity.snail.server.SnailServerData;
 import net.mat0u5.lifeseries.entity.snail.server.SnailSounds;
 import net.mat0u5.lifeseries.registries.MobRegistry;
-import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.AnimationUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.minecraft.core.BlockPos;
@@ -34,6 +33,7 @@ public class SnailProtectEntity extends Snail {
 	private static final int PROTECT_STATIONARY_TP_COOLDOWN = 200;
 
 	private final UUID ownerUUID;
+	private final float blockedDamage;
 	private final Goal jumpGoal = new SnailJumpAttackPlayerGoal(this);
 	private boolean landed; // Only starts moving once it touches the ground
 	private boolean returningToOwner;
@@ -42,9 +42,10 @@ public class SnailProtectEntity extends Snail {
 	private int withoutOwnerTicks;
 	private BlockPos lastBlockPos = BlockPos.ZERO;
 
-	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target) {
+	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target, float blockedDamage) {
 		super(MobRegistry.SNAIL, owner.level());
 		ownerUUID = owner.getUUID();
+		this.blockedDamage = blockedDamage;
 		serverData = new SnailProtectServerData();
 		sounds = new ProtectSounds();
 		serverData.setBoundPlayerUUID(target.getUUID());
@@ -168,6 +169,13 @@ public class SnailProtectEntity extends Snail {
 	}
 
 	private void attackPlayer(ServerPlayer player) {
+		Vec3 movement = player.getDeltaMovement();
+		//? if <= 1.21 {
+		//player.hurt(damageSources().mobAttack(this), blockedDamage);
+		//?} else {
+		player.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), blockedDamage);
+		//?}
+		player.setDeltaMovement(movement);
 		Vec3 away = player.position().subtract(position());
 		//? if <= 26.1 {
 		//player.knockback(KNOCKBACK, -away.x, -away.z);
@@ -179,7 +187,6 @@ public class SnailProtectEntity extends Snail {
 		//?} else {
 		player.syncVelocity = true;
 		//?}
-		PlayerUtils.damageTick(player);
 		playSound(ModifiableSound.FINALLIFE_SNAIL_PROTECT_HIT.get(), 1, 1);
 	}
 

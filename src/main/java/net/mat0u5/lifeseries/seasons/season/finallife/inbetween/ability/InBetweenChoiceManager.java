@@ -9,6 +9,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.other.TextUtils;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
@@ -83,8 +84,9 @@ public class InBetweenChoiceManager {
 		Vec3 anchor = ringCenter.add(0, LABEL_HEIGHT, 0);
 		AbilityIcon icon = choice.icon();
 		String texture = icon != null && icon.isTexture() ? String.valueOf(icon.texture()) : "-";
-		labelEntries.add(String.format(Locale.ROOT, "%.4f;%.4f;%.4f;%s;%s;%s;%s",
-				anchor.x, anchor.y, anchor.z, texture, choice.getHearts(),
+		TextColor titleColor = choice.title().getStyle().getColor();
+		labelEntries.add(String.format(Locale.ROOT, "%.4f;%.4f;%.4f;%s;%s;%s;%s;%s",
+				anchor.x, anchor.y, anchor.z, texture, choice.getHearts(), titleColor == null ? -1 : titleColor.getValue(),
 				TextUtils.textToLegacyString(choice.title()).replace(';', ','), TextUtils.textToLegacyString(choice.subtitleFallback())));
 
 		if (icon != null && !icon.isTexture() && !icon.itemStack().isEmpty()) {

@@ -21,6 +21,7 @@ import java.util.List;
 
 public class SnailProtectAbility extends Ability {
 	public static final int HEAL_SECONDS = 60;
+	public static final float DAMAGE_BACK_MULTIPLIER = 0.5F;
 	private static List<String> shoulderSnailsInfo = List.of();
 
 	@Nullable
@@ -83,7 +84,7 @@ public class SnailProtectAbility extends Ability {
 		if (attacker == player || source.is(DamageTypes.THORNS)) return false;
 		if (!player.isAlive() || player.getAbilities().invulnerable || ThrownWeaponManager.isBlockedByShield(player, source, amount)) return false;
 
-		snailEntity = new SnailProtectEntity(player, attacker);
+		snailEntity = new SnailProtectEntity(player, attacker, amount * DAMAGE_BACK_MULTIPLIER);
 		player.level().addFreshEntity(snailEntity);
 		playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_BLOCK, 1, 0.8F + player.getRandom().nextFloat() * 0.4F);
 		return true;
