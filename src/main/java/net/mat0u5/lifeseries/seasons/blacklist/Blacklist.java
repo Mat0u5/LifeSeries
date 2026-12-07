@@ -2,6 +2,9 @@ package net.mat0u5.lifeseries.seasons.blacklist;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
@@ -459,6 +462,11 @@ public class Blacklist {
                 }
             }
             //?}
+            if (ItemStackUtils.hasCustomComponentEntry(itemStack, GrapplingCrossbowAbility.CROSSBOW_TAG)) {
+                if (AbilityManager.hasAbility(player, Abilities.GRAPPLING_CROSSBOW)) {
+                    remove = false;
+                }
+            }
             if (remove) {
                 itemStack.setCount(0);
                 player.getInventory().tick();

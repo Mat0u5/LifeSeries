@@ -8,10 +8,11 @@ import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.server.level.ServerPlayer;
 
 public class DashAbility extends ChargeAbility {
+	public static final int RECHARGE_TICKS = 8 * 20; // 8s
 	private static final double GHOST_VIEW_DISTANCE = 128;
 
 	public DashAbility() {
-		super(Abilities.DASH);
+		super(Abilities.DASH, RECHARGE_TICKS);
 	}
 
 	// Triggered via packet sent from client, the client itself moves the player

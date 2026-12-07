@@ -12,6 +12,7 @@ import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.AirJumpAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.DashAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ShieldBashAbility;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
@@ -215,6 +216,11 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         SimplePackets.DASH.setServerReceive((player, payload) -> {
             if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.DASH) instanceof DashAbility ability) {
                 ability.dash(player);
+            }
+        });
+        SimplePackets.GRAPPLING_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.GRAPPLING_CROSSBOW) instanceof GrapplingCrossbowAbility ability) {
+                ability.onTrigger(player);
             }
         });
         SimplePackets.SELECTED_WILDCARD.setServerReceive((player, payload) -> {

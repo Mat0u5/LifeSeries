@@ -11,6 +11,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -24,7 +26,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
-	private static final int CHARGE_LEVELS = 6;
 	private static final int ICON_SIZE = 6;
 	private static final int ICON_SPACING = 7;
 	private static final int COLUMN_SPACING = 8;
@@ -33,21 +34,28 @@ public class AbilityChargesClient {
 	private static final Map<Abilities, Charges> charges = new EnumMap<>(Abilities.class);
 
 	private static class Charges {
-		private final Identifier[] textures = new Identifier[CHARGE_LEVELS + 1];
+		private final int levels;
+		private final Identifier[] textures;
 		private int currentCharges = ChargeAbility.MAX_CHARGES;
+		private int totalTicks = 8 * 20; // Replaced by the server's value
+		private boolean isBeingUsed;
 		//All times are in nanos
 		private long rechargeStart = -1;
 		private long rechargeEnd = -1;
 
 		private Charges(Abilities ability) {
-			for (int i = 0; i <= CHARGE_LEVELS; i++) {
+			levels = getChargeLevels(ability);
+			textures = new Identifier[levels + 1];
+			for (int i = 0; i <= levels; i++) {
 				textures[i] = IdentifierHelper.lifeseries("textures/gui/ability_charges/" + ability.name().toLowerCase(Locale.ROOT) + "/charge_" + i + ".png");
 			}
 		}
 
-		private void set(int currentCharges, int rechargedTicks, int totalTicks) {
+		private void set(int currentCharges, int rechargedTicks, int totalTicks, boolean isBeingUsed) {
 			this.currentCharges = currentCharges;
-			if (currentCharges >= ChargeAbility.MAX_CHARGES || totalTicks <= 0) {
+			this.totalTicks = totalTicks;
+			this.isBeingUsed = isBeingUsed;
+			if (currentCharges >= ChargeAbility.MAX_CHARGES || totalTicks <= 0 || isBeingUsed) {
 				rechargeStart = -1;
 				rechargeEnd = -1;
 				return;
@@ -59,17 +67,22 @@ public class AbilityChargesClient {
 
 		private void update() {
 			if (currentCharges < ChargeAbility.MAX_CHARGES && rechargeEnd >= 0 && System.nanoTime() >= rechargeEnd) {
-				set(ChargeAbility.MAX_CHARGES, 0, 0);
+				set(ChargeAbility.MAX_CHARGES, 0, totalTicks, false);
 			}
 		}
 
 		private int rechargeLevel() {
 			if (rechargeEnd < 0) {
-				return CHARGE_LEVELS;
+				return isBeingUsed ? 0 : levels;
 			}
 			float progress = (float) (System.nanoTime() - rechargeStart) / (rechargeEnd - rechargeStart);
-			return Mth.clamp((int) (progress * CHARGE_LEVELS), 0, CHARGE_LEVELS - 1);
+			return Mth.clamp((int) (progress * levels), 0, levels - 1);
 		}
+	}
+
+	private static int getChargeLevels(Abilities ability) {
+		if (ability == Abilities.GRAPPLING_CROSSBOW) return 5;
+		return 6;
 	}
 
 	private static Charges get(Abilities ability) {
@@ -78,7 +91,7 @@ public class AbilityChargesClient {
 
 	public static void onChargesPayload(List<String> payload) {
 		try {
-			get(Abilities.valueOf(payload.get(0))).set(Integer.parseInt(payload.get(1)), Integer.parseInt(payload.get(2)), Integer.parseInt(payload.get(3)));
+			get(Abilities.valueOf(payload.get(0))).set(Integer.parseInt(payload.get(1)), Integer.parseInt(payload.get(2)), Integer.parseInt(payload.get(3)), Boolean.parseBoolean(payload.get(4)));
 		} catch (Exception ignored) {}
 	}
 
@@ -94,9 +107,9 @@ public class AbilityChargesClient {
 	}
 
 	public static boolean tryUse(Abilities ability, Player player) {
-		if (!hasCharge(ability) || !ChargeAbility.hasEnoughFood(player)) return false;
+		if (!hasCharge(ability) || (ChargeAbility.usesFood(ability) && !ChargeAbility.hasEnoughFood(player))) return false;
 		Charges abilityCharges = get(ability);
-		abilityCharges.set(abilityCharges.currentCharges - 1, 0, ChargeAbility.RECHARGE_TICKS);
+		abilityCharges.set(abilityCharges.currentCharges - 1, 0, abilityCharges.totalTicks, false);
 		return true;
 	}
 
@@ -110,24 +123,39 @@ public class AbilityChargesClient {
 		int y = graphics.guiHeight() - 22;
 		for (Abilities ability : CHARGE_ABILITIES) {
 			if (!hasAbility(ability)) continue;
-			Charges abilityCharges = get(ability);
-			abilityCharges.update();
-			int rechargeLevel = abilityCharges.rechargeLevel();
-			for (int i = 0; i < ChargeAbility.MAX_CHARGES; i++) {
-				int level = i >= ChargeAbility.MAX_CHARGES - abilityCharges.currentCharges ? CHARGE_LEVELS : rechargeLevel;
-				drawIcon(graphics, abilityCharges.textures[level], x, y + i * ICON_SPACING);
-			}
+			drawCharges(graphics, ability, x, y, ICON_SIZE, ICON_SPACING);
 			x += COLUMN_SPACING;
 		}
 	}
 
-	private static void drawIcon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y) {
+	public static void renderCrossbowCharges(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack) {
+		if (player != Minecraft.getInstance().player || !(stack.getItem() instanceof CrossbowItem) || !hasAbility(Abilities.GRAPPLING_CROSSBOW)) return;
+		//? if <= 1.21.5 {
+		/*graphics.pose().pushPose();
+		graphics.pose().translate(0, 0, 300);
+		*///?}
+		drawCharges(graphics, Abilities.GRAPPLING_CROSSBOW, x + 10, y, 5, 5);
+		//? if <= 1.21.5
+		//graphics.pose().popPose();
+	}
+
+	private static void drawCharges(GuiGraphicsExtractor graphics, Abilities ability, int x, int y, int size, int spacing) {
+		Charges abilityCharges = get(ability);
+		abilityCharges.update();
+		int rechargeLevel = abilityCharges.rechargeLevel();
+		for (int i = 0; i < ChargeAbility.MAX_CHARGES; i++) {
+			int level = i >= ChargeAbility.MAX_CHARGES - abilityCharges.currentCharges ? abilityCharges.levels : rechargeLevel;
+			drawIcon(graphics, abilityCharges.textures[level], x, y + i * spacing, size);
+		}
+	}
+
+	private static void drawIcon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size) {
 		//? if <= 1.21 {
-		//graphics.blit(texture, x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+		//graphics.blit(texture, x, y, 0.0F, 0.0F, size, size, size, size);
 		//?} else if <= 1.21.5 {
-		//graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+		//graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, size, size, size, size);
 		//?} else {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
 		//?}
 	}
 

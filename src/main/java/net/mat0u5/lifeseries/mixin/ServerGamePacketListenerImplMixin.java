@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeym
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLife;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLifeTriviaManager;
@@ -44,6 +45,16 @@ import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
 public class ServerGamePacketListenerImplMixin {
     @Shadow
     public ServerPlayer player;
+    @Shadow
+    private int aboveGroundTickCount;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void preventFlyingKick(CallbackInfo ci) {
+        if (LifeSeries.isClientOrDisabled()) return;
+        if (GrapplingCrossbowAbility.isHooked(player)) {
+            aboveGroundTickCount = 0;
+        }
+    }
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void disguiseBeforeJoin(CallbackInfo ci) {

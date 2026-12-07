@@ -15,7 +15,6 @@ import java.util.List;
 
 public abstract class ChargeAbility extends Ability {
 	public static final int MAX_CHARGES = 3;
-	public static final int RECHARGE_TICKS = 8 * 20; // 8s
 
 	//Uses 6 saturation if available, else only 3 hunger
 	private static final float SATURATION_COST = 6;
@@ -23,11 +22,19 @@ public abstract class ChargeAbility extends Ability {
 
 	public static final int MIN_FOOD_LEVEL = 7;
 
+	private final int rechargeDuration; // Ticks to full refill
 	private int currentCharges = MAX_CHARGES;
 	private int rechargeTicks;
+	private boolean wasInUse;
 
-	public ChargeAbility(Abilities ability) {
+	public ChargeAbility(Abilities ability, int rechargeDuration) {
 		super(ability);
+		this.rechargeDuration = rechargeDuration;
+	}
+
+	// Charges dont refill when in use
+	protected boolean isInUse() {
+		return false;
 	}
 
 	@Override
@@ -41,33 +48,48 @@ public abstract class ChargeAbility extends Ability {
 	@Override
 	public void tick() {
 		super.tick();
-		if (currentCharges >= MAX_CHARGES) return; //Charges full
+		ServerPlayer player = getPlayer();
+		boolean inUse = isInUse();
+		if (inUse != wasInUse) {
+			wasInUse = inUse;
+			rechargeTicks = 0;
+			if (player != null) sendChargesPacket(player);
+		}
+		if (currentCharges >= MAX_CHARGES || inUse) return;
 		rechargeTicks++;
-		if (rechargeTicks < RECHARGE_TICKS) return;
+		if (rechargeTicks < rechargeDuration) return;
 		// Charges finished
 		currentCharges = MAX_CHARGES;
 		rechargeTicks = 0;
-		ServerPlayer player = getPlayer();
 		if (player != null) {
 			sendChargesPacket(player);
 		}
 	}
 
-	protected boolean useCharge(ServerPlayer player) {
+	protected boolean canUseCharge(ServerPlayer player) {
 		if (currentCharges <= 0 || !player.isAlive() || player.isSpectator() || EffectRegistry.hasStickyFeet(player)) {
 			sendChargesPacket(player);
 			return false;
 		}
-		if (!hasEnoughFood(player)) {
+		if (usesFood(ability()) && !hasEnoughFood(player)) {
 			ModifiableSound.FINALLIFE_ABILITY_NO_FOOD.play(player);
 			sendChargesPacket(player);
 			return false;
 		}
+		return true;
+	}
+
+	protected boolean useCharge(ServerPlayer player) {
+		if (!canUseCharge(player)) return false;
 		currentCharges--;
 		rechargeTicks = 0;
-		useFood(player);
+		if (usesFood(ability())) useFood(player);
 		sendChargesPacket(player);
 		return true;
+	}
+
+	public static boolean usesFood(Abilities ability) {
+		return ability == Abilities.AIR_JUMP || ability == Abilities.DASH;
 	}
 
 	public static boolean hasEnoughFood(Player player) {
@@ -89,6 +111,6 @@ public abstract class ChargeAbility extends Ability {
 	}
 
 	public void sendChargesPacket(ServerPlayer player) {
-		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(RECHARGE_TICKS)), player);
+		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration), String.valueOf(isInUse())), player);
 	}
 }

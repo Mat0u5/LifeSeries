@@ -153,6 +153,7 @@ public class GuiMixin {
     private void shieldBashBorder(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
     //?}
         ShieldBashClient.renderShieldBorder(guiGraphics, x, y, player, stack);
+        AbilityChargesClient.renderCrossbowCharges(guiGraphics, x, y, player, stack);
     }
 
     //? if <= 1.20.3 {

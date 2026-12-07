@@ -224,6 +224,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.fireresistance");
+	public final ConfigurableValue<Boolean> ABILITY_GRAPPLING_CROSSBOW_ENABLED = ConfigurableValue.register(this, "ability_grappling_crossbow_enabled", true)
+			.name("Grappling Crossbow Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.grapplingcrossbow").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_GRAPPLING_CROSSBOW_HEARTS = ConfigurableValue.register(this, "ability_grappling_crossbow_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.grapplingcrossbow");
 	public final ConfigurableValue<Boolean> ABILITY_HASTE_ENABLED = ConfigurableValue.register(this, "ability_haste_enabled", true)
 			.name("Haste Enabled")
 			.description("Controls whether this ability is enabled.")

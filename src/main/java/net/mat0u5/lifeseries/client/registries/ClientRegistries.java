@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.registries;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.entity.angrysnowman.AngrySnowmanRenderer;
+import net.mat0u5.lifeseries.client.entity.grapplinghook.GrapplingHookRenderer;
 import net.mat0u5.lifeseries.client.entity.snail.SnailModel;
 import net.mat0u5.lifeseries.client.entity.snail.SnailRenderer;
 import net.mat0u5.lifeseries.client.entity.triviabot.TriviaBotModel;
@@ -68,7 +69,8 @@ public class ClientRegistries {
 		ClientRegistryEvents.ENTITY_RENDERER.register(() -> List.of(
 				new RenderableEntity<>(MobRegistry.SNAIL, SnailRenderer::new),
 				new RenderableEntity<>(MobRegistry.TRIVIA_BOT, TriviaBotRenderer::new),
-				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new)
+				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new),
+				new RenderableEntity<>(MobRegistry.GRAPPLING_HOOK, GrapplingHookRenderer::new)
 		));
 		ClientRegistryEvents.PARTICLE_PROVIDER.register(() -> List.of(
 				new ProvidedParticle<>(ParticleRegistry.TRIVIA_SPIRIT, new TriviaSpiritParticle.Provider()),

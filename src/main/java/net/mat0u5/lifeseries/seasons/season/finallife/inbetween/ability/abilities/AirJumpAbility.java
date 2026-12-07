@@ -8,6 +8,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 
 public class AirJumpAbility extends ChargeAbility {
+	public static final int RECHARGE_TICKS = 8 * 20; // 8s
 	private static final double SAFE_FALL_DISTANCE = 5;
 	private static final int LANDED_TICKS = 10;
 
@@ -15,7 +16,7 @@ public class AirJumpAbility extends ChargeAbility {
 	private int ticksOnGround;
 
 	public AirJumpAbility() {
-		super(Abilities.AIR_JUMP);
+		super(Abilities.AIR_JUMP, RECHARGE_TICKS);
 	}
 
 	@Override

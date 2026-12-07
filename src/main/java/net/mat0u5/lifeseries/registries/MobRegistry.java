@@ -1,6 +1,7 @@
 package net.mat0u5.lifeseries.registries;
 
 import net.mat0u5.lifeseries.entity.angrysnowman.AngrySnowman;
+import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
 import net.mat0u5.lifeseries.entity.snail.Snail;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.matlib.events.common.CommonRegistryEvents;
@@ -33,6 +34,10 @@ public class MobRegistry {
     public static final ResourceKey<EntityType<?>> SNOWMAN_KEY = ResourceKey.create(
             Registries.ENTITY_TYPE,
             AngrySnowman.ID
+    );
+    public static final ResourceKey<EntityType<?>> GRAPPLING_HOOK_KEY = ResourceKey.create(
+            Registries.ENTITY_TYPE,
+            GrapplingHook.ID
     );
     //?}
     public static final EntityType<Snail> SNAIL = Registry.register(
@@ -80,6 +85,22 @@ public class MobRegistry {
                     //?} else {
                     .build(SNOWMAN_KEY)
                      //?}
+    );
+
+    public static final EntityType<GrapplingHook> GRAPPLING_HOOK = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE,
+            GrapplingHook.ID,
+            EntityType.Builder.<GrapplingHook>of(GrapplingHook::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+                    .noSave()
+                    .noSummon()
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    //? if <= 1.21 {
+                    //.build(GrapplingHook.ID.toString())
+                    //?} else {
+                    .build(GRAPPLING_HOOK_KEY)
+                    //?}
     );
 
     public static void registerMobs() {
