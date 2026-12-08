@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 
 public class GrapplingCrossbowClient {
 	private static final int HOOK_DELAY = 10; // Prevent desyncs
-	private static final double START_BOOST = 1.0;
+	private static final double START_BOOST = 0.7;
 	private static final double LOOK_ACCELERATION = 0.05; // Added every tick while swinging
 	private static final double PULL_IN_SPEED = 0.3; // Rope gets shorted by this amount of blocks per tick.
 	private static final double MIN_ROPE_LENGTH = 4;

@@ -14,6 +14,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.DashAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ShieldBashAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
@@ -221,6 +222,16 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         SimplePackets.GRAPPLING_TRIGGER.setServerReceive((player, payload) -> {
             if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.GRAPPLING_CROSSBOW) instanceof GrapplingCrossbowAbility ability) {
                 ability.onTrigger(player);
+            }
+        });
+        SimplePackets.TRIDENT_SPIN_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.TRIDENT) instanceof TridentAbility ability) {
+                ability.onTriggerSpinPacket(player);
+            }
+        });
+        SimplePackets.TRIDENT_PULL_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.TRIDENT) instanceof TridentAbility ability) {
+                ability.onPullPacket(player);
             }
         });
         SimplePackets.SELECTED_WILDCARD.setServerReceive((player, payload) -> {

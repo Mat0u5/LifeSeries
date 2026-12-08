@@ -91,7 +91,7 @@ public class ShieldBashClient {
 		float progress = cooldownProgress();
 		//? if <= 1.21.5 {
 		/*graphics.pose().pushPose();
-		graphics.pose().translate(x, y, 300); // Above the item and its durability bar
+		graphics.pose().translate(x, y, 180); // Between the item and its durability bar
 		graphics.pose().scale(1f / CELLS, 1f / CELLS, 1);
 		*///?} else {
 		graphics.pose().pushMatrix();

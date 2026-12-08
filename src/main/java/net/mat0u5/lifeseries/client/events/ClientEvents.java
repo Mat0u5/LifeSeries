@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
 import net.mat0u5.lifeseries.client.features.abilities.AirJumpClient;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.GrapplingCrossbowClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenEffectsClient;
@@ -128,6 +129,7 @@ public class ClientEvents {
             sendPackets(player);
             DashClient.applyMotion(player);
             GrapplingCrossbowClient.onTickHookMotion(player);
+            TridentClient.pullToTridentMotion(player);
         }
     }
 

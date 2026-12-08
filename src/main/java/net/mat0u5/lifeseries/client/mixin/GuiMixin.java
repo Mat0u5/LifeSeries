@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -144,16 +145,29 @@ public class GuiMixin {
 
     //? if <= 1.20.5 {
     /*@Inject(method = "renderSlot", at = @At("TAIL"))
-    private void shieldBashBorder(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed, CallbackInfo ci) {
     *///?} else if <= 1.21.11 {
     /*@Inject(method = "renderSlot", at = @At("TAIL"))
-    private void shieldBashBorder(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
     *///?} else {
     @Inject(method = "extractSlot", at = @At("TAIL"))
-    private void shieldBashBorder(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    //?}
+        AbilityChargesClient.renderCrossbowCharges(guiGraphics, x, y, player, stack);
+    }
+
+    //? if <= 1.20.5 {
+    /*@Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else if <= 1.21.11 {
+    /*@Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
     //?}
         ShieldBashClient.renderShieldBorder(guiGraphics, x, y, player, stack);
-        AbilityChargesClient.renderCrossbowCharges(guiGraphics, x, y, player, stack);
+        TridentClient.renderOutline(guiGraphics, x, y, player, stack);
     }
 
     //? if <= 1.20.3 {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.util.Mth;
@@ -42,15 +43,7 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 		super.render(entity, yaw, partialTicks, poseStack, buffers, light);
 		Vec3 lineOriginOffset = getLineOriginOffset(entity, partialTicks);
 		if (lineOriginOffset == null) return;
-		float xa = (float) lineOriginOffset.x;
-		float ya = (float) lineOriginOffset.y;
-		float za = (float) lineOriginOffset.z;
-		VertexConsumer buffer = buffers.getBuffer(RenderType.lineStrip());
-		PoseStack.Pose pose = poseStack.last();
-		int steps = 16;
-		for (int i = 0; i <= steps; i++) {
-			stringVertex(xa, ya, za, buffer, pose, fraction(i, steps), fraction(i + 1, steps), 1);
-		}
+		renderLine(poseStack, buffers, lineOriginOffset);
 	}
 	*///?} else {
 	public static class GrapplingHookRenderState extends ThrownItemRenderState {
@@ -82,9 +75,22 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 	public void render(ThrownItemRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		super.render(state, poseStack, buffers, light);
 		if (!(state instanceof GrapplingHookRenderState hookState) || hookState.lineOriginOffset == null) return;
-		float xa = (float) hookState.lineOriginOffset.x;
-		float ya = (float) hookState.lineOriginOffset.y;
-		float za = (float) hookState.lineOriginOffset.z;
+		renderLine(poseStack, buffers, hookState.lineOriginOffset);
+	}
+	*///?} else if >= 1.21.9 {
+	@Override
+	public void submit(ThrownItemRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+		super.submit(state, poseStack, submitNodeCollector, camera);
+		if (!(state instanceof GrapplingHookRenderState hookState) || hookState.lineOriginOffset == null) return;
+		submitLine(poseStack, submitNodeCollector, hookState.lineOriginOffset);
+	}
+	//?}
+
+	//? if <= 1.21.6 {
+	/*public static void renderLine(PoseStack poseStack, MultiBufferSource buffers, Vec3 lineOriginOffset) {
+		float xa = (float) lineOriginOffset.x;
+		float ya = (float) lineOriginOffset.y;
+		float za = (float) lineOriginOffset.z;
 		VertexConsumer buffer = buffers.getBuffer(RenderType.lineStrip());
 		PoseStack.Pose pose = poseStack.last();
 		int steps = 16;
@@ -92,14 +98,11 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 			stringVertex(xa, ya, za, buffer, pose, fraction(i, steps), fraction(i + 1, steps), 1);
 		}
 	}
-	*///?} else if >= 1.21.9 {
-	@Override
-	public void submit(ThrownItemRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
-		super.submit(state, poseStack, submitNodeCollector, camera);
-		if (!(state instanceof GrapplingHookRenderState hookState) || hookState.lineOriginOffset == null) return;
-		float xa = (float) hookState.lineOriginOffset.x;
-		float ya = (float) hookState.lineOriginOffset.y;
-		float za = (float) hookState.lineOriginOffset.z;
+	*///?} else {
+	public static void submitLine(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Vec3 lineOriginOffset) {
+		float xa = (float) lineOriginOffset.x;
+		float ya = (float) lineOriginOffset.y;
+		float za = (float) lineOriginOffset.z;
 		//? if <= 1.21.9 {
 		/*float width = 1;
 		submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, buffer) -> {
@@ -128,23 +131,27 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 	private Vec3 getLineOriginOffset(GrapplingHook entity, float partialTicks) {
 		Player owner = entity.getPlayerOwner();
 		if (owner == null) return null;
+		return getLineOriginOffset(owner, getHoldingArm(owner), entity.getPosition(partialTicks), partialTicks);
+	}
+
+	public static Vec3 getLineOriginOffset(Player owner, HumanoidArm arm, Vec3 linePos, float partialTicks) {
 		//? if <= 26.2 {
 		//float swing = owner.getAttackAnim(partialTicks);
 		//?} else {
 		float swing = owner.getSwingAnimation(partialTicks);
 		//?}
 		float swing2 = Mth.sin(Mth.sqrt(swing) * (float) Math.PI);
-		Vec3 playerPos = getPlayerHandPos(owner, swing2, partialTicks);
-		Vec3 hookPos = entity.getPosition(partialTicks).add(0.0, 0.25, 0.0);
-		return playerPos.subtract(hookPos);
+		Vec3 playerPos = getPlayerHandPos(owner, arm, swing2, partialTicks);
+		return playerPos.subtract(linePos.add(0.0, 0.25, 0.0));
 	}
 
 	public static HumanoidArm getHoldingArm(Player owner) {
 		return owner.getMainHandItem().getItem() instanceof CrossbowItem ? owner.getMainArm() : owner.getMainArm().getOpposite();
 	}
 
-	private Vec3 getPlayerHandPos(Player owner, float swing, float partialTicks) {
-		int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
+	private static Vec3 getPlayerHandPos(Player owner, HumanoidArm arm, float swing, float partialTicks) {
+		EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+		int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
 		if (entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player) {
 			float fov = entityRenderDispatcher.options.fov().get().intValue();
 			double viewBobbingScale = VIEW_BOBBING_SCALE / fov;

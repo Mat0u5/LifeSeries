@@ -9,6 +9,7 @@
   },
   "plugin": "net.mat0u5.lifeseries.mixin.plugin.MixinPlugin",
   "mixins": [
+    "AbstractArrowAccessor",
     "AnvilMenuMixin",
     "BiomeMixin",
     "BlockMixin",
@@ -71,6 +72,7 @@
     "TargetGoalMixin",
     "TextDisplayAccessor",
     "ThrownEnderpearlMixin",
+    "ThrownTridentAccessor",
     "TrackedEntityAccessor",
     "WanderingTraderSpawnerMixin",
     "WaypointTransmitterMixin",

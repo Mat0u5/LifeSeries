@@ -47,7 +47,7 @@ public enum Abilities {
 	//~}
 	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
 	,GRAPPLING_CROSSBOW(GrapplingCrossbowAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
-	,TRIDENT(EmptyAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
+	,TRIDENT(TridentAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
 	//,RIDE_RAVAGER(EmptyAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, RED, "Unknown", "") //TODO description + color + behavior
 	//,PARRY(EmptyAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, RED, "Unknown", "")// TODO description + color + behavior
@@ -120,6 +120,7 @@ public enum Abilities {
 			case SUMMON -> config.ABILITY_SUMMON_ENABLED;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_ENABLED;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_ENABLED;
+			case TRIDENT -> config.ABILITY_TRIDENT_ENABLED;
 			default -> null;
 		};
 		return enabled != null && enabled.get();
@@ -154,6 +155,7 @@ public enum Abilities {
 			case SUMMON -> config.ABILITY_SUMMON_HEARTS;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_HEARTS;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_HEARTS;
+			case TRIDENT -> config.ABILITY_TRIDENT_HEARTS;
 			default -> null;
 		};
 		return hearts == null ? 0 : hearts.get();

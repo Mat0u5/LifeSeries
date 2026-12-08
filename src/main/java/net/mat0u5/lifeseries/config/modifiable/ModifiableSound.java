@@ -192,6 +192,13 @@ public enum ModifiableSound {
 	,FINALLIFE_GRAPPLING_CROSSBOW_SHOOT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.crossbow.shoot"))
 	,FINALLIFE_GRAPPLING_CROSSBOW_HOOK(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.hit_ground"))
 	,FINALLIFE_GRAPPLING_CROSSBOW_PULL(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.crossbow.loading_end"))
+	,FINALLIFE_TRIDENT_PULL(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.riptide_1"))
+	,FINALLIFE_TRIDENT_SPIN(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.riptide_1"))
+	//? if <= 1.21.5 {
+	//,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.leash_knot.break"))
+	//?} else {
+	,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.lead.break"))
+	//?}
 	,FINALLIFE_ABILITY_NO_FOOD(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EAT)
 	//~ if >= 1.21 'SoundEvents.BAT_TAKEOFF' -> 'SoundEvents.WIND_CHARGE_BURST' {
 	,FINALLIFE_AIR_JUMP(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)

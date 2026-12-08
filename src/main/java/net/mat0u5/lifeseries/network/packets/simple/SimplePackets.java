@@ -36,6 +36,9 @@ public class SimplePackets {
     public static final SimpleStringListPacket SHIELD_BASH_COOLDOWN = new SimpleStringListPacket("SHIELD_BASH_COOLDOWN");
     public static final SimpleStringListPacket ABILITY_CHARGES = new SimpleStringListPacket("ABILITY_CHARGES");
     public static final SimpleStringListPacket SHOULDER_SNAILS_INFO = new SimpleStringListPacket("SHOULDER_SNAILS_INFO");
+    public static final SimpleStringListPacket TRIDENT_LEADS = new SimpleStringListPacket("TRIDENT_LEADS");
+    public static final SimpleStringListPacket TRIDENT_SPIN = new SimpleStringListPacket("TRIDENT_SPIN");
+    public static final SimpleStringListPacket TRIDENT_COOLDOWN = new SimpleStringListPacket("TRIDENT_COOLDOWN");
 
     public static final SimpleStringPacket CURRENT_SEASON = new SimpleStringPacket("CURRENT_SEASON");
     public static final SimpleStringPacket SESSION_STATUS = new SimpleStringPacket("SESSION_STATUS");
@@ -107,6 +110,8 @@ public class SimplePackets {
     public static final SimpleEmptyPacket DASH = new SimpleEmptyPacket("DASH");
     public static final SimpleEmptyPacket GRAPPLING_TRIGGER = new SimpleEmptyPacket("GRAPPLING_CLICK");
     public static final SimpleEmptyPacket TRIGGER_ABILITY = new SimpleEmptyPacket("TRIGGER_ABILITY");
+    public static final SimpleEmptyPacket TRIDENT_SPIN_TRIGGER = new SimpleEmptyPacket("TRIDENT_SPIN_TRIGGER");
+    public static final SimpleEmptyPacket TRIDENT_PULL_TRIGGER = new SimpleEmptyPacket("TRIDENT_PULL_TRIGGER");
 
 
     //public static final SimpleLongPacket _______ = new SimpleLongPacket("_______");

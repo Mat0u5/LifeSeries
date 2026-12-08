@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLife;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLifeTriviaManager;
@@ -51,7 +52,7 @@ public class ServerGamePacketListenerImplMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     private void preventFlyingKick(CallbackInfo ci) {
         if (LifeSeries.isClientOrDisabled()) return;
-        if (GrapplingCrossbowAbility.isHooked(player)) {
+        if (GrapplingCrossbowAbility.isHooked(player) || TridentAbility.isPullingIn(player)) {
             aboveGroundTickCount = 0;
         }
     }

@@ -192,6 +192,7 @@ public class AbilitiesClient {
 		AbilityChargesClient.reset();
 		AirJumpClient.reset();
 		GrapplingCrossbowClient.reset();
+		TridentClient.reset();
 		DashClient.reset();
 		SnailProtectClient.reset();
 	}

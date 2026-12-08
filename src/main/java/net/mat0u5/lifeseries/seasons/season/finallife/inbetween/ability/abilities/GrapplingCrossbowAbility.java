@@ -99,8 +99,8 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.UNBREAKING), 3);
 		//?}
 		//? if <= 1.20.3 {
-		/*crossbow.setHoverName(Component.literal("Grappling Crossbow").withStyle(style -> style.withItalic(false)));
-		*///?} else {
+		//crossbow.setHoverName(Component.literal("Grappling Crossbow").withStyle(style -> style.withItalic(false)));
+		//?} else {
 		crossbow.set(DataComponents.ITEM_NAME, Component.literal("Grappling Crossbow"));
 		//?}
 		ItemStackUtils.setCustomComponentBoolean(crossbow, "IgnoreBlacklist", true);

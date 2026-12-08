@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.mixin;
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.minecraft.client.model.HumanoidModel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,6 +17,7 @@ import java.util.List;
 *///?} else {
 import net.mat0u5.matlib.client.utils.interfaces.IEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.world.entity.LivingEntity;
 //?}
 
 @Mixin(value = HumanoidModel.class, priority = 1)
@@ -36,6 +38,7 @@ public class HumanoidModelMixin {
 
 	@Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
 	private void emergeAnimation(LivingEntity entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
+		TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
 		if (age == 0) return;
 		if (SummonClient.isEmergingPlayer(entity)) {
 			SummonClient.animateEntity((HumanoidModel<?>) (Object) this, entity);
@@ -44,7 +47,11 @@ public class HumanoidModelMixin {
 	*///?} else {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
 	private void emergeAnimation(HumanoidRenderState state, CallbackInfo ci) {
-		if (!(state instanceof IEntityRenderState accessor) || !SummonClient.isEmergingPlayer(accessor.ml$getEntity())) return;
+		if (!(state instanceof IEntityRenderState accessor)) return;
+		if (accessor.ml$getEntity() instanceof LivingEntity entity) {
+			TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
+		}
+		if (!SummonClient.isEmergingPlayer(accessor.ml$getEntity())) return;
 		SummonClient.animateEntity((HumanoidModel<?>) (Object) this, accessor.ml$getEntity());
 	}
 	//?}

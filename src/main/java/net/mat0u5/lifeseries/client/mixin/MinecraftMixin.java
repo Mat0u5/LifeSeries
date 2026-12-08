@@ -4,6 +4,7 @@ import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.GrapplingCrossbowClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.config.WorldConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.WorldStem;
@@ -27,11 +28,12 @@ public abstract class MinecraftMixin {
     private void onKeyPress(CallbackInfo ci) {
         ShieldBashClient.onKeyPress();
         GrapplingCrossbowClient.onKeyPress();
+        TridentClient.onKeyPress();
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void cancelAttack(boolean down, CallbackInfo ci) {
-        if (GrapplingCrossbowClient.shouldCancelClick()) ci.cancel();
+        if (GrapplingCrossbowClient.shouldCancelClick() || TridentClient.shouldCancelAttack()) ci.cancel();
     }
 
     @Inject(method = "doWorldLoad", at = @At("HEAD"))

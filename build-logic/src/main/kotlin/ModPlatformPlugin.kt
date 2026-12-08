@@ -570,7 +570,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			replace ("net.minecraft.world.entity.monster.WitherSkeleton", "net.minecraft.world.entity.monster.skeleton.WitherSkeleton")
 			replace ("net.minecraft.world.entity.animal.horse.TraderLlama", "net.minecraft.world.entity.animal.equine.TraderLlama")
 			replace ("net.minecraft.world.entity.npc.WanderingTrader;", "net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;")
-	
+			replace ("net.minecraft.world.entity.projectile.AbstractArrow;", "net.minecraft.world.entity.projectile.arrow.AbstractArrow;")
+
 			replace ("GameRules.RULE_DAYLIGHT", "GameRules.ADVANCE_TIME")
 			replace ("GameRules.RULE_KEEPINVENTORY", "GameRules.KEEP_INVENTORY")
 			replace ("GameRules.RULE_ANNOUNCE_ADVANCEMENTS", "GameRules.SHOW_ADVANCEMENT_MESSAGES")

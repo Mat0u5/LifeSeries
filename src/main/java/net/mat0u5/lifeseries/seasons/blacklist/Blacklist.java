@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
@@ -464,6 +465,11 @@ public class Blacklist {
             //?}
             if (ItemStackUtils.hasCustomComponentEntry(itemStack, GrapplingCrossbowAbility.CROSSBOW_TAG)) {
                 if (AbilityManager.hasAbility(player, Abilities.GRAPPLING_CROSSBOW)) {
+                    remove = false;
+                }
+            }
+            if (ItemStackUtils.hasCustomComponentEntry(itemStack, TridentAbility.TRIDENT_TAG)) {
+                if (AbilityManager.hasAbility(player, Abilities.TRIDENT)) {
                     remove = false;
                 }
             }

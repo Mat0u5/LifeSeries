@@ -408,13 +408,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
 			.setNew(true)
 			.group("season.abilities.throwaxes");
-	/*
+	public final ConfigurableValue<Boolean> ABILITY_TRIDENT_ENABLED = ConfigurableValue.register(this, "ability_trident_enabled", true)
+			.name("Trident Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.trident").groupHeader(true);
 	public final ConfigurableValue<Integer> ABILITY_TRIDENT_HEARTS = ConfigurableValue.register(this, "ability_trident_hearts", 1, ConfigTypes.PLAYER_HEARTS)
 			.bounded(-10, 10)
-			.name("Trident Ability Hearts")
+			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
-			.group("season.abilities");
-	 */
+			.group("season.abilities.trident");
 
 
 	protected FinalLifeConfig() {
