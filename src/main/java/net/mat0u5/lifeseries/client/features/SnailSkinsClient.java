@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 //? if <= 26.3 {
-//import net.minecraft.client.renderer.texture.DynamicTexture;
-//?} else {
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?} else {
 import net.minecraft.client.renderer.texture.TextureResources;
 //?}
 

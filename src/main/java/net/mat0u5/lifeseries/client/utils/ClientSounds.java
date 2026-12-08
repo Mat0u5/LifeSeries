@@ -107,8 +107,8 @@ public class ClientSounds {
 
     public static String getSoundId(SoundInstance sound) {
         //? if <= 1.21.9 {
-        //return sound.getLocation().toString();
-        //?} else {
+        /*return sound.getLocation().toString();
+        *///?} else {
         return sound.getIdentifier().toString();
         //?}
     }

@@ -44,8 +44,8 @@ import static net.mat0u5.lifeseries.LifeSeries.*;
 import static net.mat0u5.lifeseries.seasons.util.WatcherManager.isWatcher;
 
 //? if <= 26.1 {
-//import net.minecraft.ChatFormatting;
-//?} else {
+/*import net.minecraft.ChatFormatting;
+*///?} else {
 import net.minecraft.world.scores.TeamColor;
 //?}
 //? if >= 26.4
@@ -290,8 +290,8 @@ public class LivesManager {
         TeamColor color = null;
         if (name != null) {
             //? if <= 26.1 {
-            //color = TeamColor.getByName(name);
-            //?} else {
+            /*color = TeamColor.getByName(name);
+            *///?} else {
             color = TeamColor.byName(name);
             //?}
         }
@@ -308,8 +308,8 @@ public class LivesManager {
         var team = player.getTeam();
         if (currentSeason.TEAMS_SYSTEM_DISABLED.get() && team != null) {
             //? if <= 26.1 {
-            //return team.getColor();
-            //?} else {
+            /*return team.getColor();
+            *///?} else {
             return team.getColor().orElse(TeamColor.WHITE);
             //?}
         }
@@ -952,8 +952,8 @@ public class LivesManager {
 
     private static List<Component> toFlatList(Component component) {
         //? if <= 26.3 {
-        //return component.toFlatList();
-         //?} else {
+        /*return component.toFlatList();
+         *///?} else {
         List<Component> result = new ArrayList<>();
         component.visitWithoutResult((style, contents) -> {
             if (!contents.isEmpty()) {

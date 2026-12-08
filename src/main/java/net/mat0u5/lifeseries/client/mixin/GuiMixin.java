@@ -134,8 +134,8 @@ public class GuiMixin {
         }
 
         //? if <= 1.20 {
-        //var customHeart = IdentifierHelper.lifeseries("textures/gui/sprites/"+color+"_"+heartTypeStr+".png");
-         //?} else {
+        /*var customHeart = IdentifierHelper.lifeseries("textures/gui/sprites/"+color+"_"+heartTypeStr+".png");
+         *///?} else {
         var customHeart = IdentifierHelper.lifeseries(color+"_"+heartTypeStr);
         //?}
 
@@ -157,12 +157,12 @@ public class GuiMixin {
 
     @Unique
     //? if <= 1.21 {
-    //private void ls$afterHeartDraw(GuiGraphicsExtractor instance, Identifier identifier, int x, int y, int u, int v) {
-    //?} else if <= 1.21.5 {
-    //private void ls$afterHeartDraw(GuiGraphicsExtractor instance, Function<Identifier, RenderType> renderLayers, Identifier identifier, int x, int y, int u, int v) {
-    //?} else if <= 26.3 {
-    //private void ls$afterHeartDraw(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier identifier, int x, int y, int u, int v) {
-    //?} else {
+    /*private void ls$afterHeartDraw(GuiGraphicsExtractor instance, Identifier identifier, int x, int y, int u, int v) {
+    *///?} else if <= 1.21.5 {
+    /*private void ls$afterHeartDraw(GuiGraphicsExtractor instance, Function<Identifier, RenderType> renderLayers, Identifier identifier, int x, int y, int u, int v) {
+    *///?} else if <= 26.3 {
+    /*private void ls$afterHeartDraw(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier identifier, int x, int y, int u, int v) {
+    *///?} else {
     private void ls$afterHeartDraw(GuiGraphicsExtractor instance, GuiPipeline renderPipeline, Identifier identifier, int x, int y, int u, int v) {
     //?}
         if (!LifeSeries.isSeason(Seasons.SECRET_LIFE) || LifeSeries.modFullyDisabled()) {
@@ -177,12 +177,12 @@ public class GuiMixin {
 
         var customHeart = IdentifierHelper.lifeseries("secretlife_"+heartName);
         //? if <= 1.20 {
-        //instance.blit(customHeart, x, y, u, v, u, v);
-        //? } else if <= 1.21 {
-        //instance.blitSprite(customHeart, x, y, u, v);
-        //?} else if <= 1.21.5 {
-        //instance.blitSprite(renderLayers, customHeart, x, y, u, v);
-        //?} else {
+        /*instance.blit(customHeart, x, y, u, v, u, v);
+        *///? } else if <= 1.21 {
+        /*instance.blitSprite(customHeart, x, y, u, v);
+        *///?} else if <= 1.21.5 {
+        /*instance.blitSprite(renderLayers, customHeart, x, y, u, v);
+        *///?} else {
         instance.blitSprite(renderPipeline, customHeart, x, y, u, v);
         //?}
     }

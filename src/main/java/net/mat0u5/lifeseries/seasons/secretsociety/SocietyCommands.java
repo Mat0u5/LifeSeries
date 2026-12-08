@@ -91,8 +91,8 @@ public class SocietyCommands extends CustomCommand {
                         .then(literal("list")
                                 // Checked in the method itself for >= 26.4
                                 //? if <= 26.3 {
-                                //.requires(CustomCommand::isAdminOrWatcher)
-                                //?}
+                                /*.requires(CustomCommand::isAdminOrWatcher)
+                                *///?}
                                 .executes(context -> membersList(context.getSource()))
                         )
                 )

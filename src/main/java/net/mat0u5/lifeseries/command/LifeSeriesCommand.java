@@ -32,8 +32,8 @@ import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 import static net.mat0u5.lifeseries.LifeSeries.seasonConfig;
 
 //? if <= 26.3 {
-//import net.minecraft.commands.SharedSuggestionProvider;
-//?} else {
+/*import net.minecraft.commands.SharedSuggestionProvider;
+*///?} else {
 import net.minecraft.commands.suggestions.SuggestionContext;
 //?}
 
@@ -125,8 +125,8 @@ public class LifeSeriesCommand extends CustomCommand {
                 )
                 .then(literal("chooseSeries")
                         //? if <= 26.3 {
-                        //.requires(source -> PermissionManager.isAdmin(source) && (LifeSeriesNetworkHandlerServer.wasHandshakeSuccessful(source.getPlayer()) || (source.getEntity() == null)))
-                        //?} else {
+                        /*.requires(source -> PermissionManager.isAdmin(source) && (LifeSeriesNetworkHandlerServer.wasHandshakeSuccessful(source.getPlayer()) || (source.getEntity() == null)))
+                        *///?} else {
                         .requires(requireAdmin()) // Handshake is checked in chooseSeason
                         //?}
                         .executes(context -> chooseSeason(context.getSource()))

@@ -23,8 +23,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
 //? if <= 26.3 {
-//import net.minecraft.commands.SharedSuggestionProvider;
-//?} else {
+/*import net.minecraft.commands.SharedSuggestionProvider;
+*///?} else {
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 //?}
@@ -62,8 +62,8 @@ public class WildLifeTriviaCommand extends CustomCommand {
 
                                                 .then(argument("question", greedyStringArg())
                                                         //? if <= 26.3 {
-                                                        //.suggests((context, builder) -> SharedSuggestionProvider.suggest(this.getTriviaSuggestionsStr(StringArgumentType.getString(context, "difficulty")), builder))
-                                                        //?} else {
+                                                        /*.suggests((context, builder) -> SharedSuggestionProvider.suggest(this.getTriviaSuggestionsStr(StringArgumentType.getString(context, "difficulty")), builder))
+                                                        *///?} else {
                                                         .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(this.getTriviaSuggestionsStr(StringArgumentType.getString(context, "difficulty")), builder)))
                                                         //?}
                                                         .executes(context -> setTrivia(

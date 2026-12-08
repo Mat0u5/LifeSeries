@@ -100,8 +100,8 @@ public abstract class LivingEntityMixin {
         if (!weapon.is(Items.MACE)) return;
         if (!ItemStackUtils.hasCustomComponentEntry(weapon, "WindChargeSuperpower")) return;
         //? if <= 1.21 {
-        //cir.setReturnValue(entity.hurt(source, WindCharge.MAX_MACE_DAMAGE.get()));
-        //?} else
+        /*cir.setReturnValue(entity.hurt(source, WindCharge.MAX_MACE_DAMAGE.get()));
+        *///?} else
         cir.setReturnValue(entity.hurtServer(level, source, WindCharge.MAX_MACE_DAMAGE.get()));
         //?}
     }
@@ -140,8 +140,8 @@ public abstract class LivingEntityMixin {
             if (blacklist.getBannedEffects().contains(effect.getEffect())) {
                 cir.setReturnValue(false);
                 //? if <= 1.21 {
-                //entity.onEffectRemoved(effect);
-                //?} else {
+                /*entity.onEffectRemoved(effect);
+                *///?} else {
                 entity.onEffectsRemoved(List.of(effect));
                 //?}
             }
@@ -170,10 +170,10 @@ public abstract class LivingEntityMixin {
 
 
     //? if <= 1.21 {
-    //@ModifyArg(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"), index = 0)
-    //?} else if <= 26.1 {
-    //@ModifyArg(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"), index = 0)
-    //?} else {
+    /*@ModifyArg(method = "hurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"), index = 0)
+    *///?} else if <= 26.1 {
+    /*@ModifyArg(method = "hurtServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"), index = 0)
+    *///?} else {
     @ModifyArg(method = "dealDefaultKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDDLnet/minecraft/world/damagesource/DamageSource;F)V"), index = 0)
     //?}
     private double modifyKnockback(double strength) {
@@ -247,8 +247,8 @@ public abstract class LivingEntityMixin {
 
 //? if forge || neoforge {
     /*//? if <= 1.21 {
-    //@Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
-    //?} else {
+    /^@Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
+    ^///?} else {
     @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getFriction(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/Entity;)F"))
     //?}
     private float noSpecialFriction(BlockState instance, LevelReader levelReader, BlockPos blockPos, Entity thisEntity) {
@@ -260,8 +260,8 @@ public abstract class LivingEntityMixin {
     }
 *///?} else {
     //? if <= 1.21 {
-    //@Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
-    //?} else {
+    /*@Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
+    *///?} else {
     @Redirect(method = "travelInAir", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;getFriction()F"))
     //?}
     private float noSpecialFriction(Block instance) {

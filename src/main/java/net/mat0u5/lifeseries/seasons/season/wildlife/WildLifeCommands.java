@@ -96,8 +96,8 @@ public class WildLifeCommands extends CustomCommand {
                 .then(literal("choose")
                     // Checked in the method itself for >= 26.4
                     //? if <= 26.3 {
-                    //.requires(source -> (LifeSeriesNetworkHandlerServer.wasHandshakeSuccessful(source.getPlayer()) || (source.getEntity() == null)))
-                    //?}
+                    /*.requires(source -> (LifeSeriesNetworkHandlerServer.wasHandshakeSuccessful(source.getPlayer()) || (source.getEntity() == null)))
+                    *///?}
                     .executes(context -> chooseWildcard(
                         context.getSource())
                     )
