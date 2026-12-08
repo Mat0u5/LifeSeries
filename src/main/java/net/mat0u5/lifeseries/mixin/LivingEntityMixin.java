@@ -50,7 +50,6 @@ import net.minecraft.world.level.block.state.BlockState;
 //? if >= 26.4 {
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
-import net.minecraft.world.entity.player.Player;
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 //?}
 
@@ -65,13 +64,9 @@ public abstract class LivingEntityMixin {
     @Inject(method = "canHealNaturally", at = @At("HEAD"), cancellable = true)
     private void canFoodHeal(CallbackInfoReturnable<Boolean> cir) {
         if (LifeSeries.isClientOrDisabled()) return;
-        if (currentSeason instanceof DoubleLife doubleLife)  {
-            Player player = (Player) (Object) this;
-            if (WatcherManager.isWatcher(player)) return;
-
-            if (player instanceof ServerPlayer serverPlayer) {
-                doubleLife.canFoodHeal(serverPlayer, cir);
-            }
+        if (currentSeason instanceof DoubleLife doubleLife && (Object) this instanceof ServerPlayer serverPlayer)  {
+            if (WatcherManager.isWatcher(serverPlayer)) return;
+            doubleLife.canFoodHeal(serverPlayer, cir);
         }
     }
     //?}
