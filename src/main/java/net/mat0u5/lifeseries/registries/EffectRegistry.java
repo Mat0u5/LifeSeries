@@ -8,6 +8,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 
 //? if > 1.20.3
@@ -31,13 +33,22 @@ public class EffectRegistry {
 		return entity.hasEffect(STICKY_FEET);
 	}
 
+	public static boolean preventPlayerInputMovement(LivingEntity entity) {
+		return hasStickyFeet(entity) && entity.hasEffect(MobEffects.LEVITATION);
+	}
+
+	public static boolean preventAllMovement(LivingEntity entity) {
+		MobEffectInstance levitation = entity.getEffect(MobEffects.LEVITATION);
+		return levitation != null && levitation.endsWithin(10) && hasStickyFeet(entity);
+	}
+
 	public static void tickStickyFeet(LivingEntity entity) {
 		if (!(entity.level() instanceof ServerLevel level) || !hasStickyFeet(entity)) return;
 		if (entity.tickCount % 5 == 0) {
 			level.sendParticles(ParticleTypes.FALLING_HONEY, entity.getX(), entity.getY() + entity.getBbHeight() * 0.25, entity.getZ(), 2, entity.getBbWidth() / 4, entity.getBbHeight() / 8, entity.getBbWidth() / 4, 0);
 		}
-		if (entity.tickCount % 40 == 0) {
-			level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModifiableSound.FINALLIFE_STICKY_FEET.get(), entity.getSoundSource(), 1, 1);
+		if (entity.getRandom().nextInt(5) == 0) {
+			level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModifiableSound.FINALLIFE_STICKY_FEET.get(), entity.getSoundSource(), 0.25f, 1);
 		}
 	}
 }

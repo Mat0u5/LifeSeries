@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
-	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY);
+	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND);
 	private static final int HOTBAR_ICON_SIZE = 16;
 	private static final int HOTBAR_ICON_BOTTOM = 37; // above experience number
 	private static final int ICON_SIZE = 6;

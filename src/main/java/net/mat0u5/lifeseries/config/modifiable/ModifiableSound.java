@@ -234,6 +234,11 @@ public enum ModifiableSound {
 	//?} else {
 	,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.VAULT_OPEN_SHUTTER)
 	//?}
+	//? if <= 1.20.3 {
+	//,FINALLIFE_GROUND_POUND(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXPLODE)
+	//?} else {
+	,FINALLIFE_GROUND_POUND(Seasons.FINAL_LIFE, SoundEvents.MACE_SMASH_GROUND)
+	//?}
 	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.throw"))
 	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.strong"))
 	,FINALLIFE_ABILITY_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))

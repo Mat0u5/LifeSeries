@@ -121,6 +121,10 @@ public abstract class ChargeAbility extends Ability {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, 1, 1);
 	}
 
+	protected static void playSound(ServerPlayer player, ModifiableSound sound, float volume, float pitch) {
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, volume, pitch);
+	}
+
 	public void sendChargesPacket(ServerPlayer player) {
 		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration), String.valueOf(isInUse()), String.valueOf(maxCharges)), player);
 	}

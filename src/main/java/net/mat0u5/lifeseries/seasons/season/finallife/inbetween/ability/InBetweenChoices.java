@@ -17,6 +17,7 @@ public class InBetweenChoices {
 		register(Abilities.BLAST_RESISTANCE, null, null);
 		register(Abilities.DASH, null, null);
 		register(Abilities.GRAPPLING_CROSSBOW, null, null);
+		register(Abilities.GROUND_POUND, null, null);
 		//? if > 1.20.3 {
 		register(Abilities.EXTRA_REACH, null, null);
 		//?}

@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GroundPoundAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.InvisibilityAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
@@ -368,6 +369,9 @@ public class AbilityManager {
 			ability.triggerSummon(player);
 		}
 		if (getAbility(player, Abilities.INVISIBILITY) instanceof InvisibilityAbility ability) {
+			ability.trigger(player);
+		}
+		if (getAbility(player, Abilities.GROUND_POUND) instanceof GroundPoundAbility ability) {
 			ability.trigger(player);
 		}
 	}

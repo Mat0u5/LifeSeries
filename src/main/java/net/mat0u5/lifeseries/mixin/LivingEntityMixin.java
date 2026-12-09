@@ -22,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
@@ -281,6 +282,22 @@ public abstract class LivingEntityMixin {
                 cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_JUMP_SPEED_FACTOR));
                 return;
             }
+        }
+    }
+
+    @ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
+    private Vec3 preventTravel(Vec3 input) {
+        return EffectRegistry.preventPlayerInputMovement((LivingEntity) (Object) this) ? Vec3.ZERO : input;
+    }
+
+    @Inject(method = "travel", at = @At("HEAD"))
+    private void preventAllMovement(CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (EffectRegistry.preventAllMovement(entity)) {
+            entity.setDeltaMovement(Vec3.ZERO);
+        }
+        else if (EffectRegistry.preventPlayerInputMovement(entity)) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0, 1, 0));
         }
     }
 

@@ -21,6 +21,7 @@
     "ClientLevelMixin",
     "ClientPacketListenerMixin",
     "CloudRendererMixin",
+    "DripParticleMixin",
     "EnchantmentMixin",
     "EntityBoundSoundInstanceMixin",
     "EntityMixin",

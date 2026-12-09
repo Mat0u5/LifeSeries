@@ -234,6 +234,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.grapplingcrossbow");
+	public final ConfigurableValue<Boolean> ABILITY_GROUND_POUND_ENABLED = ConfigurableValue.register(this, "ability_ground_pound_enabled", true)
+			.name("Ground Pound Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.groundpound").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_GROUND_POUND_HEARTS = ConfigurableValue.register(this, "ability_ground_pound_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.groundpound");
 	public final ConfigurableValue<Boolean> ABILITY_HASTE_ENABLED = ConfigurableValue.register(this, "ability_haste_enabled", true)
 			.name("Haste Enabled")
 			.description("Controls whether this ability is enabled.")

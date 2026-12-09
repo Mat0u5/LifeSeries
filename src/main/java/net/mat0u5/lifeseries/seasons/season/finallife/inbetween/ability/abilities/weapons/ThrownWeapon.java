@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.mixin.DisplayAccessor;
 import net.mat0u5.lifeseries.mixin.ItemDisplayAccessor;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GroundPoundAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
@@ -459,13 +460,15 @@ public class ThrownWeapon {
 		List<Entity> strays = new ArrayList<>();
 		for (ServerLevel serverLevel : server.getAllLevels()) {
 			for (Entity entity : serverLevel.getAllEntities()) {
-				if (!(entity instanceof Display.ItemDisplay)) continue;
 				//? if <= 1.21.11 {
-				//if (!entity.getTags().contains(ITEM_DISPLAY_TAG)) continue;
+				//Set<String> tags = entity.getTags();
 				//?} else {
-				if (!entity.entityTags().contains(ITEM_DISPLAY_TAG)) continue;
+				Set<String> tags = entity.entityTags();
 				//?}
-				if (isTracked(entity)) continue;
+				if (entity instanceof Display.BlockDisplay && tags.contains(GroundPoundAbility.BLOCK_DISPLAY_WAVE_TAG) && entity.tickCount > 20) {
+					strays.add(entity);
+				}
+				if (!(entity instanceof Display.ItemDisplay) || !tags.contains(ITEM_DISPLAY_TAG) || isTracked(entity)) continue;
 				strays.add(entity);
 			}
 		}

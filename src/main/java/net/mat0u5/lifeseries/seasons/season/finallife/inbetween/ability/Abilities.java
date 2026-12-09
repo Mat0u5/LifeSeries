@@ -45,7 +45,7 @@ public enum Abilities {
 	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
 	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	//~}
-	,GROUND_POUND(EmptyAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
+	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
 	,GRAPPLING_CROSSBOW(GrapplingCrossbowAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(TridentAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
@@ -103,6 +103,7 @@ public enum Abilities {
 			case FEATHER_FALLING -> config.ABILITY_FEATHER_FALLING_ENABLED;
 			case FIRE_RESISTANCE -> config.ABILITY_FIRE_RESISTANCE_ENABLED;
 			case GRAPPLING_CROSSBOW -> config.ABILITY_GRAPPLING_CROSSBOW_ENABLED;
+			case GROUND_POUND -> config.ABILITY_GROUND_POUND_ENABLED;
 			case HASTE -> config.ABILITY_HASTE_ENABLED;
 			case HEALTH_VISION -> config.ABILITY_HEALTH_VISION_ENABLED;
 			case INVISIBILITY -> config.ABILITY_INVISIBILITY_ENABLED;
@@ -139,6 +140,7 @@ public enum Abilities {
 			case FEATHER_FALLING -> config.ABILITY_FEATHER_FALLING_HEARTS;
 			case FIRE_RESISTANCE -> config.ABILITY_FIRE_RESISTANCE_HEARTS;
 			case GRAPPLING_CROSSBOW -> config.ABILITY_GRAPPLING_CROSSBOW_HEARTS;
+			case GROUND_POUND -> config.ABILITY_GROUND_POUND_HEARTS;
 			case HASTE -> config.ABILITY_HASTE_HEARTS;
 			case HEALTH_VISION -> config.ABILITY_HEALTH_VISION_HEARTS;
 			case INVISIBILITY -> config.ABILITY_INVISIBILITY_HEARTS;
