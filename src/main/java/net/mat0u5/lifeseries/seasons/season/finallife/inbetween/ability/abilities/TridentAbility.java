@@ -301,6 +301,13 @@ public class TridentAbility extends Ability {
 			target.setDeltaMovement(movement.add(direction.scale(pushPower)).add(0, target.onGround() ? 0.1 : 0, 0));
 			syncVelocity(target);
 		}
+		for (Entity crystal : level.getEntitiesOfClass(EndCrystal.class, spinArea, crystal -> ThrowEndCrystalsAbility.isThrownCrystal(crystal) && shouldBePushed(eyePos, lookAng, crystal.getBoundingBox().getCenter()))) {
+			Vec3 awayDir = new Vec3(crystal.getX() - player.getX(), 0, crystal.getZ() - player.getZ());
+			Vec3 direction = (awayDir.lengthSqr() < 1.0E-4 ? horizontalLook : awayDir.normalize().add(horizontalLook)).normalize();
+			Vec3 movement = crystal.getDeltaMovement();
+			if (movement.dot(direction) >= SPIN_MAX_PUSH_SPEED) continue;
+			ThrowEndCrystalsAbility.push(crystal, movement.add(direction.scale(SPIN_PUSH_POWER)).add(0, crystal.onGround() ? 0.1 : 0, 0));
+		}
 	}
 
 	@Override

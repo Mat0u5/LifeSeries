@@ -41,7 +41,7 @@ public enum Abilities {
 
 	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
 	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
-	,THROW_END_CRYSTALS(EmptyAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
+	,THROW_END_CRYSTALS(ThrowEndCrystalsAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
 	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
 	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	//~}
@@ -122,6 +122,7 @@ public enum Abilities {
 			case SUMMON -> config.ABILITY_SUMMON_ENABLED;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_ENABLED;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_ENABLED;
+			case THROW_END_CRYSTALS -> config.ABILITY_THROW_END_CRYSTALS_ENABLED;
 			case TRIDENT -> config.ABILITY_TRIDENT_ENABLED;
 			default -> null;
 		};
@@ -159,6 +160,7 @@ public enum Abilities {
 			case SUMMON -> config.ABILITY_SUMMON_HEARTS;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_HEARTS;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_HEARTS;
+			case THROW_END_CRYSTALS -> config.ABILITY_THROW_END_CRYSTALS_HEARTS;
 			case TRIDENT -> config.ABILITY_TRIDENT_HEARTS;
 			default -> null;
 		};

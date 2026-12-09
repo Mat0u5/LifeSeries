@@ -11,7 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -80,14 +82,22 @@ public class ShieldBashAbility extends Ability {
 			push(player, other);
 			other.addEffect(new MobEffectInstance(EffectRegistry.STICKY_FEET, STICKY_FEET_DURATION, 0, true, true, true), player);
 		}
+		for (EndCrystal crystal : level.getEntitiesOfClass(EndCrystal.class, area, crystal -> ThrowEndCrystalsAbility.isThrownCrystal(crystal) && crystal.getBoundingBox().getCenter().distanceToSqr(center) <= PUSH_RADIUS * PUSH_RADIUS)) {
+			Vec3 away = awayFrom(player, crystal).scale(PUSH_POWER/2);
+			ThrowEndCrystalsAbility.push(crystal, new Vec3(away.x, crystal.onGround() ? 0.4 : crystal.getDeltaMovement().y, away.z));
+		}
+	}
+
+	private static Vec3 awayFrom(ServerPlayer player, Entity target) {
+		Vec3 away = new Vec3(target.getX() - player.getX(), 0, target.getZ() - player.getZ());
+		if (away.lengthSqr() < 1.0E-4) away = player.getLookAngle().multiply(1, 0, 1);
+		return away.normalize();
 	}
 
 	public void push(ServerPlayer player, LivingEntity target) {
 		double pushPower = PUSH_POWER * (1-target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 		if (pushPower <= 0) return;
-		Vec3 away = new Vec3(target.getX() - player.getX(), 0, target.getZ() - player.getZ());
-		if (away.lengthSqr() < 1.0E-4) away = player.getLookAngle().multiply(1, 0, 1);
-		away = away.normalize().scale(pushPower);
+		Vec3 away = awayFrom(player, target).scale(pushPower);
 		Vec3 movement = target.getDeltaMovement();
 		target.setDeltaMovement(movement.x / 2 + away.x, target.onGround() ? Math.min(0.4, movement.y / 2 + pushPower) : movement.y, movement.z / 2 + away.z);
 		//? if <= 26.2 {

@@ -41,6 +41,7 @@ public class InBetweenChoices {
 		register(Abilities.SUMMON, null, null);
 		register(Abilities.THROW_SWORDS, null, null);
 		register(Abilities.THROW_AXES, null, null);
+		register(Abilities.THROW_END_CRYSTALS, null, null);
 		register(Abilities.TRIDENT, null, null);
 
 		//TODO modify the death ranges.

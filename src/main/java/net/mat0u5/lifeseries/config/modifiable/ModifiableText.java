@@ -642,7 +642,8 @@ public enum ModifiableText {
     ,FINALLIFE_BOOGEYMAN_USERNAME(Seasons.FINAL_LIFE, "The_Boogeyman")
     ,FINALLIFE_BOOGEYMAN_MESSAGE_JOIN(Seasons.FINAL_LIFE, Formatted.LOOSELY_STYLED, "§e{} joined the game", List.of("username"))
     ,FINALLIFE_BOOGEYMAN_MESSAGE_LEAVE(Seasons.FINAL_LIFE, Formatted.LOOSELY_STYLED, "§e{} left the game", List.of("username"))
-
+    ,FINALLIFE_THROW_END_CRYSTALS_PRESS_AGAIN(Seasons.FINAL_LIFE, "Press again to throw")
+    ,FINALLIFE_THROW_END_CRYSTALS_HAND_NOT_EMPTY(Seasons.FINAL_LIFE, "Your hand must be empty to use this ability")
     ,FINALLIFE_INBETWEEN_COMMAND_ENTER(Seasons.FINAL_LIFE, "Sent {} {} to the In-Between", List.of("amount", "player/s"))
     ,FINALLIFE_INBETWEEN_COMMAND_EXIT(Seasons.FINAL_LIFE, "Returned {} {} from the In-Between", List.of("amount", "player/s"))
     ,FINALLIFE_INBETWEEN_COMMAND_DEATHS_GET(Seasons.FINAL_LIFE, "{} has {} stored {}", List.of("Player", "amount", "death/s"))

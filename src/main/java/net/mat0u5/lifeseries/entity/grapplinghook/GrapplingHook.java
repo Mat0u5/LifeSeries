@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.registries.MobRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -198,8 +199,11 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 	}
 
 	protected void pullEntity(Entity entity) {
-		Entity owner = this.getPlayerOwner();
-		if (owner != null) {
+		Player owner = this.getPlayerOwner();
+		if (owner != null && ThrowEndCrystalsAbility.isThrownCrystal(entity)) {
+			ThrowEndCrystalsAbility.pullTowards(entity, owner);
+		}
+		else if (owner != null) {
 			Vec3 delta = new Vec3(owner.getX() - this.getX(), owner.getY() - this.getY(), owner.getZ() - this.getZ()).scale(PULL_STRENGTH);
 			entity.addDeltaMovement(delta);
 			//? if <= 26.2 {

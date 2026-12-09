@@ -438,6 +438,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.trident");
+	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_ENABLED = ConfigurableValue.register(this, "ability_throw_end_crystals_enabled", true)
+			.name("Throw End Crystals Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.throwendcrystals").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_THROW_END_CRYSTALS_HEARTS = ConfigurableValue.register(this, "ability_throw_end_crystals_hearts", 1, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.throwendcrystals");
 
 
 	protected FinalLifeConfig() {

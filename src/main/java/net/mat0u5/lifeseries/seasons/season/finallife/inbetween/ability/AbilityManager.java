@@ -10,6 +10,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.InvisibilityAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
@@ -114,6 +115,7 @@ public class AbilityManager {
 	}
 
 	public static float modifyDamage(ServerPlayer player, DamageSource source, float amount) {
+		amount = ThrowEndCrystalsAbility.modifyCrystalDamage(source, amount);
 		for (Ability ability : getActiveAbilities(player)) {
 			amount = ability.modifyDamage(source, amount);
 		}
@@ -372,6 +374,9 @@ public class AbilityManager {
 			ability.trigger(player);
 		}
 		if (getAbility(player, Abilities.GROUND_POUND) instanceof GroundPoundAbility ability) {
+			ability.trigger(player);
+		}
+		if (getAbility(player, Abilities.THROW_END_CRYSTALS) instanceof ThrowEndCrystalsAbility ability) {
 			ability.trigger(player);
 		}
 	}

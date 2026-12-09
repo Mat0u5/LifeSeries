@@ -173,7 +173,7 @@ public enum ModifiableSound {
 	,FINALLIFE_BOOGEYMAN_HEARTBEAT(Seasons.FINAL_LIFE, SoundEvents.WARDEN_HEARTBEAT)
 	,FINALLIFE_INBETWEEN_ENTER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_enter"))
 	,FINALLIFE_INBETWEEN_EXIT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_exit"))
-	,FINALLIFE_DIMENSION_LEAVE(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("block.portal.trigger"))
+	,FINALLIFE_DIMENSION_LEAVE(Seasons.FINAL_LIFE, SoundEvents.PORTAL_TRIGGER)
 	,FINALLIFE_TRIVIA_INTRO(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_trivia_intro"))
 	,FINALLIFE_TRIVIA_SUSPENSE(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_suspense"))
 	,FINALLIFE_TRIVIA_SUSPENSE_END(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_suspense_end"))
@@ -189,15 +189,15 @@ public enum ModifiableSound {
 	,FINALLIFE_SECOND_WIND_HEARTBEAT(Seasons.FINAL_LIFE, SoundEvents.WARDEN_HEARTBEAT)
 	,FINALLIFE_SHIELD_BASH(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXPLODE)
 	,FINALLIFE_STICKY_FEET(Seasons.FINAL_LIFE, SoundEvents.HONEY_BLOCK_SLIDE)
-	,FINALLIFE_GRAPPLING_CROSSBOW_SHOOT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.crossbow.shoot"))
-	,FINALLIFE_GRAPPLING_CROSSBOW_HOOK(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.hit_ground"))
-	,FINALLIFE_GRAPPLING_CROSSBOW_PULL(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.crossbow.loading_end"))
-	,FINALLIFE_TRIDENT_PULL(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.riptide_1"))
-	,FINALLIFE_TRIDENT_SPIN(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.riptide_1"))
+	,FINALLIFE_GRAPPLING_CROSSBOW_SHOOT(Seasons.FINAL_LIFE, SoundEvents.CROSSBOW_SHOOT)
+	,FINALLIFE_GRAPPLING_CROSSBOW_HOOK(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_HIT_GROUND)
+	,FINALLIFE_GRAPPLING_CROSSBOW_PULL(Seasons.FINAL_LIFE, SoundEvents.CROSSBOW_LOADING_END)
+	,FINALLIFE_TRIDENT_PULL(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_RIPTIDE_1)
+	,FINALLIFE_TRIDENT_SPIN(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_RIPTIDE_1)
 	//? if <= 1.21.5 {
-	//,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.leash_knot.break"))
+	//,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, SoundEvents.LEASH_KNOT_BREAK)
 	//?} else {
-	,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.lead.break"))
+	,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, SoundEvents.LEAD_BREAK)
 	//?}
 	,FINALLIFE_ABILITY_NO_FOOD(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EAT)
 	//~ if >= 1.21 'SoundEvents.BAT_TAKEOFF' -> 'SoundEvents.WIND_CHARGE_BURST' {
@@ -205,8 +205,8 @@ public enum ModifiableSound {
 	,FINALLIFE_DASH(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
 	//~}
 	,FINALLIFE_ABILITY_SUMMON(Seasons.FINAL_LIFE, SoundEvents.WARDEN_EMERGE)
-	,FINALLIFE_SNAIL_PROTECT_BLOCK(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.shield.block"))
-	,FINALLIFE_SNAIL_PROTECT_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.knockback"))
+	,FINALLIFE_SNAIL_PROTECT_BLOCK(Seasons.FINAL_LIFE, SoundEvents.SHIELD_BLOCK)
+	,FINALLIFE_SNAIL_PROTECT_HIT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_ATTACK_KNOCKBACK)
 	,FINALLIFE_SNAIL_PROTECT_RETURN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)
 	,FINALLIFE_SNAIL_PROTECT_READY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
 	,FINALLIFE_SNAIL_PROTECT_ATTACK(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
@@ -239,10 +239,11 @@ public enum ModifiableSound {
 	//?} else {
 	,FINALLIFE_GROUND_POUND(Seasons.FINAL_LIFE, SoundEvents.MACE_SMASH_GROUND)
 	//?}
-	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.throw"))
-	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.strong"))
+	,FINALLIFE_THROW_END_CRYSTALS(Seasons.FINAL_LIFE, SoundEvents.END_PORTAL_FRAME_FILL)
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_THROW)
+	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_ATTACK_STRONG)
 	,FINALLIFE_ABILITY_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))
-	,FINALLIFE_ABILITY_WEAPON_CHARGED(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.crossbow.loading_end"))
+	,FINALLIFE_ABILITY_WEAPON_CHARGED(Seasons.FINAL_LIFE, SoundEvents.CROSSBOW_LOADING_END)
 	;
 
 	final String name;
@@ -255,7 +256,7 @@ public enum ModifiableSound {
 		this(null, SoundEvent.createVariableRangeEvent(sound));
 	}
 
-	ModifiableSound(Holder.Reference<SoundEvent> soundRef) {
+	ModifiableSound(Holder<SoundEvent> soundRef) {
 		this(null, soundRef.value());
 	}
 
@@ -267,7 +268,7 @@ public enum ModifiableSound {
 		this(season, SoundEvent.createVariableRangeEvent(sound));
 	}
 
-	ModifiableSound(Seasons season, Holder.Reference<SoundEvent> soundRef) {
+	ModifiableSound(Seasons season, Holder<SoundEvent> soundRef) {
 		this(season, soundRef.value());
 	}
 

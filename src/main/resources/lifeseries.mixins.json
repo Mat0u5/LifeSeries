@@ -22,6 +22,8 @@
     "CraftingMenuMixin",
     "DamageSourceMixin",
     "DisplayAccessor",
+    "EndCrystalMixin",
+    "EntityRidingAccessor",
     "EnchantmentHelperMixin",
     "EntityBasedExplosionDamageCalculatorMixin",
     "EntityMixin",
