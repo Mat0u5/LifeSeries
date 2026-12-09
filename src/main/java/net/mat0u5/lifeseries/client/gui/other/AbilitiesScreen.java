@@ -295,8 +295,8 @@ public class AbilitiesScreen extends Screen {
 			String title = ability.title();
 			String descriptionText = ability.description().trim();
 			String additionalDescription = ability.additionalDescription().trim();
-			if (ability == Abilities.SUMMON) {
-				additionalDescription = TextUtils.formatString(additionalDescription, ClientKeybinds.triggerAbility.getTranslatedKeyMessage().getString());
+			if (additionalDescription.contains("{}")) { // TODO might need to be changed
+				additionalDescription =TextUtils.formatString(additionalDescription, ClientKeybinds.triggerAbility.getTranslatedKeyMessage().getString());
 			}
 			String[] summoned = activeAbility.extraInfo().split(";", 2);
 			if (summoned.length == 2) {

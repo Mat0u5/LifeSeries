@@ -24,6 +24,7 @@ public class InBetweenChoices {
 		register(Abilities.FIRE_RESISTANCE, null, null);
 		register(Abilities.HASTE, null, null);
 		register(Abilities.HEALTH_VISION, null, null);
+		register(Abilities.INVISIBILITY, null, null);
 		register(Abilities.KNOCKBACK_RESISTANCE, null, null);
 		register(Abilities.MORE_DROPS, null, null);
 		register(Abilities.PROJECTILE_PROTECTION, null, null);

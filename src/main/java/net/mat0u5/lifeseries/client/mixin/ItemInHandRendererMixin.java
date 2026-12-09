@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.client.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.minecraft.client.Minecraft;
@@ -47,6 +48,10 @@ public class ItemInHandRendererMixin {
     //?} else {
     private void armAdditions(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) SubmitNodeCollector buffers, @Local(argsOnly = true) int light) {
     //?}
+        if (InvisibilityClient.isInvisible()) {
+            ci.cancel();
+            return;
+        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !TridentClient.isSpinningWithHand(player, hand == InteractionHand.MAIN_HAND)) return;
 

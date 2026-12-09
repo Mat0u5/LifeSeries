@@ -23,9 +23,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class FinalLife extends Season {
@@ -164,6 +166,18 @@ public class FinalLife extends Season {
 		SummonAbility.onPlayerDeath(player);
 		InBetweenManager.onPlayerDeath(player);
 		super.onPlayerDeath(player, source);
+	}
+
+	@Override
+	public void onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
+		super.onPlayerDamage(player, source, amount);
+		AbilityManager.onPlayerDamage(player, source, amount);
+	}
+
+	@Override
+	public void onAttackEntity(ServerPlayer player, Level level, Entity entity) {
+		super.onAttackEntity(player, level, entity);
+		AbilityManager.onAttackEntity(player, entity);
 	}
 
 	@Override

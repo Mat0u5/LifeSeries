@@ -8,6 +8,7 @@ import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +27,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
+	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY);
+	private static final int HOTBAR_ICON_SIZE = 16;
+	private static final int HOTBAR_ICON_BOTTOM = 37; // above experience number
 	private static final int ICON_SIZE = 6;
 	private static final int ICON_SPACING = 7;
 	private static final int COLUMN_SPACING = 8;
@@ -36,6 +40,7 @@ public class AbilityChargesClient {
 	private static class Charges {
 		private final int levels;
 		private final Identifier[] textures;
+		private int maxCharges = ChargeAbility.MAX_CHARGES;
 		private int currentCharges = ChargeAbility.MAX_CHARGES;
 		private int totalTicks = 8 * 20; // Replaced by the server's value
 		private boolean isBeingUsed;
@@ -44,10 +49,16 @@ public class AbilityChargesClient {
 		private long rechargeEnd = -1;
 
 		private Charges(Abilities ability) {
-			levels = getChargeLevels(ability);
+			boolean isHotbarAbility = HOTBAR_ABILITIES.contains(ability);
+			String prefix = "textures/gui/ability_charges/" + ability.name().toLowerCase(Locale.ROOT) + "/charge_";
+			levels = isHotbarAbility ? countChargeTextureLevels(prefix) : getChargeLevels(ability);
 			textures = new Identifier[levels + 1];
 			for (int i = 0; i <= levels; i++) {
-				textures[i] = IdentifierHelper.lifeseries("textures/gui/ability_charges/" + ability.name().toLowerCase(Locale.ROOT) + "/charge_" + i + ".png");
+				textures[i] = IdentifierHelper.lifeseries(prefix + i + ".png");
+			}
+			if (isHotbarAbility) {
+				maxCharges = 1;
+				currentCharges = 1;
 			}
 		}
 
@@ -55,7 +66,7 @@ public class AbilityChargesClient {
 			this.currentCharges = currentCharges;
 			this.totalTicks = totalTicks;
 			this.isBeingUsed = isBeingUsed;
-			if (currentCharges >= ChargeAbility.MAX_CHARGES || totalTicks <= 0 || isBeingUsed) {
+			if (currentCharges >= maxCharges || totalTicks <= 0 || isBeingUsed) {
 				rechargeStart = -1;
 				rechargeEnd = -1;
 				return;
@@ -66,8 +77,8 @@ public class AbilityChargesClient {
 		}
 
 		private void update() {
-			if (currentCharges < ChargeAbility.MAX_CHARGES && rechargeEnd >= 0 && System.nanoTime() >= rechargeEnd) {
-				set(ChargeAbility.MAX_CHARGES, 0, totalTicks, false);
+			if (currentCharges < maxCharges && rechargeEnd >= 0 && System.nanoTime() >= rechargeEnd) {
+				set(maxCharges, 0, totalTicks, false);
 			}
 		}
 
@@ -85,13 +96,25 @@ public class AbilityChargesClient {
 		return 6;
 	}
 
+	// Finds the highest charge_<n>.png
+	private static int countChargeTextureLevels(String prefix) {
+		ResourceManager resources = Minecraft.getInstance().getResourceManager();
+		int level = 0;
+		while (resources.getResource(IdentifierHelper.lifeseries(prefix + (level + 1) + ".png")).isPresent()) {
+			level++;
+		}
+		return Math.max(level, 1);
+	}
+
 	private static Charges get(Abilities ability) {
 		return charges.computeIfAbsent(ability, Charges::new);
 	}
 
 	public static void onChargesPayload(List<String> payload) {
 		try {
-			get(Abilities.valueOf(payload.get(0))).set(Integer.parseInt(payload.get(1)), Integer.parseInt(payload.get(2)), Integer.parseInt(payload.get(3)), Boolean.parseBoolean(payload.get(4)));
+			Charges abilityCharges = get(Abilities.valueOf(payload.get(0)));
+			if (payload.size() > 5) abilityCharges.maxCharges = Integer.parseInt(payload.get(5));
+			abilityCharges.set(Integer.parseInt(payload.get(1)), Integer.parseInt(payload.get(2)), Integer.parseInt(payload.get(3)), Boolean.parseBoolean(payload.get(4)));
 		} catch (Exception ignored) {}
 	}
 
@@ -128,6 +151,23 @@ public class AbilityChargesClient {
 		}
 	}
 
+	public static boolean isBeingUsed(Abilities ability) {
+		return hasAbility(ability) && get(ability).isBeingUsed;
+	}
+
+	public static void renderHotbarIcons(GuiGraphicsExtractor graphics) {
+		int x = graphics.guiWidth() / 2 - HOTBAR_ICON_SIZE / 2;
+		int y = graphics.guiHeight() - HOTBAR_ICON_BOTTOM - HOTBAR_ICON_SIZE;
+		for (Abilities ability : HOTBAR_ABILITIES) {
+			if (!hasAbility(ability)) continue;
+			Charges abilityCharges = get(ability);
+			abilityCharges.update();
+			int level = abilityCharges.currentCharges >= abilityCharges.maxCharges ? abilityCharges.levels : abilityCharges.rechargeLevel();
+			drawIcon(graphics, abilityCharges.textures[level], x, y, HOTBAR_ICON_SIZE);
+			y -= HOTBAR_ICON_SIZE + 1;
+		}
+	}
+
 	public static void renderCrossbowCharges(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack) {
 		if (player != Minecraft.getInstance().player || !(stack.getItem() instanceof CrossbowItem) || !hasAbility(Abilities.GRAPPLING_CROSSBOW)) return;
 		//? if <= 1.21.5 {
@@ -143,8 +183,8 @@ public class AbilityChargesClient {
 		Charges abilityCharges = get(ability);
 		abilityCharges.update();
 		int rechargeLevel = abilityCharges.rechargeLevel();
-		for (int i = 0; i < ChargeAbility.MAX_CHARGES; i++) {
-			int level = i >= ChargeAbility.MAX_CHARGES - abilityCharges.currentCharges ? abilityCharges.levels : rechargeLevel;
+		for (int i = 0; i < abilityCharges.maxCharges; i++) {
+			int level = i >= abilityCharges.maxCharges - abilityCharges.currentCharges ? abilityCharges.levels : rechargeLevel;
 			drawIcon(graphics, abilityCharges.textures[level], x, y + i * spacing, size);
 		}
 	}

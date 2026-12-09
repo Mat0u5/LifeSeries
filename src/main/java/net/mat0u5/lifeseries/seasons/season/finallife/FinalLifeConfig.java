@@ -254,6 +254,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.healthvision");
+	public final ConfigurableValue<Boolean> ABILITY_INVISIBILITY_ENABLED = ConfigurableValue.register(this, "ability_invisibility_enabled", true)
+			.name("Invisibility Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.invisibility").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_HEARTS = ConfigurableValue.register(this, "ability_invisibility_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.invisibility");
 	public final ConfigurableValue<Boolean> ABILITY_KNOCKBACK_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_knockback_resistance_enabled", true)
 			.name("Knockback Resistance Enabled")
 			.description("Controls whether this ability is enabled.")

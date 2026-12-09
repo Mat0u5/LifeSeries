@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.InvisibilityAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
@@ -14,6 +15,7 @@ import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -130,6 +132,17 @@ public class AbilityManager {
 			if (ability.preventHealthLoss(source, newHealth)) return true;
 		}
 		return false;
+	}
+
+	public static void onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
+		getActiveAbilities(player).forEach(ability -> ability.onDamaged(source, amount));
+		if (source.getEntity() instanceof ServerPlayer attacker && attacker != player) {
+			onAttackEntity(attacker, player);
+		}
+	}
+
+	public static void onAttackEntity(ServerPlayer player, Entity target) {
+		getActiveAbilities(player).forEach(ability -> ability.onAttack(target));
 	}
 
 	public static void onChosen(ServerPlayer player, InBetweenChoice choice) {
@@ -350,8 +363,12 @@ public class AbilityManager {
 	}
 
 	public static void onTriggerAbilityPacket(ServerPlayer player) {
+		//TODO support for more abilities.
 		if (getAbility(player, Abilities.SUMMON) instanceof SummonAbility ability) {
 			ability.triggerSummon(player);
+		}
+		if (getAbility(player, Abilities.INVISIBILITY) instanceof InvisibilityAbility ability) {
+			ability.trigger(player);
 		}
 	}
 }

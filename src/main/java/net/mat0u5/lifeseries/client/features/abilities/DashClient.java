@@ -1,13 +1,11 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
-import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
@@ -153,16 +151,12 @@ public class DashClient {
 		player.setDeltaMovement(dashDirection.x * DASH_SPEED, player.onGround() ? movement.y : 0, dashDirection.z * DASH_SPEED);
 	}
 
-	public static void renderBlur(GuiGraphicsExtractor graphics) {
-		if (lastDash < 0) return;
+	public static float currentBlur() {
+		if (lastDash < 0) return 0;
 		float seconds = (System.nanoTime() - lastDash) / 1.0E9f;
 		float blur = BLUR_STRENGTH * Mth.clamp(1 - (seconds - BLUR_HOLD) / BLUR_FADE, 0, 1);
-		if (blur <= 0) {
-			lastDash = -1;
-			return;
-		}
-		if (!InBetweenShaders.screenAvailable()) return;
-		InBetweenShaders.drawScreen(graphics, 0xFF000000 | (Math.round(blur * 255) << 16), 0, 1);
+		if (blur <= 0) lastDash = -1;
+		return Math.max(blur, 0);
 	}
 
 	// x, y, z is the CURRENT entity position, afterPass is run after each of the two passes

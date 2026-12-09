@@ -23,13 +23,20 @@ public abstract class ChargeAbility extends Ability {
 	public static final int MIN_FOOD_LEVEL = 7;
 
 	private final int rechargeDuration; // Ticks to full refill
-	private int currentCharges = MAX_CHARGES;
+	private final int maxCharges;
+	private int currentCharges;
 	private int rechargeTicks;
 	private boolean wasInUse;
 
 	public ChargeAbility(Abilities ability, int rechargeDuration) {
+		this(ability, rechargeDuration, MAX_CHARGES);
+	}
+
+	public ChargeAbility(Abilities ability, int rechargeDuration, int maxCharges) {
 		super(ability);
 		this.rechargeDuration = rechargeDuration;
+		this.maxCharges = maxCharges;
+		this.currentCharges = maxCharges;
 	}
 
 	// Charges dont refill when in use
@@ -55,11 +62,11 @@ public abstract class ChargeAbility extends Ability {
 			rechargeTicks = 0;
 			if (player != null) sendChargesPacket(player);
 		}
-		if (currentCharges >= MAX_CHARGES || inUse) return;
+		if (currentCharges >= maxCharges || inUse) return;
 		rechargeTicks++;
 		if (rechargeTicks < rechargeDuration) return;
 		// Charges finished
-		currentCharges = MAX_CHARGES;
+		currentCharges = maxCharges;
 		rechargeTicks = 0;
 		if (player != null) {
 			sendChargesPacket(player);
@@ -67,7 +74,7 @@ public abstract class ChargeAbility extends Ability {
 	}
 
 	protected boolean canUseCharge(ServerPlayer player) {
-		if (currentCharges <= 0 || !player.isAlive() || player.isSpectator() || EffectRegistry.hasStickyFeet(player)) {
+		if (currentCharges <= 0 || !player.isAlive() || player.isSpectator() || (blockedByStickyFeet() && EffectRegistry.hasStickyFeet(player))) {
 			sendChargesPacket(player);
 			return false;
 		}
@@ -85,6 +92,10 @@ public abstract class ChargeAbility extends Ability {
 		rechargeTicks = 0;
 		if (usesFood(ability())) useFood(player);
 		sendChargesPacket(player);
+		return true;
+	}
+
+	protected boolean blockedByStickyFeet() {
 		return true;
 	}
 
@@ -111,6 +122,6 @@ public abstract class ChargeAbility extends Ability {
 	}
 
 	public void sendChargesPacket(ServerPlayer player) {
-		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration), String.valueOf(isInUse())), player);
+		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration), String.valueOf(isInUse()), String.valueOf(maxCharges)), player);
 	}
 }

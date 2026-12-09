@@ -39,7 +39,7 @@ public enum Abilities {
 	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", Abilities.BROWN_COLOR, RED, "???", "§ePress [{}] to activate")
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, ACTIVE, "Unknown", "") //TODO description + color
 
-	,INVISIBILITY(EmptyAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
+	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
 	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
 	,THROW_END_CRYSTALS(EmptyAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
 	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
@@ -105,6 +105,7 @@ public enum Abilities {
 			case GRAPPLING_CROSSBOW -> config.ABILITY_GRAPPLING_CROSSBOW_ENABLED;
 			case HASTE -> config.ABILITY_HASTE_ENABLED;
 			case HEALTH_VISION -> config.ABILITY_HEALTH_VISION_ENABLED;
+			case INVISIBILITY -> config.ABILITY_INVISIBILITY_ENABLED;
 			case KNOCKBACK_RESISTANCE -> config.ABILITY_KNOCKBACK_RESISTANCE_ENABLED;
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_ENABLED;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_ENABLED;
@@ -140,6 +141,7 @@ public enum Abilities {
 			case GRAPPLING_CROSSBOW -> config.ABILITY_GRAPPLING_CROSSBOW_HEARTS;
 			case HASTE -> config.ABILITY_HASTE_HEARTS;
 			case HEALTH_VISION -> config.ABILITY_HEALTH_VISION_HEARTS;
+			case INVISIBILITY -> config.ABILITY_INVISIBILITY_HEARTS;
 			case KNOCKBACK_RESISTANCE -> config.ABILITY_KNOCKBACK_RESISTANCE_HEARTS;
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_HEARTS;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_HEARTS;

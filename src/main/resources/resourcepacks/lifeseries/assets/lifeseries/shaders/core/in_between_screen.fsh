@@ -24,6 +24,9 @@ const float LS_RIPPLE_END = 0.0035;
 const vec3 LS_WASH = vec3(0.80, 0.78, 0.83);
 const vec2 LS_LIGHT = vec2(-0.33, 0.94);
 const float LS_LIGHT_STEP = 0.035;
+const int LS_GLASS_SAMPLES = 16;
+const float LS_GLASS_DISPERSION = 0.035;
+const float LS_GLASS_BLUR = 0.004;
 
 float lsHash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -112,16 +115,51 @@ vec3 lsSwallowSmoke(vec3 scene, vec2 uv, float progress, float time, float aspec
     return mix(scene, color, smoothstep(0.0, 1.0, density));
 }
 
+vec3 lsGlass(vec2 uv, vec3 clear, float strength, float time, float aspect) {
+    vec2 centerd = lsCentered(uv, aspect);
+    float radius = lsRadius(centerd, aspect);
+    float wobble = lsFbm(centerd * 2.0 + vec2(0.13, -0.07) * time) - 0.5;
+    float mask = smoothstep(0.3, 0.8, radius + wobble * 0.3) * strength;
+    if (mask <= 0.001) return clear;
+
+    vec2 p = centerd * 2.2;
+    vec2 flow = vec2(lsFbm(p + vec2(0.0, 0.3 * time)), lsFbm(p + vec2(5.2, 1.3) - vec2(0.25 * time, 0.0))) - 0.5;
+    vec2 outward = normalize(centerd + 1.0e-4);
+    vec2 warp = flow * 0.19 * mask;
+    vec2 disperse = (normalize(flow + 1.0e-4) + outward) * LS_GLASS_DISPERSION * mask;
+    vec2 toUv = vec2(1.0 / aspect, 1.0);
+
+    float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec3 sum = vec3(0.0);
+    vec3 weight = vec3(0.0);
+    for (int i = 0; i < LS_GLASS_SAMPLES; i++) {
+        float t = (float(i) + jitter) / float(LS_GLASS_SAMPLES);
+        vec3 w = max(vec3(0.0), 1.0 - abs(t - vec3(0.15, 0.5, 0.85)) * 3.5);
+        float angle = (float(i) + jitter) * 2.3999632;
+        vec2 blur = vec2(cos(angle), sin(angle)) * LS_GLASS_BLUR * mask;
+        vec2 offset = (warp + disperse * (t - 0.5) * 2.0 + blur) * toUv;
+        sum += texture(Sampler0, clamp(uv + offset, vec2(0.001), vec2(0.999))).rgb * w;
+        weight += w;
+    }
+    vec3 color = sum / weight;
+    color = mix(color, color * 0.92 + 0.08, mask * 0.3);
+    return mix(clear, color, smoothstep(0.0, 0.2, mask));
+}
+
 void main() {
     float blur = params.g;
     float dashBlur = params.r;
     float swallow = params.b;
+    float glass = 1.0 - params.a;
     float time = extra.x;
     float aspect = max(extra.y, 0.01);
 
     vec3 color = lsScene(swallow > 0.0 ? lsRipple(screenUv, swallow, time, aspect) : screenUv, max(blur, dashBlur), blur);
     if (swallow > 0.0) {
         color = lsSwallowSmoke(color, screenUv, swallow, time, aspect);
+    }
+    else if (glass > 0.002) {
+        color = lsGlass(screenUv, color, glass, time, aspect);
     }
     fragColor = vec4(color, 1.0);
 }

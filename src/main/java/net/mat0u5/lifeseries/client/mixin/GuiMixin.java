@@ -179,6 +179,7 @@ public class GuiMixin {
     //?}
     private void abilityCharges(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics) {
         AbilityChargesClient.renderCharges(guiGraphics);
+        AbilityChargesClient.renderHotbarIcons(guiGraphics);
     }
 
     @Unique

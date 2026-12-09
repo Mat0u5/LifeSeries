@@ -2,8 +2,11 @@ package net.mat0u5.lifeseries.client.render;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
+import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
+import com.mojang.blaze3d.platform.Window;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
@@ -54,10 +57,21 @@ public class ClientRenderer {
     public static void render(GuiGraphicsExtractor graphics) {
         if (!LifeSeries.modDisabled()) {
             SecondWindClient.renderGlowVignette(graphics);
-            DashClient.renderBlur(graphics);
+            renderAbilityScreenEffects(graphics);
             InBetweenTransition.render(graphics);
         }
         TextHud.renderText(graphics);
+    }
+
+    private static void renderAbilityScreenEffects(GuiGraphicsExtractor graphics) {
+        float dashBlur = DashClient.currentBlur();
+        float glass = InvisibilityClient.getGlassEffectStrength();
+        if (dashBlur <= 0 && glass <= 0) return;
+        if (!InBetweenShaders.screenAvailable()) return;
+        Window currentWindow = Minecraft.getInstance().getWindow();
+        float aspect = (float) currentWindow.getWidth() /Math.max(1, currentWindow.getHeight());
+        int alpha = 255 - Math.round(glass*254);
+        InBetweenShaders.drawScreen(graphics, (alpha << 24) | (Math.round(dashBlur * 255) << 16), InvisibilityClient.getGlassTime(), aspect);
     }
 
     public static void postRender(GuiGraphicsExtractor graphics) {

@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
 import net.mat0u5.lifeseries.client.features.abilities.AirJumpClient;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.GrapplingCrossbowClient;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
@@ -149,6 +150,7 @@ public class ClientEvents {
                 DashClient.tick(player);
                 GrapplingCrossbowClient.tick(player);
                 SummonClient.tick(player);
+                InvisibilityClient.tick();
                 checkOnGroundFor(player);
                 InBetweenEffectsClient.tick(player);
                 InBetweenWindowsClient.tick(player);
@@ -179,7 +181,7 @@ public class ClientEvents {
     }
 
     public static void spawnInvisibilityParticles(Minecraft client) {
-        if (!LifeSeriesClient.powerInvisParticles) return;
+        if (!LifeSeriesClient.powerInvisParticles || LifeSeries.isSeason(Seasons.FINAL_LIFE)) return;
         if (client.level == null) return;
         //? if <= 1.20.3 {
         //if (client.level.random.nextInt(30) != 0) return;

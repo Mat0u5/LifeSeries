@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.compatibilities.voicechat;
 
 import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.api.*;
+import de.maxhenkel.voicechat.api.events.ClientReceiveSoundEvent;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.PlayerConnectedEvent;
@@ -14,6 +15,7 @@ import de.maxhenkel.voicechat.voice.common.PlayerState;
 import de.maxhenkel.voicechat.voice.server.PlayerStateManager;
 import de.maxhenkel.voicechat.voice.server.Server;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.TunnelEffect;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RadioEffect;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RoboticVoice;
 import net.mat0u5.lifeseries.entity.triviabot.server.trivia.WildLifeTriviaHandler;
@@ -60,6 +62,18 @@ public class VoicechatMain implements VoicechatPlugin {
         registration.registerEvent(VoicechatServerStartedEvent.class, this::onServerStarted, 100);
         registration.registerEvent(MicrophonePacketEvent.class, this::onAudioPacket);
         registration.registerEvent(PlayerConnectedEvent.class, this::onPlayerConnected);
+        registration.registerEvent(ClientReceiveSoundEvent.EntitySound.class, this::onClientReceiveSound);
+        registration.registerEvent(ClientReceiveSoundEvent.LocationalSound.class, this::onClientReceiveSound);
+        registration.registerEvent(ClientReceiveSoundEvent.StaticSound.class, this::onClientReceiveSound);
+    }
+
+    private void onClientReceiveSound(ClientReceiveSoundEvent event) {
+        if (!TunnelEffect.enabled) return;
+        try {
+            event.setRawAudio(TunnelEffect.applyEffect(event.getId(), event.getRawAudio()));
+        } catch (Exception e) {
+            LifeSeries.LOGGER.error("Error processing audio", e);
+        }
     }
 
     public void onServerStarted(VoicechatServerStartedEvent event) {

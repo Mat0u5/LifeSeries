@@ -224,6 +224,16 @@ public enum ModifiableSound {
 	//?} else {
 	,FINALLIFE_SNAIL_PROTECT_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
 	//?}
+	//? if <= 1.20.2 {
+	//,FINALLIFE_INVISIBILITY_START(Seasons.FINAL_LIFE, SoundEvents.ENDERMAN_TELEPORT)
+	//?} else {
+	,FINALLIFE_INVISIBILITY_START(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
+	//?}
+	//? if < 1.21 {
+	//,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.ILLUSIONER_MIRROR_MOVE)
+	//?} else {
+	,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.VAULT_OPEN_SHUTTER)
+	//?}
 	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("item.trident.throw"))
 	,FINALLIFE_ABILITY_WEAPON_HIT(Seasons.FINAL_LIFE, IdentifierHelper.vanilla("entity.player.attack.strong"))
 	,FINALLIFE_ABILITY_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))

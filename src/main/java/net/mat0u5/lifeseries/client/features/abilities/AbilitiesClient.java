@@ -113,6 +113,11 @@ public class AbilitiesClient {
 			showMoreDetailsText = false;
 			infoText.append("§7Press ").append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
 		}
+		else if (ability.additionalDescription().contains("{}")) { // TODO might need to be changed
+			showMoreDetailsText = false;
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
+					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to activate it.");
+		}
 		else {
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability!");
 		}
@@ -195,6 +200,7 @@ public class AbilitiesClient {
 		TridentClient.reset();
 		DashClient.reset();
 		SnailProtectClient.reset();
+		InvisibilityClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none
