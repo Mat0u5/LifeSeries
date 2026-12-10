@@ -59,17 +59,27 @@ public class InBetweenChoices {
 		}
 
 		List<InBetweenChoice> choices = new ArrayList<>();
-		Set<AbilityType> types = isFinalLifeBoogeyman ? pools.keySet() : getAllowedTypes(player, deathNum, pools);
-		for (AbilityType type : types) {
-			for (Abilities ability : pools.get(type)) {
-				choices.add(InBetweenChoice.of(ability));
+		if (isFinalLifeBoogeyman) {
+			for (List<Abilities> pool : pools.values()) {
+				for (Abilities ability : pool) choices.add(InBetweenChoice.of(ability));
 			}
+			Collections.shuffle(choices);
+			return choices;
 		}
-		Collections.shuffle(choices);
+
+		List<InBetweenChoice> rest = new ArrayList<>();
+		for (AbilityType type : getAllowedTypes(player, deathNum, pools)) {
+			List<Abilities> pool = new ArrayList<>(pools.get(type));
+			Collections.shuffle(pool);
+			choices.add(InBetweenChoice.of(pool.get(0)));
+			for (int i = 1; i < pool.size(); i++) rest.add(InBetweenChoice.of(pool.get(i)));
+		}
+		Collections.shuffle(rest);
+		choices.addAll(rest);
 		return choices;
 	}
 
-	private static Set<AbilityType> getAllowedTypes(ServerPlayer player, int deathNum, Map<AbilityType, List<Abilities>> pools) {
+	private static List<AbilityType> getAllowedTypes(ServerPlayer player, int deathNum, Map<AbilityType, List<Abilities>> pools) {
 		Map<AbilityType, Integer> playerCounts = new EnumMap<>(AbilityType.class);
 		for (Ability ability : AbilityManager.getPlayerAbilities(player)) {
 			if (!ability.isForced()) playerCounts.merge(ability.ability().abilityType(), 1, Integer::sum);
@@ -83,27 +93,32 @@ public class InBetweenChoices {
 			}
 		}
 
-		Set<AbilityType> inRange = EnumSet.noneOf(AbilityType.class);
+		List<AbilityType> inRange = new ArrayList<>();
 		for (AbilityType type : pools.keySet()) {
 			if (type.deathsRange().contains(deathNum)) inRange.add(type);
 		}
+		Collections.shuffle(inRange);
 
-		Set<AbilityType> allowed = EnumSet.noneOf(AbilityType.class);
+		Map<AbilityType, Long> paths = new EnumMap<>(AbilityType.class);
+		Map<String, Long> memo = new HashMap<>();
 		for (AbilityType type : neededCounts.keySet()) {
 			if (!inRange.contains(type)) continue;
 			Map<AbilityType, Integer> after = new EnumMap<>(neededCounts);
 			after.merge(type, -1, Integer::sum);
-			if (canFillTargets(after, deathNum + 1)) allowed.add(type);
+			long count = countPaths(after, deathNum + 1, memo);
+			if (count > 0) paths.put(type, count);
 		}
-		if (!allowed.isEmpty()) {
+		if (!paths.isEmpty()) {
+			List<AbilityType> allowed = new ArrayList<>(paths.keySet());
+			Collections.shuffle(allowed);
+			allowed.sort(Comparator.comparingLong(paths::get).reversed());
 			return allowed;
 		}
 
 		// Targets cannot be reached / are already reached.
-		for (AbilityType type : neededCounts.keySet()) {
-			if (inRange.contains(type)) {
-				allowed.add(type);
-			}
+		List<AbilityType> allowed = new ArrayList<>();
+		for (AbilityType type : inRange) {
+			if (neededCounts.containsKey(type)) allowed.add(type);
 		}
 		if (!allowed.isEmpty()) {
 			return allowed;
@@ -111,7 +126,31 @@ public class InBetweenChoices {
 		if (!inRange.isEmpty()) {
 			return inRange;
 		}
-		return pools.keySet();
+		allowed.addAll(pools.keySet());
+		Collections.shuffle(allowed);
+		return allowed;
+	}
+
+	private static long countPaths(Map<AbilityType, Integer> needed, int death, Map<String, Long> memo) {
+		if (!canFillTargets(needed, death)) return 0;
+		if (needed.values().stream().allMatch(count -> count <= 0)) return 1;
+		String key = death + needed.toString();
+		Long cached = memo.get(key);
+		if (cached != null) return cached;
+
+		long paths = 0;
+		boolean anyInRange = false;
+		for (Map.Entry<AbilityType, Integer> entry : needed.entrySet()) {
+			if (entry.getValue() <= 0 || !entry.getKey().deathsRange().contains(death)) continue;
+			anyInRange = true;
+			Map<AbilityType, Integer> after = new EnumMap<>(needed);
+			after.merge(entry.getKey(), -1, Integer::sum);
+			long count = countPaths(after, death + 1, memo);
+			paths = paths + count < 0 ? Long.MAX_VALUE : paths + count;
+		}
+		if (!anyInRange) paths = countPaths(needed, death + 1, memo);
+		memo.put(key, paths);
+		return paths;
 	}
 
 	private static boolean canFillTargets(Map<AbilityType, Integer> needed, int firstDeath) {

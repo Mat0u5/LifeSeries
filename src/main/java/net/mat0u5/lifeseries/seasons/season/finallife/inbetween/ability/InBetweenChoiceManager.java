@@ -51,6 +51,7 @@ public class InBetweenChoiceManager {
 		labelEntries.clear();
 		List<Vec3> choiceCenters = getChoiceCenters();
 		while (choices.size() > choiceCenters.size()) choices.remove(choices.size() - 1);
+		Collections.shuffle(choices);
 		while (choices.size() < choiceCenters.size()) choices.add(InBetweenChoice.empty());
 		for (int i = 0; i < choices.size(); i++) {
 			spawnChoiceLabel(choices.get(i), choiceCenters.get(i));
