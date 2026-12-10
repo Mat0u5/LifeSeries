@@ -1,7 +1,10 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import com.google.gson.JsonObject;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
+import net.mat0u5.matlib.utils.other.IntegerRange;
+import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -89,8 +92,36 @@ public abstract class Ability {
 	}
 
 	public enum AbilityType {
-		PASSIVE,
-		ACTIVE,
-		RED;
+		GREEN(ChatFormatting.GREEN),
+		YELLOW(ChatFormatting.YELLOW),
+		RED(ChatFormatting.RED);
+
+		private final ChatFormatting color;
+
+		AbilityType(ChatFormatting color) {
+			this.color = color;
+		}
+
+		public ChatFormatting color() {
+			return color;
+		}
+
+		public IntegerRange deathsRange() {
+			FinalLifeConfig config = FinalLifeConfig.get();
+			return switch (this) {
+				case GREEN -> config.ABILITY_GREEN_DEATHS.get();
+				case YELLOW -> config.ABILITY_YELLOW_DEATHS.get();
+				case RED -> config.ABILITY_RED_DEATHS.get();
+			};
+		}
+
+		public int targetCount() {
+			FinalLifeConfig config = FinalLifeConfig.get();
+			return switch (this) {
+				case GREEN -> config.ABILITY_GREEN_TARGET.get();
+				case YELLOW -> config.ABILITY_YELLOW_TARGET.get();
+				case RED -> config.ABILITY_RED_TARGET.get();
+			};
+		}
 	}
 }

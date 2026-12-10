@@ -68,7 +68,7 @@ public class SmokeScreenAbility extends ChargeAbility {
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
 		//? if <= 1.21 {
 		/*Snowball bomb = new Snowball(level, player);
-		bomb.setItem(createBombStack());
+		bomb.setItem(createBombItem());
 		*///?} else {
 		Snowball bomb = new Snowball(level, player, createBombItem());
 		//?}

@@ -4,7 +4,6 @@ import net.mat0u5.lifeseries.client.events.ClientKeybinds;
 import net.mat0u5.lifeseries.client.features.abilities.AbilitiesClient;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
-import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityIcon;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoice;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -307,18 +306,7 @@ public class AbilitiesScreen extends Screen {
 			}
 			icon = ability.icon();
 			item = icon.itemStack();
-			var abilityType = ability.abilityType();
-			ChatFormatting color;
-			if (abilityType == Ability.AbilityType.RED) {
-				color = ChatFormatting.RED;
-			}
-			else if (abilityType == Ability.AbilityType.ACTIVE) {
-				color = ChatFormatting.YELLOW;
-			}
-			else {
-				color = ChatFormatting.GREEN;
-			}
-			name = Component.literal(title).withStyle(color);
+			name = Component.literal(title).withStyle(ability.abilityType().color());
 			heartTexture = AbilitiesClient.findHeartTexture(hearts);
 			fallbackHeartText = AbilitiesClient.smallCaps(InBetweenChoice.heartsText(hearts).getString()).withStyle(ChatFormatting.RED);
 			int texWidth = heartTexture != null ? heartTexture.width() : font.width(fallbackHeartText);

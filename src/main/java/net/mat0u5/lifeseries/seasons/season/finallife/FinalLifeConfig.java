@@ -4,12 +4,14 @@ import net.mat0u5.lifeseries.config.LifeSeriesConfigTypes;
 import net.mat0u5.lifeseries.config.SeasonConfig;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
 import net.mat0u5.lifeseries.utils.enums.TriviaGuiType;
 import net.mat0u5.matlib.config.entry.ConfigGuiEntry;
 import net.mat0u5.matlib.config.entry.ConfigHeader;
 import net.mat0u5.matlib.config.entry.ConfigurableValue;
 import net.mat0u5.matlib.config.type.ConfigTypes;
+import net.mat0u5.matlib.utils.other.IntegerRange;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -164,6 +166,42 @@ public class FinalLifeConfig extends SeasonConfig {
 			.group("season.inbetween.trivia.questions").groupHeader(true);
 	public final ConfigHeader GROUP_ABILITIES = ConfigHeader.register(this, "group_abilities", "Abilities")
 			.group("season.abilities").groupHeader(true);
+	public final ConfigurableValue<IntegerRange> ABILITY_GREEN_DEATHS = ConfigurableValue.register(this, "ability_green_deaths", IntegerRange.of(1, 3))
+			.bounded(1, null)
+			.name("Green Ability Deaths")
+			.description("Controls on which deaths green abilities can show up in the In-Between.")
+			.setNew(true)
+			.group("season.abilities");
+	public final ConfigurableValue<IntegerRange> ABILITY_YELLOW_DEATHS = ConfigurableValue.register(this, "ability_yellow_deaths", IntegerRange.of(2, 4))
+			.bounded(1, null)
+			.name("Yellow Ability Deaths")
+			.description("Controls on which deaths yellow abilities can show up in the In-Between.")
+			.setNew(true)
+			.group("season.abilities");
+	public final ConfigurableValue<IntegerRange> ABILITY_RED_DEATHS = ConfigurableValue.register(this, "ability_red_deaths", IntegerRange.of(3, 5))
+			.bounded(1, null)
+			.name("Red Ability Deaths")
+			.description("Controls on which deaths red abilities can show up in the In-Between.")
+			.setNew(true)
+			.group("season.abilities");
+	public final ConfigurableValue<Integer> ABILITY_GREEN_TARGET = ConfigurableValue.register(this, "ability_green_target", 2)
+			.bounded(0, null)
+			.name("Green Ability Target")
+			.description("Controls how many green abilities each player should end up with. Any further deaths give random abilities.")
+			.setNew(true)
+			.group("season.abilities");
+	public final ConfigurableValue<Integer> ABILITY_YELLOW_TARGET = ConfigurableValue.register(this, "ability_yellow_target", 1)
+			.bounded(0, null)
+			.name("Yellow Ability Target")
+			.description("Controls how many yellow abilities each player should end up with. Any further deaths give random abilities.")
+			.setNew(true)
+			.group("season.abilities");
+	public final ConfigurableValue<Integer> ABILITY_RED_TARGET = ConfigurableValue.register(this, "ability_red_target", 2)
+			.bounded(0, null)
+			.name("Red Ability Target")
+			.description("Controls how many red abilities each player should end up with. Any further deaths give random abilities.")
+			.setNew(true)
+			.group("season.abilities");
 	public final ConfigurableValue<Boolean> ABILITY_AIR_JUMP_ENABLED = ConfigurableValue.register(this, "ability_air_jump_enabled", true)
 			.name("Air Jump Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -173,6 +211,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.airjump");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_AIR_JUMP_TYPE = ConfigurableValue.register(this, "ability_air_jump_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.airjump");
 	public final ConfigurableValue<Boolean> ABILITY_BLAST_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_blast_resistance_enabled", true)
 			.name("Blast Resistance Enabled")
@@ -184,6 +228,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.blastresistance");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_BLAST_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_blast_resistance_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.blastresistance");
 	public final ConfigurableValue<Boolean> ABILITY_DASH_ENABLED = ConfigurableValue.register(this, "ability_dash_enabled", true)
 			.name("Dash Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -193,6 +243,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.dash");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_DASH_TYPE = ConfigurableValue.register(this, "ability_dash_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.dash");
 	public final ConfigurableValue<Boolean> ABILITY_EXTRA_REACH_ENABLED = ConfigurableValue.register(this, "ability_extra_reach_enabled", true)
 			.name("Extra Reach Enabled")
@@ -204,6 +260,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.extrareach");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_EXTRA_REACH_TYPE = ConfigurableValue.register(this, "ability_extra_reach_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.extrareach");
 	public final ConfigurableValue<Boolean> ABILITY_FEATHER_FALLING_ENABLED = ConfigurableValue.register(this, "ability_feather_falling_enabled", true)
 			.name("Feather Falling Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -213,6 +275,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.featherfalling");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_FEATHER_FALLING_TYPE = ConfigurableValue.register(this, "ability_feather_falling_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.featherfalling");
 	public final ConfigurableValue<Boolean> ABILITY_FIRE_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_fire_resistance_enabled", true)
 			.name("Fire Resistance Enabled")
@@ -224,6 +292,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.fireresistance");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_FIRE_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_fire_resistance_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.fireresistance");
 	public final ConfigurableValue<Boolean> ABILITY_GRAPPLING_CROSSBOW_ENABLED = ConfigurableValue.register(this, "ability_grappling_crossbow_enabled", true)
 			.name("Grappling Crossbow Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -233,6 +307,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.grapplingcrossbow");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_GRAPPLING_CROSSBOW_TYPE = ConfigurableValue.register(this, "ability_grappling_crossbow_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.grapplingcrossbow");
 	public final ConfigurableValue<Boolean> ABILITY_GROUND_POUND_ENABLED = ConfigurableValue.register(this, "ability_ground_pound_enabled", true)
 			.name("Ground Pound Enabled")
@@ -244,6 +324,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.groundpound");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_GROUND_POUND_TYPE = ConfigurableValue.register(this, "ability_ground_pound_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.groundpound");
 	public final ConfigurableValue<Boolean> ABILITY_HASTE_ENABLED = ConfigurableValue.register(this, "ability_haste_enabled", true)
 			.name("Haste Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -253,6 +339,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.haste");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_HASTE_TYPE = ConfigurableValue.register(this, "ability_haste_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.haste");
 	public final ConfigurableValue<Boolean> ABILITY_HEALTH_VISION_ENABLED = ConfigurableValue.register(this, "ability_health_vision_enabled", true)
 			.name("Health Vision Enabled")
@@ -264,6 +356,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.healthvision");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_HEALTH_VISION_TYPE = ConfigurableValue.register(this, "ability_health_vision_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.healthvision");
 	public final ConfigurableValue<Boolean> ABILITY_INVISIBILITY_ENABLED = ConfigurableValue.register(this, "ability_invisibility_enabled", true)
 			.name("Invisibility Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -273,6 +371,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.invisibility");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_INVISIBILITY_TYPE = ConfigurableValue.register(this, "ability_invisibility_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.invisibility");
 	public final ConfigurableValue<Boolean> ABILITY_KNOCKBACK_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_knockback_resistance_enabled", true)
 			.name("Knockback Resistance Enabled")
@@ -284,6 +388,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.knockbackresistance");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_KNOCKBACK_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_knockback_resistance_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.knockbackresistance");
 	public final ConfigurableValue<Boolean> ABILITY_MORE_DROPS_ENABLED = ConfigurableValue.register(this, "ability_more_drops_enabled", true)
 			.name("More Drops Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -293,6 +403,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.moredrops");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_MORE_DROPS_TYPE = ConfigurableValue.register(this, "ability_more_drops_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.moredrops");
 	public final ConfigurableValue<Boolean> ABILITY_PROJECTILE_PROTECTION_ENABLED = ConfigurableValue.register(this, "ability_projectile_protection_enabled", true)
 			.name("Projectile Protection Enabled")
@@ -304,6 +420,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.projectileprotection");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_PROJECTILE_PROTECTION_TYPE = ConfigurableValue.register(this, "ability_projectile_protection_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.projectileprotection");
 	public final ConfigurableValue<Boolean> ABILITY_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_resistance_enabled", true)
 			.name("Resistance Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -313,6 +435,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.resistance");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_resistance_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.resistance");
 	public final ConfigurableValue<Boolean> ABILITY_SATURATION_ENABLED = ConfigurableValue.register(this, "ability_saturation_enabled", true)
 			.name("Saturation Enabled")
@@ -324,6 +452,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.saturation");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SATURATION_TYPE = ConfigurableValue.register(this, "ability_saturation_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.saturation");
 	public final ConfigurableValue<Boolean> ABILITY_SECOND_WIND_ENABLED = ConfigurableValue.register(this, "ability_second_wind_enabled", true)
 			.name("Second Wind Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -333,6 +467,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.secondwind");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SECOND_WIND_TYPE = ConfigurableValue.register(this, "ability_second_wind_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.secondwind");
 	public final ConfigurableValue<Boolean> ABILITY_SHIELD_BASH_ENABLED = ConfigurableValue.register(this, "ability_shield_bash_enabled", true)
 			.name("Shield Bash Enabled")
@@ -344,6 +484,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.shieldbash");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SHIELD_BASH_TYPE = ConfigurableValue.register(this, "ability_shield_bash_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.shieldbash");
 	public final ConfigurableValue<Boolean> ABILITY_SMOKE_SCREEN_ENABLED = ConfigurableValue.register(this, "ability_smoke_screen_enabled", true)
 			.name("Smoke Screen Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -353,6 +499,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.smokescreen");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SMOKE_SCREEN_TYPE = ConfigurableValue.register(this, "ability_smoke_screen_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.smokescreen");
 	public final ConfigurableValue<Boolean> ABILITY_SMALLER_ENABLED = ConfigurableValue.register(this, "ability_smaller_enabled", true)
 			.name("Smaller Enabled")
@@ -364,6 +516,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.smaller");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SMALLER_TYPE = ConfigurableValue.register(this, "ability_smaller_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.smaller");
 	public final ConfigurableValue<Boolean> ABILITY_SNAIL_PROTECT_ENABLED = ConfigurableValue.register(this, "ability_snail_protect_enabled", true)
 			.name("Snail Protect Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -373,6 +531,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.snailprotect");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SNAIL_PROTECT_TYPE = ConfigurableValue.register(this, "ability_snail_protect_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.snailprotect");
 	public final ConfigurableValue<Boolean> ABILITY_SPEED_ENABLED = ConfigurableValue.register(this, "ability_speed_enabled", true)
 			.name("Speed Enabled")
@@ -384,6 +548,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.speed");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SPEED_TYPE = ConfigurableValue.register(this, "ability_speed_type", Ability.AbilityType.GREEN)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.speed");
 	public final ConfigurableValue<Boolean> ABILITY_SUMMON_ENABLED = ConfigurableValue.register(this, "ability_summon_enabled", true)
 			.name("Summon Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -394,6 +564,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.summon");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SUMMON_TYPE = ConfigurableValue.register(this, "ability_summon_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.summon");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)
 			.name("Throw Swords Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -403,6 +579,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_THROW_SWORDS_TYPE = ConfigurableValue.register(this, "ability_throw_swords_type", Ability.AbilityType.YELLOW)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.throwswords");
 	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_RANGE = ConfigurableValue.register(this, "ability_throw_swords_throw_range", 25.0)
 			.bounded(0.0, null)
@@ -426,6 +608,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.throwaxes");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_THROW_AXES_TYPE = ConfigurableValue.register(this, "ability_throw_axes_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.throwaxes");
 	public final ConfigurableValue<Double> ABILITY_THROW_AXES_THROW_RANGE = ConfigurableValue.register(this, "ability_throw_axes_throw_range", 25.0)
 			.bounded(0.0, null)
 			.name("Throw Range")
@@ -448,6 +636,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.trident");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_TRIDENT_TYPE = ConfigurableValue.register(this, "ability_trident_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.trident");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_ENABLED = ConfigurableValue.register(this, "ability_throw_end_crystals_enabled", true)
 			.name("Throw End Crystals Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -457,6 +651,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.throwendcrystals");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_THROW_END_CRYSTALS_TYPE = ConfigurableValue.register(this, "ability_throw_end_crystals_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.throwendcrystals");
 
 

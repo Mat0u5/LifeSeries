@@ -55,9 +55,9 @@ public class AbilitiesClient {
 			}catch(Exception ignored) {}
 		}
 		List<ActiveAbility> sortedAbilities = new ArrayList<>();
-		sortedAbilities.addAll(getSortedAbilitiesForType(newAbilities, Ability.AbilityType.PASSIVE));
-		sortedAbilities.addAll(getSortedAbilitiesForType(newAbilities, Ability.AbilityType.ACTIVE));
-		sortedAbilities.addAll(getSortedAbilitiesForType(newAbilities, Ability.AbilityType.RED));
+		for (Ability.AbilityType type : Ability.AbilityType.values()) {
+			sortedAbilities.addAll(getSortedAbilitiesForType(newAbilities, type));
+		}
 		activeAbilities = sortedAbilities;
 	}
 
@@ -106,12 +106,22 @@ public class AbilitiesClient {
 			infoText.append("§7You are now ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
 		//?}
-		else if (ability == Abilities.DASH) {
+		else if (ability == Abilities.DASH || ability == Abilities.THROW_SWORDS || ability == Abilities.THROW_AXES) {
 			infoText.append("§7You have gained the ability to ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
 		else if (ability == Abilities.SUMMON) {
 			showMoreDetailsText = false;
 			infoText.append("§7Press ").append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
+		}
+		else if (ability == Abilities.SMOKE_SCREEN) {
+			showMoreDetailsText = false;
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
+					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to throw one.");
+		}
+		else if (ability == Abilities.THROW_END_CRYSTALS) {
+			showMoreDetailsText = false;
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
+					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to hold one, and again to throw it.");
 		}
 		else if (ability.additionalDescription().contains("{}")) { // TODO might need to be changed
 			showMoreDetailsText = false;
