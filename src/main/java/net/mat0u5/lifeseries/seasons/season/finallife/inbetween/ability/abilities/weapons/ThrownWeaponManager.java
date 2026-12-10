@@ -59,7 +59,6 @@ public class ThrownWeaponManager {
 	public static final float THROW_SPEED = 1.0F;
 	public static final double SOUND_RANGE = 32;
 
-	public static final ConfigRef<Boolean> WEAPONS_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_ENABLED);
 	public static final ConfigRef<Double> SWORD_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_RANGE);
 	public static final ConfigRef<Double> SWORD_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_CHARGE_TIME);
 	public static final ConfigRef<Double> AXE_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_THROW_RANGE);
@@ -105,7 +104,6 @@ public class ThrownWeaponManager {
 		if (chargingStack == null || !player.isUsingItem() || player.getUseItem() != chargingStack) return;
 		if (player.getTicksUsingItem() < getChargeTicks(chargingStack)) return;
 		playedChargedSound.add(player.getUUID());
-		ModifiableSound.FINALLIFE_ABILITY_WEAPON_CHARGED.play(player);
 	}
 
 	public enum UseResult {
@@ -120,6 +118,7 @@ public class ThrownWeaponManager {
 		if (player instanceof ServerPlayer serverPlayer && canThrowWeapon(serverPlayer, stack)) {
 			currentCharging.put(serverPlayer.getUUID(), stack);
 			playedChargedSound.remove(serverPlayer.getUUID());
+			ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_CHARGING.playWithSource(getNearbyPlayers(level, player.position(), SOUND_RANGE), player, SoundSource.PLAYERS, 1.0F, 1.0F);
 			return UseResult.ACCEPT;
 		}
 		if (!areWeaponsActive() || (player instanceof ServerPlayer serverPlayer && isBlacklistedFor(serverPlayer, stack))) {
@@ -137,6 +136,11 @@ public class ThrownWeaponManager {
 		if (player.getTicksUsingItem() >= getChargeTicks(stack)) {
 			throwWeapon(player, stack, player.getUsedItemHand());
 		}
+	}
+
+	public static int getSyncedChargeTicks(ItemStack stack) {
+		Integer chargeTicks = ItemStackUtils.getCustomComponentInt(stack, THROWABLE_WEAPON_NBT);
+		return chargeTicks == null ? 0 : chargeTicks;
 	}
 
 	public static int getChargeTicks(ItemStack stack) {
@@ -158,9 +162,7 @@ public class ThrownWeaponManager {
 	//? if >= 1.21.2 {
 	private static final Consumable THROW_CONSUMABLE = Consumable.builder()
 			.consumeSeconds(CONSUME_DURATION)
-			//~ if >= 1.21.11 'SPEAR' -> 'TRIDENT' {
-			.animation(ItemUseAnimation.TRIDENT)
-			//~}
+			.animation(ItemUseAnimation.NONE)
 			.sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY))
 			.hasConsumeParticles(false)
 			.build();
@@ -208,8 +210,9 @@ public class ThrownWeaponManager {
 
 	public static void addThrowableWeaponNBT(ItemStack stack) {
 		if (!isWeapon(stack)) return;
-		if (!ItemStackUtils.hasCustomComponentEntry(stack, THROWABLE_WEAPON_NBT)) {
-			ItemStackUtils.setCustomComponentBoolean(stack, THROWABLE_WEAPON_NBT, true);
+		int chargeTicks = getChargeTicks(stack);
+		if (!Integer.valueOf(chargeTicks).equals(ItemStackUtils.getCustomComponentInt(stack, THROWABLE_WEAPON_NBT))) {
+			ItemStackUtils.setCustomComponentInt(stack, THROWABLE_WEAPON_NBT, chargeTicks);
 		}
 		//? if >= 1.21.2 {
 		if (!THROW_CONSUMABLE.equals(stack.get(DataComponents.CONSUMABLE))) {

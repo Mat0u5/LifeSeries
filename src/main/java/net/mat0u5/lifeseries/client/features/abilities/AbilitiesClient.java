@@ -227,6 +227,7 @@ public class AbilitiesClient {
 		SnailProtectClient.reset();
 		InvisibilityClient.reset();
 		SmokeScreenClient.reset();
+		ThrowEndCrystalsClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none

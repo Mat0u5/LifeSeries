@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if <= 1.21 {
-/*import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.item.UseAnim;
-*///?} else {
+//import net.minecraft.world.InteractionResultHolder;
+//?} else {
 import net.minecraft.world.InteractionResult;
 //?}
 
@@ -62,15 +61,6 @@ public class ItemStackBoogeymanMixin {
     private void ls$throwUseDuration(LivingEntity entity, CallbackInfoReturnable<Integer> cir) {
         if (ThrownWeaponManager.isThrowableWeapon((ItemStack) (Object) this)) {
             cir.setReturnValue(ThrownWeaponManager.CONSUME_DURATION);
-        }
-    }
-    *///?}
-
-    //? if <= 1.21 {
-    /*@Inject(method = "getUseAnimation", at = @At("HEAD"), cancellable = true)
-    private void ls$throwAnimation(CallbackInfoReturnable<UseAnim> cir) {
-        if (ThrownWeaponManager.isThrowableWeapon((ItemStack) (Object) this)) {
-            cir.setReturnValue(UseAnim.SPEAR);
         }
     }
     *///?}

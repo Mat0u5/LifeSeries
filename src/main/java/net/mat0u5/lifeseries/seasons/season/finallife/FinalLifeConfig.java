@@ -595,7 +595,7 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Double> ABILITY_THROW_AXES_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_axes_throw_charge_time", 0.5)
 			.bounded(0.0, null)
 			.name("Throw Charge Time")
-			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
+			.description("How many seconds you have to hold right click before releasing throws the weapon.")
 			.setNew(true)
 			.group("season.abilities.throwaxes");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_ENABLED = ConfigurableValue.register(this, "ability_throw_end_crystals_enabled", true)
@@ -639,7 +639,7 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_swords_throw_charge_time", 0.5)
 			.bounded(0.0, null)
 			.name("Throw Charge Time")
-			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
+			.description("How many seconds you have to hold right click before releasing throws the weapon.")
 			.setNew(true)
 			.group("season.abilities.throwswords");
 	public final ConfigurableValue<Boolean> ABILITY_TRIDENT_ENABLED = ConfigurableValue.register(this, "ability_trident_enabled", true)

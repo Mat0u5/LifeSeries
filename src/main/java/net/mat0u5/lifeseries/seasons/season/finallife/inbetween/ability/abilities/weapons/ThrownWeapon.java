@@ -170,7 +170,7 @@ public class ThrownWeapon {
 
 		if (age % SOUND_INTERVAL == 1) {
 			float pitch = 0.9F + level.getRandom().nextFloat() * 0.3F;
-			ModifiableSound.FINALLIFE_ABILITY_WEAPON_AIR.playWithSource(ThrownWeaponManager.getNearbyPlayers(level, position, ThrownWeaponManager.SOUND_RANGE), display, SoundSource.PLAYERS, 0.2F, pitch);
+			ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_AIR.playWithSource(ThrownWeaponManager.getNearbyPlayers(level, position, ThrownWeaponManager.SOUND_RANGE), display, SoundSource.PLAYERS, 0.2F, pitch);
 		}
 	}
 
@@ -310,7 +310,7 @@ public class ThrownWeapon {
 			ThrownWeaponManager.disableShield(level, (LivingEntity) target);
 		}
 
-		ModifiableSound.FINALLIFE_ABILITY_WEAPON_HIT.playWithSource(display, SoundSource.PLAYERS, 1.0F, 1.0F);
+		ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_HIT.playWithSource(display, SoundSource.PLAYERS, 1.0F, 1.0F);
 		if (blockedByShield) return HitOutcome.BLOCKED;
 		return hurt ? HitOutcome.HIT : HitOutcome.FAILED;
 	}

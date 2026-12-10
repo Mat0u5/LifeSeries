@@ -409,6 +409,11 @@
             "lifeseries:finallife/fly_woosh"
         ]
     },
+    "finallife_throw_pull": {
+        "sounds": [
+            "lifeseries:finallife/throw_pull"
+        ]
+    },
     "finallife_inbetween_enter": {
         "sounds": [
             "lifeseries:finallife/inbetween/inbetween_enter"
