@@ -8,6 +8,7 @@ import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GroundPoundAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.InvisibilityAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SmokeScreenAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
@@ -53,6 +54,7 @@ public class AbilityManager {
 			getActiveAbilities(player).forEach(Ability::tick);
 		}
 		SnailProtectAbility.updateShoulderSnails();
+		SmokeScreenAbility.tickClouds();
 	}
 
 	private static void checkDisabledAbilities() {
@@ -377,6 +379,9 @@ public class AbilityManager {
 			ability.trigger(player);
 		}
 		if (getAbility(player, Abilities.THROW_END_CRYSTALS) instanceof ThrowEndCrystalsAbility ability) {
+			ability.trigger(player);
+		}
+		if (getAbility(player, Abilities.SMOKE_SCREEN) instanceof SmokeScreenAbility ability) {
 			ability.trigger(player);
 		}
 	}

@@ -201,6 +201,7 @@ public class AbilitiesClient {
 		DashClient.reset();
 		SnailProtectClient.reset();
 		InvisibilityClient.reset();
+		SmokeScreenClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none

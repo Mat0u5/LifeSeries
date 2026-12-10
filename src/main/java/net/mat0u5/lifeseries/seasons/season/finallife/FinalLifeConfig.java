@@ -169,7 +169,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls whether this ability is enabled.")
 			.setNew(true)
 			.group("season.abilities.airjump").groupHeader(true);
-	public final ConfigurableValue<Integer> ABILITY_AIR_JUMP_HEARTS = ConfigurableValue.register(this, "ability_air_jump_hearts", 0, ConfigTypes.PLAYER_HEARTS)
+	public final ConfigurableValue<Integer> ABILITY_AIR_JUMP_HEARTS = ConfigurableValue.register(this, "ability_air_jump_hearts", 1, ConfigTypes.PLAYER_HEARTS)
 			.bounded(-10, 10)
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
@@ -344,6 +344,16 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.shieldbash");
+	public final ConfigurableValue<Boolean> ABILITY_SMOKE_SCREEN_ENABLED = ConfigurableValue.register(this, "ability_smoke_screen_enabled", true)
+			.name("Smoke Screen Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.smokescreen").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_SMOKE_SCREEN_HEARTS = ConfigurableValue.register(this, "ability_smoke_screen_hearts", 1, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.smokescreen");
 	public final ConfigurableValue<Boolean> ABILITY_SMALLER_ENABLED = ConfigurableValue.register(this, "ability_smaller_enabled", true)
 			.name("Smaller Enabled")
 			.description("Controls whether this ability is enabled.")

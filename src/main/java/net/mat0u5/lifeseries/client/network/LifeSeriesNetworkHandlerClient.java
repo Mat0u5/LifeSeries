@@ -9,6 +9,7 @@ import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
+import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.abilities.SnailProtectClient;
 import net.mat0u5.lifeseries.client.utils.ClientSeasonChanger;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
@@ -109,6 +110,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
         SimplePackets.SECOND_WIND.setClientReceive(payload -> SecondWindClient.onPayload(payload.value()));
         SimplePackets.SHIELD_BASH_COOLDOWN.setClientReceive(payload -> ShieldBashClient.onCooldownPayload(payload.value()));
         SimplePackets.ABILITY_CHARGES.setClientReceive(payload -> AbilityChargesClient.onChargesPayload(payload.value()));
+        SimplePackets.SMOKE_SCREEN_MUFFLED.setClientReceive(payload -> SmokeScreenClient.onMuffledPayload(payload.value()));
         SimplePackets.TRIDENT_COOLDOWN.setClientReceive(payload -> TridentClient.onCooldownPayload(payload.value()));
         SimplePackets.TRIDENT_SPIN.setClientReceive(payload -> TridentClient.onSpinPayload(payload.value()));
         SimplePackets.TRIDENT_LEADS.setClientReceive(payload -> TridentClient.onLeadsPayload(payload.value()));

@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
+import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
 import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
 import com.mojang.blaze3d.platform.Window;
@@ -58,6 +59,7 @@ public class ClientRenderer {
         if (!LifeSeries.modDisabled()) {
             SecondWindClient.renderGlowVignette(graphics);
             renderAbilityScreenEffects(graphics);
+            SmokeScreenClient.render(graphics);
             InBetweenTransition.render(graphics);
         }
         TextHud.renderText(graphics);

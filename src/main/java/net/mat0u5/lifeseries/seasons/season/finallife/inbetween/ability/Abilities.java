@@ -42,9 +42,7 @@ public enum Abilities {
 	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, RED, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
 	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, RED, "Hold right-click with an axe to charge, then release to throw it.", "")
 	,THROW_END_CRYSTALS(ThrowEndCrystalsAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, RED, "Unknown", "") //TODO description + color
-	//~ if >= 26.2 'GRAY_DYE' -> 'DYE.gray()' {
-	,SMOKE_SCREEN(EmptyAbility::new, AbilityIcon.item(Items.DYE.gray()), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
-	//~}
+	,SMOKE_SCREEN(SmokeScreenAbility::new, AbilityIcon.custom("smoke_screen"), "Smoke Screen", ChatFormatting.GRAY, RED, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, RED, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
 	,GRAPPLING_CROSSBOW(GrapplingCrossbowAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, RED, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(TridentAbility::new, AbilityIcon.item(Items.TRIDENT), "Trident", ChatFormatting.AQUA, RED, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
@@ -114,6 +112,7 @@ public enum Abilities {
 			case SATURATION -> config.ABILITY_SATURATION_ENABLED;
 			case SECOND_WIND -> config.ABILITY_SECOND_WIND_ENABLED;
 			case SHIELD_BASH -> config.ABILITY_SHIELD_BASH_ENABLED;
+			case SMOKE_SCREEN -> config.ABILITY_SMOKE_SCREEN_ENABLED;
 			//? if > 1.20.3 {
 			case SMALLER -> config.ABILITY_SMALLER_ENABLED;
 			//?}
@@ -152,6 +151,7 @@ public enum Abilities {
 			case SATURATION -> config.ABILITY_SATURATION_HEARTS;
 			case SECOND_WIND -> config.ABILITY_SECOND_WIND_HEARTS;
 			case SHIELD_BASH -> config.ABILITY_SHIELD_BASH_HEARTS;
+			case SMOKE_SCREEN -> config.ABILITY_SMOKE_SCREEN_HEARTS;
 			//? if > 1.20.3 {
 			case SMALLER -> config.ABILITY_SMALLER_HEARTS;
 			//?}

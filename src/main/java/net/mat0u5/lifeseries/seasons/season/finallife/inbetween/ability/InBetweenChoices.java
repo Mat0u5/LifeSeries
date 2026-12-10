@@ -33,6 +33,7 @@ public class InBetweenChoices {
 		register(Abilities.SATURATION, null, null);
 		register(Abilities.SECOND_WIND, null, null);
 		register(Abilities.SHIELD_BASH, null, null);
+		register(Abilities.SMOKE_SCREEN, null, null);
 		//? if > 1.20.3 {
 		register(Abilities.SMALLER, null, null);
 		//?}
