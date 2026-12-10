@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.mat0u5.lifeseries.client.entity.grapplinghook.GrapplingHookRenderer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
@@ -128,7 +129,7 @@ public class TridentClient {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
 		if (player == null) return;
-		if (RenderUtils.getScreen() != null || player.isSpectator() || !hasTridentAbility()) return;
+		if (RenderUtils.getScreen() != null || player.isSpectator() || !hasTridentAbility() || InBetweenManager.isInInBetween(player)) return;
 
 		boolean spinning = isSpinning(player);
 		if (TridentAbility.isHoldingTrident(player) && !player.isUsingItem() && (spinning || canStartSpinning())) {

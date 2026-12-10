@@ -59,7 +59,12 @@ public class SmokeScreenAbility extends ChargeAbility {
 		return cloud != null && !cloud.isFinished();
 	}
 
-	// Triggered via packet sent from client
+	@Override
+	public boolean hasKeyTrigger() {
+		return true;
+	}
+
+	@Override
 	public void trigger(ServerPlayer player) {
 		if (isInUse() || InBetweenManager.isInInBetween(player) || !useCharge(player)) {
 			sendChargesPacket(player);

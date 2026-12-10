@@ -490,22 +490,6 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.shieldbash");
-	public final ConfigurableValue<Boolean> ABILITY_SMOKE_SCREEN_ENABLED = ConfigurableValue.register(this, "ability_smoke_screen_enabled", true)
-			.name("Smoke Screen Enabled")
-			.description("Controls whether this ability is enabled.")
-			.setNew(true)
-			.group("season.abilities.smokescreen").groupHeader(true);
-	public final ConfigurableValue<Integer> ABILITY_SMOKE_SCREEN_HEARTS = ConfigurableValue.register(this, "ability_smoke_screen_hearts", 1, ConfigTypes.PLAYER_HEARTS)
-			.bounded(-10, 10)
-			.name("Ability Hearts")
-			.description("Controls how many hearts this ability will add/subtract.")
-			.group("season.abilities.smokescreen");
-	public final ConfigurableValue<Ability.AbilityType> ABILITY_SMOKE_SCREEN_TYPE = ConfigurableValue.register(this, "ability_smoke_screen_type", Ability.AbilityType.RED)
-			.name("Ability Type")
-			.description("Controls the type of this ability, which decides on which deaths it can show up.")
-			.setNew(true)
-			.serverShared()
-			.group("season.abilities.smokescreen");
 	public final ConfigurableValue<Boolean> ABILITY_SMALLER_ENABLED = ConfigurableValue.register(this, "ability_smaller_enabled", true)
 			.name("Smaller Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -522,6 +506,22 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.smaller");
+	public final ConfigurableValue<Boolean> ABILITY_SMOKE_SCREEN_ENABLED = ConfigurableValue.register(this, "ability_smoke_screen_enabled", true)
+			.name("Smoke Screen Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.smokescreen").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_SMOKE_SCREEN_HEARTS = ConfigurableValue.register(this, "ability_smoke_screen_hearts", 1, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.smokescreen");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SMOKE_SCREEN_TYPE = ConfigurableValue.register(this, "ability_smoke_screen_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.smokescreen");
 	public final ConfigurableValue<Boolean> ABILITY_SNAIL_PROTECT_ENABLED = ConfigurableValue.register(this, "ability_snail_protect_enabled", true)
 			.name("Snail Protect Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -532,7 +532,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.name("Ability Hearts")
 			.description("Controls how many hearts this ability will add/subtract.")
 			.group("season.abilities.snailprotect");
-	public final ConfigurableValue<Ability.AbilityType> ABILITY_SNAIL_PROTECT_TYPE = ConfigurableValue.register(this, "ability_snail_protect_type", Ability.AbilityType.YELLOW)
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SNAIL_PROTECT_TYPE = ConfigurableValue.register(this, "ability_snail_protect_type", Ability.AbilityType.RED)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
 			.setNew(true)
@@ -570,34 +570,6 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.summon");
-	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)
-			.name("Throw Swords Enabled")
-			.description("Controls whether this ability is enabled.")
-			.setNew(true)
-			.group("season.abilities.throwswords").groupHeader(true);
-	public final ConfigurableValue<Integer> ABILITY_THROW_SWORDS_HEARTS = ConfigurableValue.register(this, "ability_throw_swords_hearts", 2, ConfigTypes.PLAYER_HEARTS)
-			.bounded(-10, 10)
-			.name("Ability Hearts")
-			.description("Controls how many hearts this ability will add/subtract.")
-			.group("season.abilities.throwswords");
-	public final ConfigurableValue<Ability.AbilityType> ABILITY_THROW_SWORDS_TYPE = ConfigurableValue.register(this, "ability_throw_swords_type", Ability.AbilityType.YELLOW)
-			.name("Ability Type")
-			.description("Controls the type of this ability, which decides on which deaths it can show up.")
-			.setNew(true)
-			.serverShared()
-			.group("season.abilities.throwswords");
-	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_RANGE = ConfigurableValue.register(this, "ability_throw_swords_throw_range", 25.0)
-			.bounded(0.0, null)
-			.name("Throw Range")
-			.description("How many blocks a thrown weapon flies before it returns to its thrower.")
-			.setNew(true)
-			.group("season.abilities.throwswords");
-	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_swords_throw_charge_time", 0.5)
-			.bounded(0.0, null)
-			.name("Throw Charge Time")
-			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
-			.setNew(true)
-			.group("season.abilities.throwswords");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_AXES_ENABLED = ConfigurableValue.register(this, "ability_throw_axes_enabled", true)
 			.name("Throw Axes Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -626,22 +598,6 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
 			.setNew(true)
 			.group("season.abilities.throwaxes");
-	public final ConfigurableValue<Boolean> ABILITY_TRIDENT_ENABLED = ConfigurableValue.register(this, "ability_trident_enabled", true)
-			.name("Trident Enabled")
-			.description("Controls whether this ability is enabled.")
-			.setNew(true)
-			.group("season.abilities.trident").groupHeader(true);
-	public final ConfigurableValue<Integer> ABILITY_TRIDENT_HEARTS = ConfigurableValue.register(this, "ability_trident_hearts", 1, ConfigTypes.PLAYER_HEARTS)
-			.bounded(-10, 10)
-			.name("Ability Hearts")
-			.description("Controls how many hearts this ability will add/subtract.")
-			.group("season.abilities.trident");
-	public final ConfigurableValue<Ability.AbilityType> ABILITY_TRIDENT_TYPE = ConfigurableValue.register(this, "ability_trident_type", Ability.AbilityType.RED)
-			.name("Ability Type")
-			.description("Controls the type of this ability, which decides on which deaths it can show up.")
-			.setNew(true)
-			.serverShared()
-			.group("season.abilities.trident");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_ENABLED = ConfigurableValue.register(this, "ability_throw_end_crystals_enabled", true)
 			.name("Throw End Crystals Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -658,6 +614,50 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.throwendcrystals");
+	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)
+			.name("Throw Swords Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.throwswords").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_THROW_SWORDS_HEARTS = ConfigurableValue.register(this, "ability_throw_swords_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_THROW_SWORDS_TYPE = ConfigurableValue.register(this, "ability_throw_swords_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_RANGE = ConfigurableValue.register(this, "ability_throw_swords_throw_range", 25.0)
+			.bounded(0.0, null)
+			.name("Throw Range")
+			.description("How many blocks a thrown weapon flies before it returns to its thrower.")
+			.setNew(true)
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_swords_throw_charge_time", 0.5)
+			.bounded(0.0, null)
+			.name("Throw Charge Time")
+			.description("How many seconds you have to hold right click before releasing throws the weapon. Do note that changing this will desync the pull animation, which is 0.5s long.")
+			.setNew(true)
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Boolean> ABILITY_TRIDENT_ENABLED = ConfigurableValue.register(this, "ability_trident_enabled", true)
+			.name("Trident Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.trident").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_TRIDENT_HEARTS = ConfigurableValue.register(this, "ability_trident_hearts", 1, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.trident");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_TRIDENT_TYPE = ConfigurableValue.register(this, "ability_trident_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.trident");
 
 
 	protected FinalLifeConfig() {

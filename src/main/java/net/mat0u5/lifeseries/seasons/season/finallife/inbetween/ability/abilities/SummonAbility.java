@@ -13,13 +13,13 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetween
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
-import net.mat0u5.lifeseries.utils.player.NicknameManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -42,6 +42,7 @@ public class SummonAbility extends Ability {
 
 	@Nullable
 	private UUID soulmateUUID;
+	private boolean summoned;
 	private float lastHealth = -1;
 	private float lastSoulmateHealth;
 
@@ -53,6 +54,7 @@ public class SummonAbility extends Ability {
 	public void saveExtraData(JsonObject json) {
 		if (soulmateUUID != null) {
 			json.addProperty("soulmate", soulmateUUID.toString());
+			json.addProperty("summoned", summoned);
 		}
 	}
 
@@ -60,6 +62,7 @@ public class SummonAbility extends Ability {
 	public void loadExtraData(JsonObject json) {
 		if (json.has("soulmate")) {
 			soulmateUUID = UUID.fromString(json.get("soulmate").getAsString());
+			summoned = !json.has("summoned") || json.get("summoned").getAsBoolean();
 		}
 	}
 
@@ -67,7 +70,7 @@ public class SummonAbility extends Ability {
 	public void tick() {
 		super.tick();
 		ServerPlayer player = getPlayer();
-		ServerPlayer soulmate = PlayerUtils.getPlayer(soulmateUUID);
+		ServerPlayer soulmate = summoned ? PlayerUtils.getPlayer(soulmateUUID) : null;
 		if (!isAliveInSurvival(player) || !isAliveInSurvival(soulmate)) { // Also does null checks
 			lastHealth = -1;
 			return;
@@ -109,17 +112,24 @@ public class SummonAbility extends Ability {
 		});
 	}
 
-	// Triggered via packet sent from client
-	public void triggerSummon(ServerPlayer player) {
-		if (soulmateUUID != null) return; // Already summoned
+	@Override
+	public boolean hasKeyTrigger() {
+		return true;
+	}
+
+	@Override
+	public void trigger(ServerPlayer player) {
+		if (summoned) return; // Already summoned this session
 		if (!isAliveInSurvival(player) || InBetweenManager.isInInBetween(player)) return;
-		ServerPlayer soulmate = getFirstWaitingPlayer();
-		if (soulmate == null) {
-			PlayerUtils.displayMessageToPlayer(player, ModifiableText.FINALLIFE_ABILITIES_SUMMON_NONE_ONLINE.get(), 80);
+		ServerPlayer soulmate = soulmateUUID == null ? getFirstWaitingPlayer() : PlayerUtils.getPlayer(soulmateUUID);
+		if (soulmate == null || !soulmate.isAlive()) {
+			Component message = soulmateUUID == null ? ModifiableText.FINALLIFE_ABILITIES_SUMMON_NONE_ONLINE.get() : ModifiableText.FINALLIFE_ABILITIES_SUMMON_SOULMATE_OFFLINE.get(PlayerUtils.getNameFromUUIDOrRaw(soulmateUUID));
+			PlayerUtils.displayMessageToPlayer(player, message, 80);
 			return;
 		}
 
 		soulmateUUID = soulmate.getUUID();
+		summoned = true;
 		waitingPlayers.remove(soulmateUUID);
 		AbilityManager.saveStoredAbilities();
 		AbilityManager.resetPlayerMaxHealth(player);
@@ -229,7 +239,20 @@ public class SummonAbility extends Ability {
 	}
 
 	public static boolean isAwaitingSummon(ServerPlayer player) {
-		return player != null && waitingPlayers.contains(player.getUUID());
+		if (player == null) return false;
+		if (waitingPlayers.contains(player.getUUID())) return true;
+		SummonAbility ability = AbilityManager.getSummonAbility(player.getUUID());
+		return ability != null && !ability.summoned && player.getUUID().equals(ability.soulmateUUID);
+	}
+
+	public void onSessionStart() {
+		if (soulmateUUID == null || !summoned) return;
+		summoned = false;
+		lastHealth = -1;
+		ServerPlayer player = getPlayer();
+		if (player != null) {
+			AbilityManager.sendUpdatePacket(player);
+		}
 	}
 
 	@Nullable
@@ -244,7 +267,7 @@ public class SummonAbility extends Ability {
 	}
 
 	public static void setToSpectatorIfWaitingSummon(ServerPlayer player) {
-		if (isAwaitingSummon(player) && !player.isSpectator()) {
+		if (isAwaitingSummon(player) && !player.isSpectator() && !InBetweenManager.isInInBetween(player)) {
 			player.setGameMode(GameType.SPECTATOR);
 		}
 	}

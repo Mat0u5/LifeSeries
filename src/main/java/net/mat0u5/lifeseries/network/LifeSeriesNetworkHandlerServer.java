@@ -165,7 +165,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
     public void initializeSimplePacketReceivers() {
         SimplePackets.TRIGGER_ABILITY.setServerReceive((player, payload) -> {
             if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
-                AbilityManager.onTriggerAbilityPacket(player);
+                AbilityManager.onTriggerAbilityPacket(player, payload.number());
             }
         });
         SimplePackets.TRIVIA_ANSWER.setServerReceive((player, payload) -> {

@@ -107,6 +107,7 @@ public class FinalLife extends Season {
 		finalLifeBoogeymanManager.onSessionStart();
 		super.sessionStart();
 		InBetweenTriviaManager.killAllBots();
+		AbilityManager.onSessionStart();
 		return true;
 	}
 	@Override

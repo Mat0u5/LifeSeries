@@ -42,7 +42,12 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 		super(Abilities.THROW_END_CRYSTALS, RECHARGE_TICKS, 1);
 	}
 
-	// Triggered via packet sent from client
+	@Override
+	public boolean hasKeyTrigger() {
+		return true;
+	}
+
+	@Override
 	public void trigger(ServerPlayer player) {
 		if (heldCrystal != null) {
 			if (!hasEmptyHand(player)) {

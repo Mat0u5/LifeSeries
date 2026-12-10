@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.features.abilities;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -123,7 +124,7 @@ public class AbilityChargesClient {
 	}
 
 	public static boolean hasCharge(Abilities ability) {
-		if (!hasAbility(ability)) return false;
+		if (!hasAbility(ability) || InBetweenManager.isInInBetween(Minecraft.getInstance().player)) return false;
 		Charges abilityCharges = get(ability);
 		abilityCharges.update();
 		return abilityCharges.currentCharges > 0;

@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.mixin.AbstractArrowAccessor;
 import net.mat0u5.lifeseries.mixin.ThrownTridentAccessor;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
@@ -223,7 +224,7 @@ public class TridentAbility extends Ability {
 
 	public void onPullPacket(ServerPlayer player) {
 		if (thrownTrident == null || !isLinkedToPlayer || !hasLanded || pullingInTicks >= 0) return;
-		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) return;
+		if (!player.getMainHandItem().isEmpty() || player.isSpectator() || InBetweenManager.isInInBetween(player)) return;
 		if (EffectRegistry.hasStickyFeet(player)) {
 			snapLead(player);
 			return;
@@ -246,7 +247,7 @@ public class TridentAbility extends Ability {
 			stopSpin(player);
 			return;
 		}
-		if (cooldown > 0 || !isHoldingTrident(player) || player.isUsingItem() || !player.isAlive() || player.isSpectator()) {
+		if (cooldown > 0 || !isHoldingTrident(player) || player.isUsingItem() || !player.isAlive() || player.isSpectator() || InBetweenManager.isInInBetween(player)) {
 			sendCooldownPacket(player);
 			return;
 		}

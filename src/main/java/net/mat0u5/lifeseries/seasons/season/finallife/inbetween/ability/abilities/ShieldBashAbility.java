@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,7 +57,7 @@ public class ShieldBashAbility extends Ability {
 
 	// Triggered via packet sent from client
 	public void bash(ServerPlayer player) {
-		if (currentCooldown > 0 || !player.isAlive() || player.isSpectator() || !player.isBlocking()) {
+		if (currentCooldown > 0 || !player.isAlive() || player.isSpectator() || !player.isBlocking() || InBetweenManager.isInInBetween(player)) {
 			sendCooldownPacket(player);
 			return;
 		}

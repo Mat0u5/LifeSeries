@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.client.render.ClientRenderer;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -42,7 +43,7 @@ public class AbilitiesClient {
 	@Nullable
 	public static Entity healthOnlyEntity; // Used in <= 1.21
 
-	public record ActiveAbility(Abilities ability, int hearts, String extraInfo) {}
+	public record ActiveAbility(Abilities ability, int hearts, int triggerSlot, String extraInfo) {}
 	public record HeartTexture(Identifier texture, int width, int height) {}
 
 	private static List<ActiveAbility> activeAbilities = new ArrayList<>();
@@ -50,8 +51,8 @@ public class AbilitiesClient {
 		List<ActiveAbility> newAbilities = new ArrayList<>();
 		for (String str : payload) {
 			try {
-				String[] split = str.split(";", 3);
-				newAbilities.add(new ActiveAbility(Abilities.valueOf(split[0]), Integer.parseInt(split[1]), split[2]));
+				String[] split = str.split(";", 4);
+				newAbilities.add(new ActiveAbility(Abilities.valueOf(split[0]), Integer.parseInt(split[1]), Integer.parseInt(split[2]), split[3]));
 			}catch(Exception ignored) {}
 		}
 		List<ActiveAbility> sortedAbilities = new ArrayList<>();
@@ -111,22 +112,22 @@ public class AbilitiesClient {
 		}
 		else if (ability == Abilities.SUMMON) {
 			showMoreDetailsText = false;
-			infoText.append("§7Press ").append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
+			infoText.append("§7Press ").append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
 		}
 		else if (ability == Abilities.SMOKE_SCREEN) {
 			showMoreDetailsText = false;
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
-					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to throw one.");
+					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to throw one.");
 		}
 		else if (ability == Abilities.THROW_END_CRYSTALS) {
 			showMoreDetailsText = false;
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
-					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to hold one, and again to throw it.");
+					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to hold one, and again to throw it.");
 		}
 		else if (ability.additionalDescription().contains("{}")) { // TODO might need to be changed
 			showMoreDetailsText = false;
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
-					.append(ClientKeybinds.triggerAbility.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to activate it.");
+					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to activate it.");
 		}
 		else {
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability!");
@@ -150,9 +151,23 @@ public class AbilitiesClient {
 		RenderUtils.setScreen(new AbilitiesScreen());
 	}
 
-	public static void onPressTriggerAbility() {
-		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE) || Minecraft.getInstance().player == null) return;
-		SimplePackets.TRIGGER_ABILITY.sendToServer();
+	public static void onPressTriggerAbility(int slot) {
+		Player player = Minecraft.getInstance().player;
+		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE) || player == null || InBetweenManager.isInInBetween(player)) return;
+		for (ActiveAbility activeAbility : activeAbilities) {
+			if (activeAbility.triggerSlot() == slot) {
+				SimplePackets.TRIGGER_ABILITY.sendToServer(slot);
+				return;
+			}
+		}
+	}
+
+	public static Component getTriggerKeyName(Abilities ability) {
+		int slot = 0;
+		for (ActiveAbility activeAbility : activeAbilities) {
+			if (activeAbility.ability() == ability && activeAbility.triggerSlot() >= 0) slot = activeAbility.triggerSlot();
+		}
+		return ClientKeybinds.triggerAbility[slot].getTranslatedKeyMessage();
 	}
 
 	public static boolean isActive(Abilities ability) {

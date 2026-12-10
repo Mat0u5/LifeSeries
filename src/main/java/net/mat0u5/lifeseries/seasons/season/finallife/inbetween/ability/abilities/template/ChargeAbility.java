@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,8 +74,12 @@ public abstract class ChargeAbility extends Ability {
 		}
 	}
 
+	public boolean isOnCooldown() {
+		return currentCharges <= 0;
+	}
+
 	protected boolean canUseCharge(ServerPlayer player) {
-		if (currentCharges <= 0 || !player.isAlive() || player.isSpectator() || (blockedByStickyFeet() && EffectRegistry.hasStickyFeet(player))) {
+		if (currentCharges <= 0 || InBetweenManager.isInInBetween(player) || !player.isAlive() || player.isSpectator() || (blockedByStickyFeet() && EffectRegistry.hasStickyFeet(player))) {
 			sendChargesPacket(player);
 			return false;
 		}

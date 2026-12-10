@@ -2,16 +2,17 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
+import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
-import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GroundPoundAbility;
-import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.InvisibilityAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SmokeScreenAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
+import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
@@ -41,6 +42,7 @@ public class AbilityManager {
 			if (!ability.isEnabled()) disabledAbilities.add(ability);
 		}
 		abilities.forEach((uuid, list) -> list.forEach(ability -> {
+			assignTriggerSlot(uuid, ability); // Older saves have no slots
 			ability.bindPlayer(uuid);
 			if (PlayerUtils.getPlayer(uuid) != null && ability.ability().isEnabled()) ability.onStart();
 		}));
@@ -99,6 +101,16 @@ public class AbilityManager {
 		SummonAbility.waitingPlayers.clear();
 		saveStoredAbilities();
 		sendUpdatePacket(PlayerUtils.getAllPlayers());
+	}
+
+	public static void onSessionStart() {
+		abilities.values().forEach(list -> list.forEach(ability -> {
+			if (ability instanceof SummonAbility summonAbility) {
+				summonAbility.onSessionStart();
+			}
+		}));
+		saveStoredAbilities();
+		Events.updatePlayerListsNextTick = true;
 	}
 
 	public static void onPlayerJoin(ServerPlayer player) {
@@ -168,6 +180,7 @@ public class AbilityManager {
 		if (!abilities.containsKey(uuid)) {
 			abilities.put(uuid, new ArrayList<>());
 		}
+		assignTriggerSlot(uuid, abilityInstance);
 		abilities.get(uuid).add(abilityInstance);
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
@@ -190,6 +203,7 @@ public class AbilityManager {
 		Ability current = getStoredAbility(player, ability);
 		if (shouldHave && current == null) {
 			Ability abilityInstance = ability.createAbility().setForced();
+			assignTriggerSlot(player.getUUID(), abilityInstance);
 			abilities.computeIfAbsent(player.getUUID(), uuid -> new ArrayList<>()).add(abilityInstance);
 			abilityInstance.bindPlayer(player);
 			if (ability.isEnabled()) abilityInstance.onStart();
@@ -248,6 +262,21 @@ public class AbilityManager {
 		resetPlayerMaxHealth(player);
 		sendUpdatePacket(player);
 		removeAbilityMessage(player);
+	}
+
+	// Gives the ability the first free trigger keybind
+	private static void assignTriggerSlot(UUID uuid, Ability abilityInstance) {
+		if (!abilityInstance.hasKeyTrigger() || abilityInstance.getTriggerSlot() >= 0) return;
+		Set<Integer> used = new HashSet<>();
+		for (Ability other : abilities.getOrDefault(uuid, List.of())) {
+			if (other != abilityInstance) used.add(other.getTriggerSlot());
+		}
+		for (int slot = 0; slot < Ability.TRIGGER_KEYBIND_SLOTS; slot++) {
+			if (!used.contains(slot)) {
+				abilityInstance.setTriggerSlot(slot);
+				return;
+			}
+		}
 	}
 
 	private static void addAbilityMessage(ServerPlayer player, Abilities ability) {
@@ -361,29 +390,23 @@ public class AbilityManager {
 				if (ability instanceof SummonAbility summonAbility) {
 					extraInfo = summonAbility.getSoulmateInfoForPacket();
 				}
-				abilities.add(ability.ability().name() + ";" + ability.getHeartsChange() + ";" + extraInfo);
+				abilities.add(ability.ability().name() + ";" + ability.getHeartsChange() + ";" + ability.getTriggerSlot() + ";" + extraInfo);
 			}
 			SimplePackets.ACTIVE_ABILITIES.sendToClient(abilities, player);
 		}
 	}
 
-	public static void onTriggerAbilityPacket(ServerPlayer player) {
-		//TODO support for more abilities.
-		if (getAbility(player, Abilities.SUMMON) instanceof SummonAbility ability) {
-			ability.triggerSummon(player);
-		}
-		if (getAbility(player, Abilities.INVISIBILITY) instanceof InvisibilityAbility ability) {
+	public static void onTriggerAbilityPacket(ServerPlayer player, int slot) {
+		if (InBetweenManager.isInInBetween(player)) return;
+		for (Ability ability : getActiveAbilities(player)) {
+			if (!ability.hasKeyTrigger() || ability.getTriggerSlot() != slot) continue;
+			if (ability instanceof ChargeAbility chargeAbility && chargeAbility.isOnCooldown()) {
+				chargeAbility.sendChargesPacket(player);
+				((IPlayer) player).ls$message(ModifiableText.FINALLIFE_ABILITIES_ON_COOLDOWN.get(ability.ability().title()), true);
+				return;
+			}
 			ability.trigger(player);
-		}
-		if (getAbility(player, Abilities.GROUND_POUND) instanceof GroundPoundAbility ability) {
-			ability.trigger(player);
-		}
-		if (getAbility(player, Abilities.THROW_END_CRYSTALS) instanceof ThrowEndCrystalsAbility ability) {
-			ability.trigger(player);
-		}
-		if (getAbility(player, Abilities.SMOKE_SCREEN) instanceof SmokeScreenAbility ability) {
-			ability.trigger(player);
+			return;
 		}
 	}
 }
-

@@ -91,6 +91,7 @@ public class SimplePackets {
     public static final SimpleIntegerPacket VOTING_TIME = new SimpleIntegerPacket("VOTING_TIME");
     public static final SimpleIntegerPacket POWER_TJ_JUMPS = new SimpleIntegerPacket("POWER_TJ_JUMPS");
     public static final SimpleIntegerPacket DASH_GHOSTS = new SimpleIntegerPacket("DASH_GHOSTS");
+    public static final SimpleIntegerPacket TRIGGER_ABILITY = new SimpleIntegerPacket("TRIGGER_ABILITY");
 
     public static final SimpleEmptyPacket HOLDING_JUMP = new SimpleEmptyPacket("HOLDING_JUMP");
     public static final SimpleEmptyPacket SUPERPOWER_KEY = new SimpleEmptyPacket("SUPERPOWER_KEY");
@@ -110,7 +111,6 @@ public class SimplePackets {
     public static final SimpleEmptyPacket AIR_JUMP = new SimpleEmptyPacket("AIR_JUMP");
     public static final SimpleEmptyPacket DASH = new SimpleEmptyPacket("DASH");
     public static final SimpleEmptyPacket GRAPPLING_TRIGGER = new SimpleEmptyPacket("GRAPPLING_CLICK");
-    public static final SimpleEmptyPacket TRIGGER_ABILITY = new SimpleEmptyPacket("TRIGGER_ABILITY");
     public static final SimpleEmptyPacket TRIDENT_SPIN_TRIGGER = new SimpleEmptyPacket("TRIDENT_SPIN_TRIGGER");
     public static final SimpleEmptyPacket TRIDENT_PULL_TRIGGER = new SimpleEmptyPacket("TRIDENT_PULL_TRIGGER");
 

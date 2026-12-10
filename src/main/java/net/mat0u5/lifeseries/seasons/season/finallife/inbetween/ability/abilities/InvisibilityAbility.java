@@ -34,7 +34,12 @@ public class InvisibilityAbility extends ChargeAbility {
 		return invisibleFor > 0;
 	}
 
-	// Triggered via packet sent from client
+	@Override
+	public boolean hasKeyTrigger() {
+		return true;
+	}
+
+	@Override
 	public void trigger(ServerPlayer player) {
 		if (isInUse() || InBetweenManager.isInInBetween(player) || !canUseCharge(player)) return;
 		invisibleFor = INVIS_DURATION_TICKS;

@@ -56,7 +56,7 @@ public class SecondWindAbility extends Ability {
 		}
 		float health = player.getHealth();
 		if (cooldown == 0 && player.isAlive() && health < TRIGGER_HEALTH) {
-			trigger(player);
+			activate(player);
 		}
 	}
 
@@ -64,7 +64,7 @@ public class SecondWindAbility extends Ability {
 	public boolean preventHealthLoss(DamageSource source, float newHealth) {
 		ServerPlayer player = getPlayer();
 		if (player == null || cooldown > 0 || newHealth >= TRIGGER_HEALTH || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-		trigger(player);
+		activate(player);
 		return true;
 	}
 
@@ -79,7 +79,7 @@ public class SecondWindAbility extends Ability {
 		heartbeatPlayer = null;
 	}
 
-	private void trigger(ServerPlayer player) {
+	private void activate(ServerPlayer player) {
 		player.setHealth(Math.min(TRIGGER_HEALTH + 2, player.getMaxHealth()));
 		PlayerUtils.damageTick(player);
 

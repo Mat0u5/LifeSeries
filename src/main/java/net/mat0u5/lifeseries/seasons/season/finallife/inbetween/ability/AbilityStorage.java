@@ -39,6 +39,7 @@ public class AbilityStorage {
 				if (ability.isForced()) continue;
 				JsonObject json = new JsonObject();
 				json.addProperty("id", ability.ability().name().toLowerCase(Locale.ROOT));
+				if (ability.getTriggerSlot() >= 0) json.addProperty("trigger_slot", ability.getTriggerSlot());
 				ability.saveExtraData(json);
 				list.add(json);
 			}
@@ -112,6 +113,7 @@ public class AbilityStorage {
 			return null;
 		}
 		Ability ability = type.createAbility();
+		if (json.has("trigger_slot")) ability.setTriggerSlot(json.get("trigger_slot").getAsInt());
 		ability.loadExtraData(json);
 		return ability;
 	}

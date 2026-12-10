@@ -59,7 +59,8 @@ public class InBetweenChoices {
 		}
 
 		List<InBetweenChoice> choices = new ArrayList<>();
-		for (AbilityType type : getAllowedTypes(player, deathNum, pools)) {
+		Set<AbilityType> types = isFinalLifeBoogeyman ? pools.keySet() : getAllowedTypes(player, deathNum, pools);
+		for (AbilityType type : types) {
 			for (Abilities ability : pools.get(type)) {
 				choices.add(InBetweenChoice.of(ability));
 			}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ShieldBashAbility;
 import net.minecraft.client.Minecraft;
@@ -78,7 +79,7 @@ public class ShieldBashClient {
 	public static void onKeyPress() {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
-		if (player == null || !player.isUsingItem() || !player.isBlocking() || !hasAbility() || !isReady()) return;
+		if (player == null || !player.isUsingItem() || !player.isBlocking() || !hasAbility() || !isReady() || InBetweenManager.isInInBetween(player)) return;
 		if (!client.options.keyAttack.consumeClick()) return;
 		SimplePackets.SHIELD_BASH.sendToServer();
 		lastBash = timeSinceStart();

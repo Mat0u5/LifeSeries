@@ -12,10 +12,12 @@ import net.minecraft.world.entity.Entity;
 import java.util.UUID;
 
 public abstract class Ability {
+	public static final int TRIGGER_KEYBIND_SLOTS = 5;
 	private UUID playerUUID;
 	private final Abilities ability;
 	private int heartsChange;
 	private boolean forced; // Given by default, e.g. boogeyman
+	private int triggerSlot = -1; // Stored so that it does not change
 
 	public Ability(Abilities ability) {
 		this.ability = ability;
@@ -32,6 +34,22 @@ public abstract class Ability {
 	public Ability setForced() {
 		this.forced = true;
 		return this;
+	}
+
+	public int getTriggerSlot() {
+		return triggerSlot;
+	}
+
+	public void setTriggerSlot(int triggerSlot) {
+		this.triggerSlot = triggerSlot;
+	}
+
+	public boolean hasKeyTrigger() {
+		return false;
+	}
+
+	// Triggered via packet sent from client
+	public void trigger(ServerPlayer player) {
 	}
 
 	public void reloadHeartsChange() {

@@ -36,7 +36,7 @@ import net.minecraft.world.entity.EntityTypes;
 
 public class GroundPoundAbility extends ChargeAbility {
 	public static final int RECHARGE_TICKS = 8 * 20; // 8s
-	public static final double SLAM_SPEED = 1;
+	public static final double SLAM_SPEED = 1.3;
 	public static final double RADIUS = 6;
 	public static final int LEVITATION_TICKS = 60;
 	public static final int STICKY_FEET_TICKS = 60;
@@ -60,7 +60,12 @@ public class GroundPoundAbility extends ChargeAbility {
 		return performingPound;
 	}
 
-	// Triggered via packet sent from client
+	@Override
+	public boolean hasKeyTrigger() {
+		return true;
+	}
+
+	@Override
 	public void trigger(ServerPlayer player) {
 		if (isInUse() || player.onGround() || InBetweenManager.isInInBetween(player) || player.isPassenger() || player.isInWater() || player.getAbilities().flying || !useCharge(player)) {
 			sendChargesPacket(player);
@@ -133,12 +138,14 @@ public class GroundPoundAbility extends ChargeAbility {
 				if (distance > RADIUS) continue;
 				BlockPos topBlock = findTopBlock(level, centerPos.offset(x, 0, z));
 				if (topBlock == null) continue;
-				int delay = 1 + (int) Math.round(distance / WAVE_SPEED);
-				TaskScheduler.schedulePriorityTask(delay, () -> createBlockCopyAndRaise(level, topBlock, topBlock));
-				if (!level.getBlockState(topBlock).isCollisionShapeFullBlock(level, topBlock)) {
-					// Makes full blocks below the main non-full blocks move with them - eg snow layers.
-					TaskScheduler.schedulePriorityTask(delay, () -> createBlockCopyAndRaise(level, topBlock.below(), topBlock));
-				}
+				int delay = (int) Math.round(distance / WAVE_SPEED);
+				boolean moveBlockBelow = !level.getBlockState(topBlock).isCollisionShapeFullBlock(level, topBlock); // Makes full blocks below the main non-full blocks move with them - eg snow layers.
+				Runnable raise = () -> {
+					createBlockCopyAndRaise(level, topBlock, topBlock);
+					if (moveBlockBelow) createBlockCopyAndRaise(level, topBlock.below(), topBlock);
+				};
+				if (delay == 0) raise.run(); // Center rises on the slam tick
+				else TaskScheduler.schedulePriorityTask(delay, raise);
 			}
 		}
 	}

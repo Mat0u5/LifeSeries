@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.features.abilities;
 
 import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
 import net.mat0u5.matlib.client.render.RenderUtils;
@@ -30,7 +31,7 @@ public class GrapplingCrossbowClient {
 	private static int delayTicks;
 
 	public static boolean canBeUsed(LocalPlayer player) {
-		return AbilityChargesClient.hasAbility(Abilities.GRAPPLING_CROSSBOW) && GrapplingCrossbowAbility.holdsCrossbow(player) && !player.isSpectator();
+		return AbilityChargesClient.hasAbility(Abilities.GRAPPLING_CROSSBOW) && GrapplingCrossbowAbility.holdsCrossbow(player) && !player.isSpectator() && !InBetweenManager.isInInBetween(player);
 	}
 
 	public static void onKeyPress() {
