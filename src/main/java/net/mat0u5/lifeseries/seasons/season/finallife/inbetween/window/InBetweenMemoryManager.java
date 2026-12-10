@@ -24,6 +24,8 @@ public class InBetweenMemoryManager {
 	private static final List<String> BUNDLED_FILES = List.of(
 			"death1/1.jpg", "death1/1.ogg", "death1/2.jpg", "death1/2.ogg"
 			,"death2/1.jpg", "death2/1.ogg", "death2/2.jpg", "death2/2.ogg"
+			,"death4/1.jpg", "death4/1.ogg", "death4/2.jpg", "death4/2.ogg"
+			,"death5/1.jpg", "death5/1.ogg", "death5/2.jpg", "death5/2.ogg"
 	);
 	private static final Pattern DEATH_FOLDER_PATTERN = Pattern.compile("death([1-9]\\d{0,3})");
 	private static final Pattern MEMORY_FILE_PATTERN = Pattern.compile("([1-9]\\d{0,3})\\.(png|jpg|jpeg|ogg)");
