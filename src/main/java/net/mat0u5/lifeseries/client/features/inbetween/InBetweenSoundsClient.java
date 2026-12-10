@@ -31,7 +31,9 @@ public class InBetweenSoundsClient {
 	// Played in this order first, then random ones from the sound event
 	private static final Map<Integer, List<String>> WHISPER_ORDER = Map.of(
 			1, List.of("you_are_here", "build_up", "build_up_get_stronger", "win", "look_to_the_past", "trust_no_one", "build_up", "look_to_the_past"),
-			2, List.of("adapt_adapt", "bring_them_back", "bring_them_back_surprise_us", "try_this")
+			2, List.of("adapt_adapt", "bring_them_back", "bring_them_back_surprise_us", "try_this"),
+			4, List.of("youve_done_better", "not_exciting", "not_as_good", "whats_the_next_one"),
+			5, List.of("predictable", "dont_leave", "we_know_better")
 	);
 	private static final Random random = new Random();
 

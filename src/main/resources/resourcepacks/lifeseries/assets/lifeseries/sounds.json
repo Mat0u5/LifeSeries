@@ -469,6 +469,31 @@
     "finallife_inbetween_whisper_death3": {
         "sounds": []
     },
+    "finallife_inbetween_whisper_death4": {
+        "sounds": [
+            "lifeseries:finallife/inbetween/whisper/death4/fill_the_void",
+            "lifeseries:finallife/inbetween/whisper/death4/fill_the_void2",
+            "lifeseries:finallife/inbetween/whisper/death4/not_as_good",
+            "lifeseries:finallife/inbetween/whisper/death4/not_as_good2",
+            "lifeseries:finallife/inbetween/whisper/death4/not_exciting",
+            "lifeseries:finallife/inbetween/whisper/death4/too_much",
+            "lifeseries:finallife/inbetween/whisper/death4/too_much_too_much",
+            "lifeseries:finallife/inbetween/whisper/death4/well_keep_waiting",
+            "lifeseries:finallife/inbetween/whisper/death4/well_keep_waiting2",
+            "lifeseries:finallife/inbetween/whisper/death4/whats_the_next_one",
+            "lifeseries:finallife/inbetween/whisper/death4/whats_the_next_one_next_one",
+            "lifeseries:finallife/inbetween/whisper/death4/whos_next",
+            "lifeseries:finallife/inbetween/whisper/death4/youve_done_better"
+        ]
+    },
+    "finallife_inbetween_whisper_death5": {
+        "sounds": [
+            "lifeseries:finallife/inbetween/whisper/death5/dont_leave",
+            "lifeseries:finallife/inbetween/whisper/death5/predictable",
+            "lifeseries:finallife/inbetween/whisper/death5/we_know_better",
+            "lifeseries:finallife/inbetween/whisper/death5/youre_better_now"
+        ]
+    },
     "finallife_inbetween_window_wind": {
         "sounds": [
             "lifeseries:finallife/inbetween/window_wind"

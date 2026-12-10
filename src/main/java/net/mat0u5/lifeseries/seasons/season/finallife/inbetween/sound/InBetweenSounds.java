@@ -12,7 +12,7 @@ import java.util.List;
 
 public class InBetweenSounds {
 	private static final double BACKGROUND_SOUND_START_DISTANCE = 60; // Distance at which the background music starts playing from the choices.
-	private static final int WHISPER_DEATHS = 3; // Deaths with built-in whispers
+	private static final int WHISPER_DEATHS = 5; // Deaths with built-in whispers
 
 	private final InBetweenInstance inBetween;
 	private boolean backgroundSoundStarted = false;

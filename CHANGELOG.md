@@ -1,2 +1,2 @@
-Recreated session 5 of Final Life.
+Recreated session 6 of Final Life.
 Bug fixes.
