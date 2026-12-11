@@ -45,8 +45,8 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
             textField.setValue(question);
             textField.setResponder(this::onChanged);
             //? if <= 1.20 {
-            //textField.moveCursorToStart();
-             //?} else {
+            /*textField.moveCursorToStart();
+             *///?} else {
             textField.moveCursorToStart(false);
             //?}
             this.parent = parent;
@@ -60,9 +60,9 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
             textField.setX(x + 25 + textRenderer.width(questionText) + 7);
             int buttonX = resetButton != null ? resetButton.getX() : width;
             textField.setWidth(buttonX-textField.getX()-10);
-            //~ renames_26_1_volatile
-            textField.extractRenderState(context, mouseX, mouseY, tickDelta);
-            //~ !renames_26_1_volatile
+            //~ renames_26_1_volatile, renames_26_4_volatile
+            textField.extractRenderState(context);
+            //~ !renames_26_1_volatile, !renames_26_4_volatile
         }
 
         @Override

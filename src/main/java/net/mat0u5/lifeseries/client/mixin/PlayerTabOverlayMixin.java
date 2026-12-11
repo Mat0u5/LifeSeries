@@ -67,15 +67,19 @@ public class PlayerTabOverlayMixin {
     /*@Redirect(method = "extractRenderState",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/scores/ReadOnlyScoreInfo;safeFormatValue(Lnet/minecraft/world/scores/ReadOnlyScoreInfo;Lnet/minecraft/network/chat/numbers/NumberFormat;)Lnet/minecraft/network/chat/MutableComponent;"))
+    *///?} else if <= 26.3 {
+    /*@Redirect(method = "extractRenderState",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/scores/ReadOnlyScoreInfo;formatValue(Lnet/minecraft/network/chat/numbers/NumberFormat;)Lnet/minecraft/network/chat/MutableComponent;"))
     *///?} else {
-    @Redirect(method = "extractRenderState",
+    @Redirect(method = "extractContents",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/scores/ReadOnlyScoreInfo;formatValue(Lnet/minecraft/network/chat/numbers/NumberFormat;)Lnet/minecraft/network/chat/MutableComponent;"))
     //?}
     private MutableComponent modifyFormattedScore(ReadOnlyScoreInfo readableScoreboardScore, NumberFormat numberFormat) {
         //? if <= 26.1 {
-        //MutableComponent originalText = ReadOnlyScoreInfo.safeFormatValue(readableScoreboardScore, numberFormat);
-        //?} else {
+        /*MutableComponent originalText = ReadOnlyScoreInfo.safeFormatValue(readableScoreboardScore, numberFormat);
+        *///?} else {
         MutableComponent originalText = readableScoreboardScore.formatValue(numberFormat);
         //?}
         Objective objective = ls$getDisplayedObjective();
@@ -104,8 +108,8 @@ public class PlayerTabOverlayMixin {
 
         Scoreboard scoreboard = client.level.getScoreboard();
         //? if <= 1.20 {
-        //return scoreboard.getDisplayObjective(Scoreboard.DISPLAY_SLOT_LIST);
-        //?} else {
+        /*return scoreboard.getDisplayObjective(Scoreboard.DISPLAY_SLOT_LIST);
+        *///?} else {
         return scoreboard.getDisplayObjective(DisplaySlot.LIST);
         //?}
     }

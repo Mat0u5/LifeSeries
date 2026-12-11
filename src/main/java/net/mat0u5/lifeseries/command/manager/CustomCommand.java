@@ -13,8 +13,13 @@ import net.mat0u5.lifeseries.seasons.season.wildlife.WildLifeCommands;
 import net.mat0u5.lifeseries.seasons.season.wildlife.WildLifeTriviaCommand;
 import net.mat0u5.lifeseries.seasons.secretsociety.SocietyCommands;
 import net.mat0u5.lifeseries.seasons.subin.SubInCommands;
+import net.mat0u5.lifeseries.seasons.util.WatcherManager;
+import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.matlib.command.Command;
+import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 
@@ -32,6 +37,18 @@ public abstract class CustomCommand extends Command {
 			return true;
 		}
 		return super.checkBanned(source);
+	}
+
+	public static boolean isAdminOrWatcher(CommandSourceStack source) {
+		if (PermissionManager.isAdmin(source)) return true;
+		ServerPlayer self = source.getPlayer();
+		return self != null && WatcherManager.WATCHERS_SEE_BOOGEY_AND_SOCIETY.get() && ((IPlayer) self).ls$isWatcher();
+	}
+
+	public boolean checkAdminOrWatcher(CommandSourceStack source) {
+		if (isAdminOrWatcher(source)) return false;
+		sendCommandFailure(source, Component.nullToEmpty("You do not have permission to use this command."));
+		return true;
 	}
 
 	private static List<Command> cache = null;

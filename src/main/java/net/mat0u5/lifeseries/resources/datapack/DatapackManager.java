@@ -48,49 +48,51 @@ public class DatapackManager {
         //? if = 26.2
         //return "26.2";
         //? if = 26.3
-        return "26.3";
+        //return "26.3";
+        //? if = 26.4
+        return "26.4";
     }
 
     public static String getResourceTriviaPackVersion() {
         //? if < 1.20.5 {
-        //return "_pre1.20.5";
-        //?} else if < 1.21 {
-        //return "_pre1.21";
-        //?} else if <= 1.21.4 {
-        //return "";
-        //?} else if <= 26.2 {
-        //return "_1.21.5";
-        //?} else {
+        /*return "_pre1.20.5";
+        *///?} else if < 1.21 {
+        /*return "_pre1.21";
+        *///?} else if <= 1.21.4 {
+        /*return "";
+        *///?} else if <= 26.2 {
+        /*return "_1.21.5";
+        *///?} else {
         return "_26.3";
         //?}
     }
 
     public static String getResourceNiceLifeTriviaPackVersion() {
         //? if < 1.20.5 {
-        //return "_pre1.20.5";
-        //?} else if < 1.21 {
-        //return "_pre1.21";
-        //?} else if <= 1.21.4 {
-        //return "";
-        //?} else if <= 1.21.5 {
-        //return "_1.21.5";
-        //?} else if <= 26.2 {
-        //return "_1.21.6";
-        //?} else {
+        /*return "_pre1.20.5";
+        *///?} else if < 1.21 {
+        /*return "_pre1.21";
+        *///?} else if <= 1.21.4 {
+        /*return "";
+        *///?} else if <= 1.21.5 {
+        /*return "_1.21.5";
+        *///?} else if <= 26.2 {
+        /*return "_1.21.6";
+        *///?} else {
         return "_26.3";
         //?}
     }
 
     public static String getResourceTaskPackVersion() {
         //? if < 1.20.5 {
-        //return "_pre1.20.5";
-        //?} else if < 1.21 {
-        //return "_pre1.21";
-        //?} else if <= 1.21.4 {
-        //return "";
-        //?} else if <= 26.2 {
-        //return "_1.21.5";
-        //?} else {
+        /*return "_pre1.20.5";
+        *///?} else if < 1.21 {
+        /*return "_pre1.21";
+        *///?} else if <= 1.21.4 {
+        /*return "";
+        *///?} else if <= 26.2 {
+        /*return "_1.21.5";
+        *///?} else {
         return "_26.3";
         //?}
     }

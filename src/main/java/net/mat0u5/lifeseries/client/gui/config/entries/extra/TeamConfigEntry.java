@@ -24,8 +24,8 @@ import java.util.*;
 //? if >= 1.21.9
 import net.minecraft.client.input.*;
 //? if <= 26.1 {
-//import net.minecraft.ChatFormatting;
-//?} else {
+/*import net.minecraft.ChatFormatting;
+*///?} else {
 import net.minecraft.world.scores.TeamColor;
 //?}
 
@@ -137,21 +137,21 @@ public class TeamConfigEntry extends ModifiableListEntry {
         textFieldAllowedKill.setX(field4X);
         textFieldGainLife.setX(field5X);
 
-        //~ renames_26_1_volatile
-        textFieldLives.extractRenderState(context, mouseX, mouseY, tickDelta);
-        textFieldName.extractRenderState(context, mouseX, mouseY, tickDelta);
-        textFieldColor.extractRenderState(context, mouseX, mouseY, tickDelta);
-        textFieldAllowedKill.extractRenderState(context, mouseX, mouseY, tickDelta);
-        textFieldGainLife.extractRenderState(context, mouseX, mouseY, tickDelta);
-        //~ !renames_26_1_volatile
+        //~ renames_26_1_volatile, renames_26_4_volatile
+        textFieldLives.extractRenderState(context);
+        textFieldName.extractRenderState(context);
+        textFieldColor.extractRenderState(context);
+        textFieldAllowedKill.extractRenderState(context);
+        textFieldGainLife.extractRenderState(context);
+        //~ !renames_26_1_volatile, !renames_26_4_volatile
         textFieldLives.setEditable(!isNonEditableLivesTeam());
 
         if (getTeamNum() == null) textFieldLives.setTextColor(TextColors.PASTEL_RED);
         else textFieldLives.setTextColor(TextColors.WHITE);
         var teamColor = getTeamColor();
         //? if <= 26.1 {
-        //if (teamColor == null || teamColor.getColor() == null) {
-        //?} else {
+        /*if (teamColor == null || teamColor.getColor() == null) {
+        *///?} else {
         if (teamColor == null) {
         //?}
             textFieldColor.setTextColor(TextColors.PASTEL_RED);
@@ -160,8 +160,8 @@ public class TeamConfigEntry extends ModifiableListEntry {
         else {
             textFieldColor.setTextColor(TextColors.WHITE);
             //? if <= 26.1 {
-            //textFieldName.setTextColor(TextColors.toArgb(255, teamColor.getColor()));
-            //?} else {
+            /*textFieldName.setTextColor(TextColors.toArgb(255, teamColor.getColor()));
+            *///?} else {
             textFieldName.setTextColor(TextColors.toArgb(255, teamColor.rgb()));
             //?}
         }
@@ -235,8 +235,8 @@ public class TeamConfigEntry extends ModifiableListEntry {
             }
             if (hoverText != null) {
                 //? if <= 1.21.5 {
-                //context.renderTooltip(textRenderer, textRenderer.split(hoverText, 210), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
-                 //?} else {
+                /*context.renderTooltip(textRenderer, textRenderer.split(hoverText, 210), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
+                 *///?} else {
                 context.setTooltipForNextFrame(textRenderer, textRenderer.split(hoverText, 210), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
                 //?}
             }
