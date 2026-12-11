@@ -50,7 +50,9 @@ public class DatapackManager {
         //? if = 26.3
         //return "26.3";
         //? if = 26.4
-        return "26.4";
+        //return "26.4";
+        //? if = 27.1
+        return "27.1";
     }
 
     public static String getResourceTriviaPackVersion() {
