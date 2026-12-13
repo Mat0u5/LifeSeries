@@ -31,10 +31,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSession;
 
@@ -67,8 +64,8 @@ public class Hunger extends Wildcard {
     public static final ConfigRef<Double> SOUND_CHANCE = ConfigRef.of(() -> WildLifeConfig.get().WILDCARD_HUNGER_SOUND_CHANCE);
 
     //? if <= 1.20.3 {
-    //private static final List<MobEffect> effects = List.of(
-    //?} else {
+    /*private static final List<MobEffect> effects = List.of(
+    *///?} else {
     private static final List<Holder<MobEffect>> effects = List.of(
     //?}
             MobEffects.SPEED
@@ -111,8 +108,8 @@ public class Hunger extends Wildcard {
     );
 
     //? if <= 1.20.3 {
-    //private static final List<MobEffect> levelLimit = List.of(
-    //?} else {
+    /*private static final List<MobEffect> levelLimit = List.of(
+    *///?} else {
     private static final List<Holder<MobEffect>> levelLimit = List.of(
     //?}
             MobEffects.STRENGTH,
@@ -126,8 +123,8 @@ public class Hunger extends Wildcard {
     );
 
     //? if <= 1.20.3 {
-    //private static final List<MobEffect> durationLimit = List.of(
-    //?} else {
+    /*private static final List<MobEffect> durationLimit = List.of(
+    *///?} else {
     private static final List<Holder<MobEffect>> durationLimit = List.of(
     //?}
             MobEffects.INSTANT_HEALTH,
@@ -292,8 +289,8 @@ public class Hunger extends Wildcard {
         if (item == null) return;
         if (bannedFoodItems.contains(item)) return;
         //? if <= 1.20.5 {
-        //components.set(DataComponents.FOOD, new FoodProperties(0, 0, false, 1.6f, List.of()));
-        //?} else {
+        /^components.set(DataComponents.FOOD, new FoodProperties(0, 0, false, 1.6f, List.of()));
+        ^///?} else {
         components.set(DataComponents.FOOD, new FoodProperties(0, 0, false, 1.6f, Optional.empty(), List.of()));
         //?}
     }
@@ -302,15 +299,17 @@ public class Hunger extends Wildcard {
         if (item == null) return;
         if (bannedFoodItems.contains(item)) return;
         components.set(DataComponents.CONSUMABLE,
-                new Consumable(Consumable.DEFAULT_CONSUME_SECONDS, ItemUseAnimation.EAT, SoundEvents.GENERIC_EAT, true, List.of())
+                //~ if >= 26.4 'SoundEvents.GENERIC_EAT' -> 'Optional.of(SoundEvents.GENERIC_EAT)' {
+                new Consumable(Consumable.DEFAULT_CONSUME_SECONDS, ItemUseAnimation.EAT, Optional.of(SoundEvents.GENERIC_EAT), true, List.of())
+                //~}
         );
         components.set(DataComponents.FOOD, new FoodProperties(0, 0, false));
     }
     //?}
 
     //? if < 1.20.5 {
-    //public static void finishUsing(Item item, boolean isNormallyEdible, LivingEntity entity) {
-    //?} else {
+    /*public static void finishUsing(Item item, boolean isNormallyEdible, LivingEntity entity) {
+    *///?} else {
     public static void finishUsing(Item item, DataComponentMap normalComponents, LivingEntity entity) {
     //?}
         if (!(entity instanceof ServerPlayer player)) return;

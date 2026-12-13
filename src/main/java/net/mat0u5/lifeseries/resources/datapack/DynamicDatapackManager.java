@@ -73,8 +73,8 @@ public class DynamicDatapackManager {
 
     private static final String DATAPACK_MAIN = "Life Series Dynamic Datapack";
     //? if < 1.21 {
-    //private static final String DATAPACK_LOOTTABLE = DATAPACK_MAIN+"/data/lifeseriesdynamic/loot_tables";
-    //?} else {
+    /*private static final String DATAPACK_LOOTTABLE = DATAPACK_MAIN+"/data/lifeseriesdynamic/loot_tables";
+    *///?} else {
     private static final String DATAPACK_LOOTTABLE = DATAPACK_MAIN+"/data/lifeseriesdynamic/loot_table";
     //?}
     private static final String DATAPACK_MCMETA = DATAPACK_MAIN+"/pack.mcmeta";
@@ -212,7 +212,11 @@ public class DynamicDatapackManager {
     }
 
     //? if >= 26.3 {
-    private static RegistryOps.RegistryInfoLookup createLookup(MinecraftServer server) {
+    //? if <= 26.3 {
+    /*private static RegistryOps.RegistryInfoLookup createLookup(MinecraftServer server) {
+    *///?} else {
+    private static HolderGetter.Provider createLookup(MinecraftServer server) {
+    //?}
         HolderLookup.Provider registries = server.reloadableRegistries().lookup();
         Path lootTables = server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(DATAPACK_LOOTTABLE);
         HolderGetter<LootTable> loaded = registries.lookupOrThrow(Registries.LOOT_TABLE);
@@ -229,7 +233,11 @@ public class DynamicDatapackManager {
                 return loaded.get(tag);
             }
         };
-        return new RegistryOps.RegistryInfoLookup() {
+        //? if <= 26.3 {
+        /*return new RegistryOps.RegistryInfoLookup() {
+        *///?} else {
+        return new HolderGetter.Provider() {
+        //?}
             @Override
             @SuppressWarnings("unchecked")
             public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
@@ -248,7 +256,7 @@ public class DynamicDatapackManager {
 
     public static boolean shouldCopyLootTableToConfig(File file) {
         //? if = 26.3 {
-        if (file.exists() && file.isFile()) {
+        /*if (file.exists() && file.isFile()) {
             boolean isBroken = false;
             try (var lines = Files.lines(file.toPath())) {
                 isBroken = lines.anyMatch(line -> line.contains("\"functions\""));
@@ -258,13 +266,13 @@ public class DynamicDatapackManager {
                 return true;
             }
         }
-        //?}
+        *///?}
 
         return !file.exists();
     }
 
     //? if = 26.3 {
-    private static void backupLootTable(File file) {
+    /*private static void backupLootTable(File file) {
         File backup = new File(file.getPath() + ".bak");
         for (int i = 2; backup.exists(); i++) {
             backup = new File(file.getPath() + ".bak" + i);
@@ -274,7 +282,7 @@ public class DynamicDatapackManager {
             LifeSeries.LOGGER.warn("Loot table {} had errors and was replaced with the default. Old file was backed up to {}", file.getPath(), backup.getPath());
         } catch (Exception ignored) {}
     }
-    //?}
+    *///?}
 
     public static void disableDatapack() {
         OtherUtils.executeCommand("datapack disable \"file/Life Series Dynamic Datapack\"");

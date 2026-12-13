@@ -108,7 +108,7 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
                 RenderUtils.text(playerText, fieldX - 7 - textRenderer.width(playerText), rowY+6).colored(TextColors.LIGHT_GRAY).render(context, textRenderer);
             }
 
-            //~ renames_26_1_volatile
+            //~ renames_26_1_volatile, renames_26_4_volatile
             if (canHavePlayer()) {
                 ChatFormatting color = !showPlayer && !getPlayer().isEmpty() ? ChatFormatting.YELLOW : ChatFormatting.WHITE;
                 playerToggleButton.setMessage(Component.literal(showPlayer ? "▲" : "▼").withStyle(color));
@@ -129,7 +129,7 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
                 playerField.setWidth(fieldEndX-fieldX);
                 playerField.extractRenderState(context, mouseX, mouseY, tickDelta);
             }
-            //~ !renames_26_1_volatile
+            //~ !renames_26_1_volatile, !renames_26_4_volatile
         }
 
         @Override

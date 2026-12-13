@@ -84,8 +84,8 @@ import java.util.List;
 import java.util.UUID;
 
 //? if <= 1.20 {
-//import net.minecraft.network.protocol.login.ServerboundCustomQueryPacket;
-//?} else {
+/*import net.minecraft.network.protocol.login.ServerboundCustomQueryPacket;
+*///?} else {
 import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.mat0u5.matlib.network.packets.CustomQueryPacket;
 //?}
@@ -185,8 +185,8 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
             EntityType<?> morphType = null;
             if (!morphTypeStr.equalsIgnoreCase("null") && !morphUUIDStr.isEmpty()) {
                 //? if <= 1.21 {
-                //morphType = BuiltInRegistries.ENTITY_TYPE.get(IdentifierHelper.parse(morphTypeStr));
-                 //?} else {
+                /*morphType = BuiltInRegistries.ENTITY_TYPE.get(IdentifierHelper.parse(morphTypeStr));
+                 *///?} else {
                 morphType = BuiltInRegistries.ENTITY_TYPE.getValue(IdentifierHelper.parse(morphTypeStr));
                 //?}
             }
@@ -284,8 +284,8 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
                 totemItem = AnimationUtils.getSecretLifeTotemItem(payload.value().equalsIgnoreCase("task_red"));
             }
             //? if <= 26.2 {
-            //Minecraft.getInstance().gameRenderer.displayItemActivation(totemItem);
-            //?} else {
+            /*Minecraft.getInstance().gameRenderer.displayItemActivation(totemItem);
+            *///?} else {
             Minecraft.getInstance().player.displayItemActivation(totemItem);
             //?}
         });
@@ -476,8 +476,8 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
         LifeSeriesClient.sideTitle = payload.text();
         Minecraft client = Minecraft.getInstance();
         //? if <= 26.2 {
-        //if (client.gui instanceof GuiAccessor hudAccessor) {
-        //?} else {
+        /*if (client.gui instanceof GuiAccessor hudAccessor) {
+        *///?} else {
         if (client.gui.hud instanceof GuiAccessor hudAccessor) {
         //?}
             TextHud.sideTitleRemainTicks = hudAccessor.ls$titleFadeInTicks() + hudAccessor.ls$titleStayTicks() + hudAccessor.ls$titleFadeOutTicks();
@@ -531,8 +531,8 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
                 responseBuf.writeInt(LifeSeriesNetworkHandlerServer.OLD_PRELOGIN_TRANSACTION_ID);
 
                 //? if <= 1.20 {
-                //return OptionalEventReturn.of(new ServerboundCustomQueryPacket(packet.getTransactionId(), responseBuf));
-                //?} else {
+                /*return OptionalEventReturn.of(new ServerboundCustomQueryPacket(packet.getTransactionId(), responseBuf));
+                *///?} else {
                 CustomQueryPacket answerPayload = new CustomQueryPacket(responseBuf);
                 return OptionalEventReturn.of(new ServerboundCustomQueryAnswerPacket(packet.transactionId(), answerPayload));
                 //?}
