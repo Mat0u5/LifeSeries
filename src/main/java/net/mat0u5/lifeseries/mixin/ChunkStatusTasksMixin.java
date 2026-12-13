@@ -70,8 +70,8 @@ public abstract class ChunkStatusTasksMixin {
                                 BlockState newState = netherReplace ? niceLife.transformNetherBlockState(oldState) : niceLife.transformOverworldBlockState(level, chunkAccess, blockPos, oldState);
                                 if (newState != null) {
                                     //? if <= 1.21.4 {
-                                    //chunkAccess.setBlockState(blockPos, newState, false);
-                                    //?} else {
+                                    /*chunkAccess.setBlockState(blockPos, newState, false);
+                                    *///?} else {
                                     chunkAccess.setBlockState(blockPos, newState, 1);
                                     //?}
                                 }

@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 
 import net.minecraft.resources.Identifier;
@@ -38,9 +39,9 @@ public class ModifiableSoundConfigEntry extends StringConfigEntry {
     public void renderEntry(GuiGraphicsExtractor context, int x, int y, int width, int height, int mouseX, int mouseY, boolean hovered, float tickDelta) {
         playSoundButton.setX(textField.getX()+textField.getWidth()+4);
         playSoundButton.setY(textField.getY());
-        //~ renames_26_1_volatile
-        playSoundButton.extractRenderState(context, mouseX, mouseY, tickDelta);
-        //~ !renames_26_1_volatile
+        //~ renames_26_1_volatile, renames_26_4_volatile
+        playSoundButton.extractRenderState(context);
+        //~ !renames_26_1_volatile, !renames_26_4_volatile
         super.renderEntry(context, x, y, width, height, mouseX, mouseY, hovered, tickDelta);
     }
 
@@ -66,11 +67,18 @@ public class ModifiableSoundConfigEntry extends StringConfigEntry {
         try {
             Identifier soundId = IdentifierHelper.parse(getValue());
             clearError();
-            SoundInstance instance = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(soundId), 1);
+            //? if <= 26.3 {
+            /*SoundInstance instance = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(soundId), 1);
             //~ if >= 26.3 '.resolve(' -> '.getOrResolve(' {
             var resolved = instance.getOrResolve(Minecraft.getInstance().getSoundManager());
+            boolean isUnknown = resolved == null;
             //~}
-            if (resolved == null) {
+            *///?} else {
+            SoundInstance instance = SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(soundId)), 1, 1);
+            boolean resolved = instance.resolveAndSelectSound(Minecraft.getInstance().getSoundManager());
+            boolean isUnknown = !resolved;
+            //?}
+            if (isUnknown) {
                 setWarn("Unknown Sound Event");
                 soundInstance = null;
             }

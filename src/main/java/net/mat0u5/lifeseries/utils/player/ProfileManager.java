@@ -258,8 +258,8 @@ public class ProfileManager {
         /*player.connection.send(new ClientboundRespawnPacket(
                         new CommonPlayerSpawnInfo(
                                 //? if <= 1.20.3 {
-                                //level.dimensionTypeId(),
-                                //?} else {
+                                /^level.dimensionTypeId(),
+                                ^///?} else {
                                 level.dimensionTypeRegistration(),
                                 //?}
                                 level.dimension(),
@@ -279,14 +279,17 @@ public class ProfileManager {
                 new CommonPlayerSpawnInfo(
                         level.dimensionTypeRegistration(),
                         level.dimension(),
-                        BiomeManager.obfuscateSeed(level.getSeed()),
+                        //? if <= 26.3 {
+                        /*BiomeManager.obfuscateSeed(level.getSeed()),
+                        *///?}
                         player.gameMode.getGameModeForPlayer(),
                         //? if <= 26.2 {
-                        //player.gameMode.getPreviousGameModeForPlayer(),
-                        //?} else {
+                        /*player.gameMode.getPreviousGameModeForPlayer(),
+                        *///?} else {
                         Optional.ofNullable(player.gameMode.getPreviousGameModeForPlayer()),
                         //?}
-                        level.isDebug(),
+                        //? if <= 26.3
+                        //level.isDebug(),
                         level.isFlat(),
                         player.getLastDeathLocation(),
                         player.getPortalCooldown(),
@@ -315,16 +318,16 @@ public class ProfileManager {
 
     private static void restorePlayerState(ServerPlayer player, ServerLevel level, PlayerList playerList) {
         //? if <= 1.21 {
-        //player.connection.send(new ClientboundPlayerPositionPacket(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), Collections.emptySet(), 0));
-        //?} else {
+        /*player.connection.send(new ClientboundPlayerPositionPacket(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), Collections.emptySet(), 0));
+        *///?} else {
         player.connection.send(new ClientboundPlayerPositionPacket(0, PositionMoveRotation.of(player), Collections.emptySet()));
         //?}
 
         //? if <= 1.21 {
-        //player.connection.send(new ClientboundSetCarriedItemPacket(player.getInventory().selected));
-        //?} else if <= 1.21.4 {
-        //player.connection.send(new ClientboundSetCursorItemPacket(player.getInventory().getSelected()));
-        //?} else {
+        /*player.connection.send(new ClientboundSetCarriedItemPacket(player.getInventory().selected));
+        *///?} else if <= 1.21.4 {
+        /*player.connection.send(new ClientboundSetCursorItemPacket(player.getInventory().getSelected()));
+        *///?} else {
         player.connection.send(new ClientboundSetCursorItemPacket(player.getInventory().getSelectedItem()));
         //?}
 
@@ -336,8 +339,8 @@ public class ProfileManager {
 
         for (MobEffectInstance effect : player.getActiveEffects()) {
             //? if <= 1.20.3 {
-            //player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect));
-            //?} else {
+            /*player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect));
+            *///?} else {
             player.connection.send(new ClientboundUpdateMobEffectPacket(player.getId(), effect, false));
             //?}
         }
