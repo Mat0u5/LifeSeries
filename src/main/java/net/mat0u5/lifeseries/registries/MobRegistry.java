@@ -97,8 +97,8 @@ public class MobRegistry {
                     .clientTrackingRange(8)
                     .updateInterval(1)
                     //? if <= 1.21 {
-                    //.build(GrapplingHook.ID.toString())
-                    //?} else {
+                    /*.build(GrapplingHook.ID.toString())
+                    *///?} else {
                     .build(GRAPPLING_HOOK_KEY)
                     //?}
     );

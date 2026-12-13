@@ -93,8 +93,8 @@ public class InBetweenBuilder {
 
 	public static List<Slice> loadStructureSlices(ServerLevel level, String prefix) {
 		//? if <= 26.2 {
-		//StructureTemplateManager manager = level.getStructureManager();
-		//?} else {
+		/*StructureTemplateManager manager = level.getStructureManager();
+		*///?} else {
 		StructureTemplateManager manager = level.getStructureTemplateManager();
 		//?}
 		Map<Vec3i, Identifier> idsByCell = new HashMap<>();
@@ -267,8 +267,8 @@ public class InBetweenBuilder {
 	private static String getMetadata(@Nullable CompoundTag nbt) {
 		if (nbt == null) return "";
 		//? if <= 1.21.4 {
-		//return nbt.getString("metadata");
-		//?} else {
+		/*return nbt.getString("metadata");
+		*///?} else {
 		return nbt.getStringOr("metadata", "");
 		//?}
 	}

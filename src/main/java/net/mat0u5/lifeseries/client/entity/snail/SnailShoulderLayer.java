@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 //? if <= 1.21.9 {
-//import net.minecraft.client.model.PlayerModel;
-//?} else {
+/*import net.minecraft.client.model.PlayerModel;
+*///?} else {
 import net.minecraft.client.model.player.PlayerModel;
 //?}
 //? if <= 1.21 {
@@ -24,8 +24,8 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.mat0u5.matlib.client.utils.interfaces.IEntityRenderState;
 //?}
 //? if <= 1.21.6 {
-//import net.minecraft.client.renderer.MultiBufferSource;
-//?} else {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+*///?} else {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 //?}
@@ -46,8 +46,8 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 	public void render(PoseStack poseStack, MultiBufferSource buffer, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTick, float age, float headYaw, float headPitch) {
 *///?} else {
 //? if <= 1.21.6 {
-//public class SnailShoulderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
-//?} else {
+/*public class SnailShoulderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
+*///?} else {
 public class SnailShoulderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 //?}
 	private static final SnailRenderState SNAIL_STATE = new SnailRenderState();
@@ -55,8 +55,8 @@ public class SnailShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMod
 	private final SnailModel model;
 
 	//? if <= 1.21.6 {
-	//public SnailShoulderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderer, EntityModelSet modelSet) {
-	//?} else {
+	/*public SnailShoulderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderer, EntityModelSet modelSet) {
+	*///?} else {
 	public SnailShoulderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer, EntityModelSet modelSet) {
 	//?}
 		super(renderer);
@@ -65,8 +65,8 @@ public class SnailShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
 	@Override
 	//? if <= 1.21.6 {
-	//public void render(PoseStack poseStack, MultiBufferSource buffer, int light, PlayerRenderState state, float yRot, float xRot) {
-	//?} else {
+	/*public void render(PoseStack poseStack, MultiBufferSource buffer, int light, PlayerRenderState state, float yRot, float xRot) {
+	*///?} else {
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
 	//?}
 		if (!(state instanceof IEntityRenderState accessor) || !(accessor.ml$getEntity() instanceof Player player)) return;
@@ -86,15 +86,15 @@ public class SnailShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
 		RenderType renderType = model.renderType(snail.texture());
 		//? if <= 1.20.5 {
-		//model.renderToBuffer(poseStack, buffer.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-		//?} else if <= 1.21 {
-		//model.renderToBuffer(poseStack, buffer.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY);
-		//?} else if <= 1.21.6 {
+		/*model.renderToBuffer(poseStack, buffer.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+		*///?} else if <= 1.21 {
+		/*model.renderToBuffer(poseStack, buffer.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY);
+		*///?} else if <= 1.21.6 {
 		/*model.setupAnim(SNAIL_STATE);
 		model.renderToBuffer(poseStack, buffer.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY);
 		*///?} else if <= 26.2 {
-		//collector.submitModel(model, SNAIL_STATE, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
-		//?} else {
+		/*collector.submitModel(model, SNAIL_STATE, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+		*///?} else {
 		collector.submitModel(model, SNAIL_STATE, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		//?}
 		poseStack.popPose();

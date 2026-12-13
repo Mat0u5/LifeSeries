@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
@@ -10,7 +11,6 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -101,8 +101,8 @@ public class ShieldBashClient {
 		//?}
 		drawOutline(graphics, progress);
 		//? if <= 1.21.5 {
-		//graphics.pose().popPose();
-		//?} else {
+		/*graphics.pose().popPose();
+		*///?} else {
 		graphics.pose().popMatrix();
 		//?}
 	}
@@ -111,7 +111,7 @@ public class ShieldBashClient {
 		for (float[] row : cellAlpha) Arrays.fill(row, 0);
 		for (List<int[]> cells : List.of(LEFT_FILL_ORDER, RIGHT_FILL_ORDER)) {
 			for (int i = 0; i < cells.size(); i++) {
-				float alpha = Mth.clamp(progress * cells.size() - i, 0, 1);
+				float alpha = OtherUtils.clamp(progress * cells.size() - i, 0, 1);
 				if (alpha <= 0) break;
 				cellAlpha[cells.get(i)[1]][cells.get(i)[0]] = alpha;
 			}
@@ -220,7 +220,7 @@ public class ShieldBashClient {
 			double dx = end[0] - start[0];
 			double dy = end[1] - start[1];
 			double segmentLegnth = Math.hypot(dx, dy);
-			double segments = Mth.clamp(((x - start[0]) * dx + (y - start[1]) * dy) / (segmentLegnth * segmentLegnth), 0, 1);
+			double segments = OtherUtils.clamp(((x - start[0]) * dx + (y - start[1]) * dy) / (segmentLegnth * segmentLegnth), 0, 1);
 			double distance = Math.hypot(start[0] + segments * dx - x, start[1] + segments * dy - y);
 			if (distance < bestDistance) {
 				bestDistance = distance;
@@ -234,7 +234,7 @@ public class ShieldBashClient {
 	private static float cooldownProgress() {
 		long now = timeSinceStart();
 		if (cooldownEnd < 0 || now >= cooldownEnd) return 1;
-		return Mth.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
+		return OtherUtils.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
 	}
 
 	public static void applyShieldThrust(PoseStack poseStack, InteractionHand hand) {
@@ -260,7 +260,7 @@ public class ShieldBashClient {
 	}
 
 	private static float smoothstepInterpolation(float x) {
-		x = Mth.clamp(x, 0, 1);
+		x = OtherUtils.clamp(x, 0, 1);
 		return x * x * (3 - 2*x);
 	}
 

@@ -26,8 +26,8 @@ import net.minecraft.util.RandomSource;
 //?}
 
 //? if <= 1.21.6 {
-//public class InBetweenBackgroundParticle extends TextureSheetParticle {
-//?} else {
+/*public class InBetweenBackgroundParticle extends TextureSheetParticle {
+*///?} else {
 public class InBetweenBackgroundParticle extends SingleQuadParticle {
 //?}
     private static final int MAX_TEXTURES = 64;

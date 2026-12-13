@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -87,7 +88,11 @@ public class InBetweenTransition {
 		if (fadeSound == null) return;
 		SoundEvent sound = SoundEvent.createVariableRangeEvent(IdentifierHelper.parse(fadeSound));
 		fadeSound = null;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1, 1));
+		//? if <= 26.3 {
+		/*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1, 1));
+		*///?} else {
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), 1, 1));
+		//?}
 	}
 
 	public static void stopTransition() {

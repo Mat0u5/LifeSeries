@@ -11,18 +11,18 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if <= 1.21.9 {
-//@Mixin(value = RenderType.class)
-//?} else {
+/*@Mixin(value = RenderType.class)
+*///?} else {
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 @Mixin(value = RenderTypes.class)
 //?}
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public class RenderTypesMixin {
 	//? if <= 1.21.11 {
-	//@Inject(method = {"entitySolid", "entityCutout", "entityCutoutNoCull", "entityTranslucent", "armorCutoutNoCull"}, at = @At("HEAD"), cancellable = true)
-	//?} else if <= 26.2 {
-	//@Inject(method = {"entitySolid", "entityCutout", "entityCutoutCull", "entityTranslucent", "armorCutoutNoCull"}, at = @At("HEAD"), cancellable = true)
-	//?} else {
+	/*@Inject(method = {"entitySolid", "entityCutout", "entityCutoutNoCull", "entityTranslucent", "armorCutoutNoCull"}, at = @At("HEAD"), cancellable = true)
+	*///?} else if <= 26.2 {
+	/*@Inject(method = {"entitySolid", "entityCutout", "entityCutoutCull", "entityTranslucent", "armorCutoutNoCull"}, at = @At("HEAD"), cancellable = true)
+	*///?} else {
 	@Inject(method = {"entitySolid", "entityCutout", "entityCutoutCull", "entityTranslucent", "armorCutoutNoCull", "armorCutoutNoCullGlint", "armorTrim"}, at = @At("HEAD"), cancellable = true)
 	//?}
 	private static void dashGhostRenderType(CallbackInfoReturnable<RenderType> cir, @Local(argsOnly = true) Identifier texture) {

@@ -51,8 +51,8 @@ public class SnailProtectEntity extends Snail {
 		serverData.setBoundPlayerUUID(target.getUUID());
 		serverData.updateSkin(owner);
 		//? if <= 26.2 {
-		//setInvulnerable(false);
-		//?} else {
+		/*setInvulnerable(false);
+		*///?} else {
 		setPermanentlyInvulnerable(false);
 		//?}
 		AttributeUtils.MAX_HEALTH.of(this).set(HEALTH);
@@ -171,23 +171,23 @@ public class SnailProtectEntity extends Snail {
 	private void attackPlayer(ServerPlayer player) {
 		Vec3 movement = player.getDeltaMovement();
 		//? if <= 1.21 {
-		//player.hurt(damageSources().mobAttack(this), blockedDamage);
-		//?} else {
+		/*player.hurt(damageSources().mobAttack(this), blockedDamage);
+		*///?} else {
 		player.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), blockedDamage);
 		//?}
 		player.setDeltaMovement(movement);
 		Vec3 away = player.position().subtract(position());
 		//? if <= 26.1 {
-		//player.knockback(KNOCKBACK, -away.x, -away.z);
-		//?} else {
+		/*player.knockback(KNOCKBACK, -away.x, -away.z);
+		*///?} else {
 		player.knockback(KNOCKBACK, -away.x, -away.z, damageSources().mobAttack(this), 0);
 		//?}
 		//? if <= 26.2 {
-		//player.hurtMarked = true;
-		//?} else {
+		/*player.hurtMarked = true;
+		*///?} else {
 		player.syncVelocity = true;
 		//?}
-		playSound(ModifiableSound.FINALLIFE_SNAIL_PROTECT_HIT.get(), 1, 1);
+		ModifiableSound.FINALLIFE_SNAIL_PROTECT_HIT.playFromEntity(this, 1, 1);
 	}
 
 	private boolean hasLanded() {
@@ -224,7 +224,7 @@ public class SnailProtectEntity extends Snail {
 	}
 
 	public void teleportEffects() {
-		playSound(ModifiableSound.FINALLIFE_SNAIL_PROTECT_TELEPORT.get(), getSoundVolume(), getVoicePitch());
+		ModifiableSound.FINALLIFE_SNAIL_PROTECT_TELEPORT.playFromEntity(this, getSoundVolume(), getVoicePitch());
 		AnimationUtils.spawnTeleportParticles((ServerLevel) level(), position());
 	}
 
@@ -291,12 +291,12 @@ public class SnailProtectEntity extends Snail {
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return ModifiableSound.FINALLIFE_SNAIL_PROTECT_HURT.get();
+		return ModifiableSound.FINALLIFE_SNAIL_PROTECT_HURT.get().orElse(null);
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return ModifiableSound.FINALLIFE_SNAIL_PROTECT_DEATH.get();
+		return ModifiableSound.FINALLIFE_SNAIL_PROTECT_DEATH.get().orElse(null);
 	}
 
 	@Override

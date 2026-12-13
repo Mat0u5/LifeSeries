@@ -89,8 +89,8 @@ public class TriviaBotPathfinding {
         if (playerPos == null || path == null || !(bot.level() instanceof ServerLevel level)) return;
         Vec3 target = InBetweenTriviaPath.getClosestPathPoint(path, playerPos);
         if (target == null) return;
-        level.playSound(null, bot.getX(), bot.getY(), bot.getZ(), ModifiableSound.FINALLIFE_TRIVIA_TELEPORT.get(), bot.getSoundSource(), bot.soundVolume(), bot.getVoicePitch());
-        level.playSound(null, target.x, target.y, target.z, ModifiableSound.FINALLIFE_TRIVIA_TELEPORT.get(), bot.getSoundSource(), bot.soundVolume(), bot.getVoicePitch());
+        ModifiableSound.FINALLIFE_TRIVIA_TELEPORT.playFromWorld(level, bot.getX(), bot.getY(), bot.getZ(), bot.getSoundSource(), bot.soundVolume(), bot.getVoicePitch());
+        ModifiableSound.FINALLIFE_TRIVIA_TELEPORT.playFromWorld(level, target.x, target.y, target.z, bot.getSoundSource(), bot.soundVolume(), bot.getVoicePitch());
         AnimationUtils.spawnTeleportParticles(level, bot.position());
         AnimationUtils.spawnTeleportParticles(level, target);
         bot.getNavigation().stop();

@@ -39,8 +39,8 @@ import java.util.UUID;
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 
 //? if <= 1.20.3 {
-//import net.minecraft.world.entity.MobType;
-//?}
+/*import net.minecraft.world.entity.MobType;
+*///?}
 //? if >= 1.21.2 {
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.core.component.DataComponents;
@@ -163,7 +163,11 @@ public class ThrownWeaponManager {
 	private static final Consumable THROW_CONSUMABLE = Consumable.builder()
 			.consumeSeconds(CONSUME_DURATION)
 			.animation(ItemUseAnimation.NONE)
-			.sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY))
+			//? if <= 26.3 {
+			/*.sound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY))
+			*///?} else {
+			.noSound()
+			//?}
 			.hasConsumeParticles(false)
 			.build();
 	//?}
@@ -258,8 +262,8 @@ public class ThrownWeaponManager {
 		});
 		float result = (float) damage[0];
 		//? if <= 1.20.5 {
-		//result += EnchantmentHelper.getDamageBonus(stack, target.getType());
-		//?} else {
+		/*result += EnchantmentHelper.getDamageBonus(stack, target.getType());
+		*///?} else {
 		result = EnchantmentHelper.modifyDamage(level, stack, target, source, result);
 		//?}
 
@@ -269,16 +273,16 @@ public class ThrownWeaponManager {
 
 	public static boolean isBlockedByShield(LivingEntity target, DamageSource source, float damage) {
 		//? if <= 1.21.4 {
-		//return target.isDamageSourceBlocked(source);
-		//?} else {
+		/*return target.isDamageSourceBlocked(source);
+		*///?} else {
 		if (damage <= 0.0F) return false;
 		ItemStack blockingWith = target.getItemBlockingWith();
 		if (blockingWith == null) return false;
 		BlocksAttacks blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);
 		if (blocksAttacks == null) return false;
 		//? if <= 1.21.11 {
-		//if (blocksAttacks.bypassedBy().map(source::is).orElse(false)) return false;
-		//?} else {
+		/*if (blocksAttacks.bypassedBy().map(source::is).orElse(false)) return false;
+		*///?} else {
 		if (blocksAttacks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) return false;
 		//?}
 		Vec3 sourcePos = source.getSourcePosition();
@@ -289,18 +293,22 @@ public class ThrownWeaponManager {
 			toSource = new Vec3(toSource.x, 0.0, toSource.z).normalize();
 			angle = Math.acos(toSource.dot(viewVector));
 		}
-		return blocksAttacks.resolveBlockedDamage(source, damage, angle) > 0.0F;
+		//? if <= 26.3 {
+		/*return blocksAttacks.resolveBlockedDamage(source, damage, angle) > 0.0F;
+		*///?} else {
+		return blocksAttacks.resolveBlockedDamage(source, damage, angle).isPresent();
+		//?}
 		//?}
 	}
 
 	public static void disableShield(ServerLevel level, LivingEntity target) {
 		//? if <= 1.20.3 {
-		//if (target instanceof Player player) player.disableShield(true);
-		//?} else if <= 1.21 {
-		//if (target instanceof Player player) player.disableShield();
-		//?} else if <= 1.21.4 {
-		//if (target instanceof Player player) player.disableShield(player.getUseItem());
-		//?} else {
+		/*if (target instanceof Player player) player.disableShield(true);
+		*///?} else if <= 1.21 {
+		/*if (target instanceof Player player) player.disableShield();
+		*///?} else if <= 1.21.4 {
+		/*if (target instanceof Player player) player.disableShield(player.getUseItem());
+		*///?} else {
 		ItemStack blockingWith = target.getItemBlockingWith();
 		if (blockingWith == null) return;
 		BlocksAttacks blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);

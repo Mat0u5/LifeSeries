@@ -21,8 +21,8 @@ public class EffectRegistry {
 	public static final float STICKY_FEET_JUMP_FACTOR = 0.4f;
 
 	//? if <= 1.20.3 {
-	//public static final MobEffect STICKY_FEET = Registry.register(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
-	//?} else {
+	/*public static final MobEffect STICKY_FEET = Registry.register(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
+	*///?} else {
 	public static final Holder<MobEffect> STICKY_FEET = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
 	//?}
 
@@ -48,7 +48,7 @@ public class EffectRegistry {
 			level.sendParticles(ParticleTypes.FALLING_HONEY, entity.getX(), entity.getY() + entity.getBbHeight() * 0.25, entity.getZ(), 2, entity.getBbWidth() / 4, entity.getBbHeight() / 8, entity.getBbWidth() / 4, 0);
 		}
 		if (entity.getRandom().nextInt(5) == 0) {
-			level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModifiableSound.FINALLIFE_STICKY_FEET.get(), entity.getSoundSource(), 0.25f, 1);
+			ModifiableSound.FINALLIFE_STICKY_FEET.playFromWorld(level, entity.getX(), entity.getY(), entity.getZ(), entity.getSoundSource(), 0.25f, 1);
 		}
 	}
 }

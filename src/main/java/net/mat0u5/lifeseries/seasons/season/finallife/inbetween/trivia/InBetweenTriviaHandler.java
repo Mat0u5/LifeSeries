@@ -237,8 +237,8 @@ public class InBetweenTriviaHandler extends TriviaHandler {
 		itemSpawner1 = new ItemSpawner();
 
 		//? if <= 1.20.5 {
-		//itemSpawner1.addItem(Objects.requireNonNull(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.SILK_TOUCH, 1))), 249);
-		//?} else {
+		/*itemSpawner1.addItem(Objects.requireNonNull(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.SILK_TOUCH, 1))), 249);
+		*///?} else {
 		itemSpawner1.addItem(Objects.requireNonNull(ItemStackUtils.createEnchantedBook(Enchantments.SILK_TOUCH, 1)), 249);
 		//?}
 
@@ -256,8 +256,8 @@ public class InBetweenTriviaHandler extends TriviaHandler {
 		itemSpawner2 = new ItemSpawner();
 
 		//? if <= 1.20.5 {
-		//itemSpawner2.addItem(Objects.requireNonNull(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.MENDING, 1))), 249);
-		//?} else {
+		/*itemSpawner2.addItem(Objects.requireNonNull(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(Enchantments.MENDING, 1))), 249);
+		*///?} else {
 		itemSpawner2.addItem(Objects.requireNonNull(ItemStackUtils.createEnchantedBook(Enchantments.MENDING, 1)), 249);
 		//?}
 

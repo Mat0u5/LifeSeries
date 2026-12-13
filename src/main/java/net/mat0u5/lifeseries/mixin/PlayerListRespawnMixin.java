@@ -83,8 +83,8 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 //? if <= 1.21 {
-//import net.minecraft.world.level.portal.DimensionTransition;
-//?} else {
+/*import net.minecraft.world.level.portal.DimensionTransition;
+*///?} else {
 import net.minecraft.world.level.portal.TeleportTransition;
 //?}
 

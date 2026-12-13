@@ -38,6 +38,13 @@ import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 //?}
+//? if > 26.3 {
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+//?}
 
 @Mixin(value = LevelRenderer.class, priority = 1)
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
@@ -53,10 +60,19 @@ public class LevelRendererMixin {
     }
     *///?}
 
-    //? if >= 26.3 {
-    @WrapMethod(method = "executeClassicTransparency")
+    //? if = 26.3 {
+    /*@WrapMethod(method = "executeClassicTransparency")
     private void copyInBetweenDepth(ChunkSectionsToRender chunks, FeatureRenderDispatcher.PreparedFrame frame, RenderPass renderPass, Operation<Void> original) {
-        InBetweenShaders.copySceneDepth(renderPass, pass -> original.call(chunks, frame, pass));
+        InBetweenShaders.copySceneDepth(renderPass, pass -> {}, pass -> original.call(chunks, frame, pass));
+    }
+    *///?} else if > 26.3 {
+    @Shadow @Final private LevelTargetBundle targets;
+
+    @WrapMethod(method = "executeClassicTransparency")
+    private void copyInBetweenDepth(ChunkSectionsToRender chunks, ChunkSectionsToRender.ImprovedFogTextures fog, FeatureRenderDispatcher.PreparedFrame frame, RenderPass renderPass, boolean hasWaterMask, Operation<Void> original) {
+        InBetweenShaders.copySceneDepth(renderPass,
+                pass -> pass.setUniform("WaterMaskSampler", targets.waterMask.get().getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)),
+                pass -> original.call(chunks, fog, frame, pass, hasWaterMask));
     }
     //?}
 
@@ -68,8 +84,8 @@ public class LevelRendererMixin {
         double y = Mth.lerp(partialTick, entity.yOld, entity.getY());
         double z = Mth.lerp(partialTick, entity.zOld, entity.getZ());
         //? if <= 1.21 {
-        //float yRot = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
-        //?}
+        /^float yRot = Mth.lerp(partialTick, entity.yRotO, entity.getYRot());
+        ^///?}
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         int light = dispatcher.getPackedLightCoords(entity, partialTick);
         Matrix4f pose = new Matrix4f(poseStack.last().pose());
@@ -82,8 +98,8 @@ public class LevelRendererMixin {
             bufferSource.endBatch();
             DashClient.forEachGhost(entity, x, y, z, (dx, dy, dz) -> {
                 //? if <= 1.21 {
-                //dispatcher.render(entity, x - camX + dx, y - camY + dy, z - camZ + dz, yRot, partialTick, ghostPoseStack, bufferSource, light);
-                //?} else {
+                /^dispatcher.render(entity, x - camX + dx, y - camY + dy, z - camZ + dz, yRot, partialTick, ghostPoseStack, bufferSource, light);
+                ^///?} else {
                 dispatcher.render(entity, x - camX + dx, y - camY + dy, z - camZ + dz, partialTick, ghostPoseStack, bufferSource, light);
                 //?}
             }, bufferSource::endBatch);
@@ -97,8 +113,8 @@ public class LevelRendererMixin {
     }
     *///?} else {
     //? if <= 1.21.11 {
-    //@WrapOperation(method = "submitEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
-    //?} else {
+    /*@WrapOperation(method = "submitEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+    *///?} else {
     @WrapOperation(method = "submitEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
     //?}
     private void submitGhoseEntities(EntityRenderDispatcher dispatcher, EntityRenderState state, CameraRenderState camera, double x, double y, double z, PoseStack poseStack, SubmitNodeCollector collector, Operation<Void> original) {
@@ -107,8 +123,8 @@ public class LevelRendererMixin {
         Entity entity = accessor.ml$getEntity();
         Runnable render = () -> DashClient.forEachGhost(entity, state.x, state.y, state.z, (dx, dy, dz) -> dispatcher.submit(state, camera, x + dx, y + dy, z + dz, new PoseStack(), collector), () -> {});
         //? if <= 26.1 {
-        //DashClient.deferGhosts(render);
-        //?} else {
+        /*DashClient.deferGhosts(render);
+        *///?} else {
         render.run();
         //?}
     }

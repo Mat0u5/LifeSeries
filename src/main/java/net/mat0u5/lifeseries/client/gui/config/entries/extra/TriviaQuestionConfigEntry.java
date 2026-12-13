@@ -114,20 +114,20 @@ public class TriviaQuestionConfigEntry extends ModifiableListEntry {
                 playerToggleButton.setMessage(Component.literal(showPlayer ? "▲" : "▼").withStyle(color));
                 playerToggleButton.setX(fieldEndX - TOGGLE_BUTTON_SIZE);
                 playerToggleButton.setY(y+2);
-                playerToggleButton.extractRenderState(context, mouseX, mouseY, tickDelta);
+                playerToggleButton.extractRenderState(context);
                 fieldEndX -= TOGGLE_BUTTON_SIZE + 5;
             }
 
             textField.setY(y+1);
             textField.setX(fieldX);
             textField.setWidth(fieldEndX-fieldX);
-            textField.extractRenderState(context, mouseX, mouseY, tickDelta);
+            textField.extractRenderState(context);
 
             if (showPlayer) {
                 playerField.setY(rowY+1);
                 playerField.setX(fieldX);
                 playerField.setWidth(fieldEndX-fieldX);
-                playerField.extractRenderState(context, mouseX, mouseY, tickDelta);
+                playerField.extractRenderState(context);
             }
             //~ !renames_26_1_volatile, !renames_26_4_volatile
         }

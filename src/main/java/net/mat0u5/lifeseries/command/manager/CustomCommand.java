@@ -24,6 +24,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
+//? if > 26.3 {
+import com.mojang.serialization.MapCodec;
+import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.permissions.Permissions;
+//?}
 
 public abstract class CustomCommand extends Command {
 	public List<String> getAdminCommands() {
@@ -52,6 +61,28 @@ public abstract class CustomCommand extends Command {
 		sendCommandFailure(source, Component.nullToEmpty("You do not have permission to use this command."));
 		return true;
 	}
+
+	//? if <= 26.3 {
+	/*public static Predicate<CommandSourceStack> requireAdminIf(BooleanSupplier condition) {
+		return source -> condition.getAsBoolean() && PermissionManager.isAdmin(source);
+	}
+	*///?} else {
+	public static Predicate<CommandSourceStack> requireAdminIf(BooleanSupplier condition) {
+		return Commands.hasPermission(new AdminIfCheck(condition));
+	}
+
+	private record AdminIfCheck(BooleanSupplier condition) implements PermissionCheck {
+		@Override
+		public boolean check(PermissionSet permissions) {
+			return condition.getAsBoolean() && permissions.hasPermission(Permissions.COMMANDS_ADMIN);
+		}
+
+		@Override
+		public MapCodec<AdminIfCheck> codec() {
+			return MapCodec.unit(this);
+		}
+	}
+	//?}
 
 	private static List<Command> cache = null;
 	public static List<Command> getAllCommands() {

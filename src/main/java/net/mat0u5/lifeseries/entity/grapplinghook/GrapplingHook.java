@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 //? if <= 1.21.5 {
-//import net.minecraft.nbt.CompoundTag;
-//?} else {
+/*import net.minecraft.nbt.CompoundTag;
+*///?} else {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?}
@@ -55,8 +55,8 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 	public GrapplingHook(EntityType<? extends GrapplingHook> type, Level level) {
 		super(type, level);
 		//? if <= 1.21 {
-		//noCulling = true;
-		//?}
+		/*noCulling = true;
+		*///?}
 	}
 
 	public GrapplingHook(ServerPlayer player, double range) {
@@ -170,7 +170,7 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 		}
 		this.setPos(pos);
 		float pitch = 1.2F / (this.random.nextFloat() * 0.2F + 0.9F);
-		this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModifiableSound.FINALLIFE_GRAPPLING_CROSSBOW_HOOK.get(), SoundSource.PLAYERS, 1, pitch);
+		ModifiableSound.FINALLIFE_GRAPPLING_CROSSBOW_HOOK.playFromWorld(this.level(), this.getX(), this.getY(), this.getZ(), SoundSource.PLAYERS, 1, pitch);
 		return true;
 	}
 
@@ -207,8 +207,8 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 			Vec3 delta = new Vec3(owner.getX() - this.getX(), owner.getY() - this.getY(), owner.getZ() - this.getZ()).scale(PULL_STRENGTH);
 			entity.addDeltaMovement(delta);
 			//? if <= 26.2 {
-			//entity.hurtMarked = true;
-			//?} else {
+			/*entity.hurtMarked = true;
+			*///?} else {
 			entity.syncVelocity = true;
 			//?}
 		}

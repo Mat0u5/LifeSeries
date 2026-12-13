@@ -14,7 +14,7 @@ plugins {
 	alias(libs.plugins.legacyforge.moddev).apply(false)
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 apply(plugin = "co.uzzu.dotenv.gradle")
 
 val cleanOutput = tasks.register<Delete>("cleanOutput") {

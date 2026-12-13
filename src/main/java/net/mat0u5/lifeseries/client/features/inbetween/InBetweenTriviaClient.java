@@ -19,7 +19,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -72,7 +71,8 @@ public class InBetweenTriviaClient {
 
 	private static final double FIREWORK_SIDE = 7;
 	private static final double FIREWORK_HEIGHT = 7;
-	private static final int[] FIREWORK_COLORS = {DyeColor.RED.getFireworkColor(), DyeColor.YELLOW.getFireworkColor(), DyeColor.LIME.getFireworkColor()};
+	private static final int[] FIREWORK_COLORS = {0xB3312C, 0xDECF2A, 0x41CD34};
+	private static final int WHITE_FIREWORK_COLOR = 0xF0F0F0;
 	private static final Identifier FACE_TEXTURE = IdentifierHelper.lifeseries("textures/effect/triviabot_firework.png");
 	private static final double FACE_PIXEL = 0.3;
 	private static final double SPARK_FRICTION = 0.91;
@@ -260,8 +260,8 @@ public class InBetweenTriviaClient {
 		*///?} else {
 		List<FireworkExplosion> explosions = List.of(new FireworkExplosion(FireworkExplosion.Shape.valueOf(shape), IntList.of(FIREWORK_COLORS), IntList.of(), false, false));
 		//? if <= 26.2 {
-		//level.createFireworks(pos.x, pos.y, pos.z, 0, 0, 0, explosions);
-		//?} else {
+		/*level.createFireworks(pos.x, pos.y, pos.z, 0, 0, 0, explosions);
+		*///?} else {
 		level.createFireworks(pos.x, pos.y, pos.z, 0, 0, 0, explosions, true);
 		//?}
 		//?}
@@ -291,7 +291,7 @@ public class InBetweenTriviaClient {
 		/*Particle flash = client.particleEngine.createParticle(ParticleTypes.FLASH, pos.x, pos.y, pos.z, 0, 0, 0);
 		if (flash != null) flash.setColor(1, 1, 1);
 		*///?} else {
-		client.particleEngine.createParticle(ColorParticleOption.create(ParticleTypes.FLASH, DyeColor.WHITE.getFireworkColor()), pos.x, pos.y, pos.z, 0, 0, 0);
+		client.particleEngine.createParticle(ColorParticleOption.create(ParticleTypes.FLASH, WHITE_FIREWORK_COLOR), pos.x, pos.y, pos.z, 0, 0, 0);
 		//?}
 	}
 

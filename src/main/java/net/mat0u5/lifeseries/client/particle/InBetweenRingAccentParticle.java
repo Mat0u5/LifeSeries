@@ -21,8 +21,8 @@ import net.minecraft.util.RandomSource;
 
 // Mostly the same as PortalParticle, with some changes.
 //? if <= 1.21.6 {
-//public class InBetweenRingAccentParticle extends TextureSheetParticle {
-//?} else {
+/*public class InBetweenRingAccentParticle extends TextureSheetParticle {
+*///?} else {
 public class InBetweenRingAccentParticle extends SingleQuadParticle {
 //?}
     private static final int PORTAL_TEXTURES = 8;

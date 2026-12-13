@@ -113,8 +113,8 @@ public class InvisibilityAbility extends ChargeAbility {
 	}
 
 	//? if <= 1.20.3 {
-	//private void addEffect(ServerPlayer player, MobEffect effect) {
-	//?} else {
+	/*private void addEffect(ServerPlayer player, MobEffect effect) {
+	*///?} else {
 	private void addEffect(ServerPlayer player, Holder<MobEffect> effect) {
 	//?}
 		MobEffectInstance current = player.getEffect(effect);
@@ -125,8 +125,8 @@ public class InvisibilityAbility extends ChargeAbility {
 	}
 
 	//? if <= 1.20.3 {
-	//private static void removeOwnEffect(ServerPlayer player, MobEffect effect) {
-	//?} else {
+	/*private static void removeOwnEffect(ServerPlayer player, MobEffect effect) {
+	*///?} else {
 	private static void removeOwnEffect(ServerPlayer player, Holder<MobEffect> effect) {
 	//?}
 		MobEffectInstance current = player.getEffect(effect);

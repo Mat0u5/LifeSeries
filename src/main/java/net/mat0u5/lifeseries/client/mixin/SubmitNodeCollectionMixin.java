@@ -39,8 +39,8 @@ public class SubmitNodeCollectionMixin {
 	}
 
 	//? if <= 26.1 {
-	//@ModifyVariable(method = {"submitModel", "submitModelPart"}, at = @At("HEAD"), argsOnly = true, ordinal = 2)
-	//?} else {
+	/*@ModifyVariable(method = {"submitModel", "submitModelPart"}, at = @At("HEAD"), argsOnly = true, ordinal = 2)
+	*///?} else {
 	@ModifyVariable(method = "submitModel", at = @At("HEAD"), argsOnly = true, ordinal = 2)
 	//?}
 	private int dashGhostTint(int tintedColor) {

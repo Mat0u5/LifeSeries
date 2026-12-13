@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.minecraft.client.animation.AnimationChannel;
 import net.minecraft.client.animation.Keyframe;
 import net.minecraft.client.animation.definitions.WardenAnimation;
@@ -66,7 +67,7 @@ public class SummonClient {
 		int next = 0;
 		while (next < keyframes.length - 1 && keyframes[next].timestamp() < seconds) next++;
 		int previous = Math.max(0, next - 1);
-		float progress = next == previous ? 0 : Mth.clamp(Mth.inverseLerp(seconds, keyframes[previous].timestamp(), keyframes[next].timestamp()), 0, 1);
+		float progress = next == previous ? 0 : OtherUtils.clamp(Mth.inverseLerp(seconds, keyframes[previous].timestamp(), keyframes[next].timestamp()), 0, 1);
 		float scale = channel.target() == AnimationChannel.Targets.POSITION ? POSITION_SCALE : 1;
 		channel.target().apply(part, keyframes[next].interpolation().apply(new Vector3f(), progress, keyframes, previous, next, scale));
 	}

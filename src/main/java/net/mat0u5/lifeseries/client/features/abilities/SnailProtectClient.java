@@ -1,9 +1,9 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.client.features.SnailSkinsClient;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +21,7 @@ public class SnailProtectClient {
 	public record ShoulderSnail(long healedAt, String skinName) {
 		public float calculateGrowthPercentage() {
 			float secondsLeft = (healedAt - System.nanoTime()) / 1.0E9F;
-			return 1 - Mth.clamp(secondsLeft / SnailProtectAbility.HEAL_SECONDS, 0, 1);
+			return 1 - OtherUtils.clamp(secondsLeft / SnailProtectAbility.HEAL_SECONDS, 0, 1);
 		}
 
 		public Identifier texture() {

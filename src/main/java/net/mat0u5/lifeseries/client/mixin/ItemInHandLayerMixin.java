@@ -34,8 +34,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
 //? if = 1.21.2 {
-//import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-//?} else if >= 1.21.4 {
+/*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+*///?} else if >= 1.21.4 {
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 //?}
 //? if >= 1.21.2
@@ -90,8 +90,8 @@ public class ItemInHandLayerMixin {
 
         ArmedModel model = (ArmedModel) ((RenderLayer<?, ?>) (Object) this).getParentModel();
         //? if <= 1.21.6 {
-        //model.translateToHand(arm, poseStack);
-        //?} else {
+        /*model.translateToHand(arm, poseStack);
+        *///?} else {
         model.translateToHand(state, arm, poseStack);
         //?}
         TridentClient.applyThirdPersonSpin(poseStack);

@@ -68,8 +68,8 @@ public class GrapplingCrossbowClient {
 
 	private static void swingHand(LocalPlayer player) {
 		//? if <= 26.2 {
-		//player.swing(InteractionHand.MAIN_HAND);
-		//?} else {
+		/*player.swing(InteractionHand.MAIN_HAND);
+		*///?} else {
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 		//?}
 	}

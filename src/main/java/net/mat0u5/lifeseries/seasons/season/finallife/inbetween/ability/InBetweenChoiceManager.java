@@ -21,8 +21,8 @@ import org.joml.Vector3f;
 import java.util.*;
 
 //? if <= 26.1 {
-//import net.minecraft.world.entity.EntityType;
-//?} else {
+/*import net.minecraft.world.entity.EntityType;
+*///?} else {
 import net.minecraft.world.entity.EntityTypes;
 //?}
 
@@ -68,8 +68,8 @@ public class InBetweenChoiceManager {
 
 	private static boolean hasTag(Entity entity) {
 		//? if <= 1.21.11 {
-		//return entity.getTags().contains(ENTITY_TAG);
-		//?} else {
+		/*return entity.getTags().contains(ENTITY_TAG);
+		*///?} else {
 		return entity.entityTags().contains(ENTITY_TAG);
 		//?}
 	}

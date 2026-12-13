@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
@@ -10,7 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
@@ -23,8 +23,10 @@ import java.util.Map;
 
 //? if >= 1.21.2 && <= 1.21.5
 //import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 1.21.6
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >= 1.21.6 && <= 26.3
+//import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//? if > 26.3
+import net.minecraft.client.gui.GuiPipeline;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
@@ -88,7 +90,7 @@ public class AbilityChargesClient {
 				return isBeingUsed ? 0 : levels;
 			}
 			float progress = (float) (System.nanoTime() - rechargeStart) / (rechargeEnd - rechargeStart);
-			return Mth.clamp((int) (progress * levels), 0, levels - 1);
+			return OtherUtils.clamp((int) (progress * levels), 0, levels - 1);
 		}
 	}
 
@@ -192,11 +194,13 @@ public class AbilityChargesClient {
 
 	private static void drawIcon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size) {
 		//? if <= 1.21 {
-		//graphics.blit(texture, x, y, 0.0F, 0.0F, size, size, size, size);
-		//?} else if <= 1.21.5 {
-		//graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, size, size, size, size);
-		//?} else {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		/*graphics.blit(texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		*///?} else if <= 1.21.5 {
+		/*graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		*///?} else if <= 26.3 {
+		/*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		*///?} else {
+		graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
 		//?}
 	}
 

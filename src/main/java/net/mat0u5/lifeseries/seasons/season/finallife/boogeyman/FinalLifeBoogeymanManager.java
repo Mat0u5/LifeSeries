@@ -53,8 +53,8 @@ import static net.mat0u5.lifeseries.LifeSeries.livesManager;
 import static net.mat0u5.matlib.MatLib.server;
 
 //? if <= 26.1 {
-//import net.minecraft.ChatFormatting;
-//?} else {
+/*import net.minecraft.ChatFormatting;
+*///?} else {
 import net.minecraft.world.scores.TeamColor;
 //?}
 //? if >= 1.20.5 {
@@ -87,8 +87,8 @@ public class FinalLifeBoogeymanManager {
 	public final ConfigRef<Double> HEARTBEAT_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE);
 
 	//? if <= 1.20.3 {
-	//private static final MobEffect SPEED_EFFECT = MobEffects.SPEED;
-	//?} else {
+	/*private static final MobEffect SPEED_EFFECT = MobEffects.SPEED;
+	*///?} else {
 	private static final Holder<MobEffect> SPEED_EFFECT = MobEffects.SPEED;
 	//?}
 

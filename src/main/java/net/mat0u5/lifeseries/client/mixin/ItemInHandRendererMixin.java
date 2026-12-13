@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if <= 1.21.6 {
-//import net.minecraft.client.renderer.MultiBufferSource;
-//?} else {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+*///?} else {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
 
@@ -31,8 +31,8 @@ import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public class ItemInHandRendererMixin {
     //? if <= 26.1 {
-    //@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
-    //?} else {
+    /*@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
+    *///?} else {
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
     //?}
     private void onArmAnim(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand) {
@@ -40,10 +40,10 @@ public class ItemInHandRendererMixin {
     }
 
     //? if <= 26.1 {
-    //@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER))
-    //?} else if <= 26.2 {
-    //@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER))
-    //?} else {
+    /*@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER))
+    *///?} else if <= 26.2 {
+    /*@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER))
+    *///?} else {
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER))
     //?}
     private void pullThrowableWeapon(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand) {
@@ -51,13 +51,13 @@ public class ItemInHandRendererMixin {
     }
 
     //? if <= 26.1 {
-    //@Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
-    //?} else {
+    /*@Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    *///?} else {
     @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
     //?}
     //? if <= 1.21.6 {
-    //private void armAdditions(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) MultiBufferSource buffers, @Local(argsOnly = true) int light) {
-    //?} else {
+    /*private void armAdditions(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) MultiBufferSource buffers, @Local(argsOnly = true) int light) {
+    *///?} else {
     private void armAdditions(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) SubmitNodeCollector buffers, @Local(argsOnly = true) int light) {
     //?}
         if (InvisibilityClient.isInvisible()) {

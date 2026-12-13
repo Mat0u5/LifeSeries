@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 public class SmallerAbility extends Ability {
 	public SmallerAbility() {
 		//? if <= 1.20.3 {
-		//super(Abilities.EMPTY);
-		//?} else {
+		/*super(Abilities.EMPTY);
+		*///?} else {
 		super(Abilities.SMALLER);
 		//?}
 	}

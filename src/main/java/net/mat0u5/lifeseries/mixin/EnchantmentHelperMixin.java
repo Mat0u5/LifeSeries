@@ -262,8 +262,8 @@ public class EnchantmentHelperMixin {
 
     @Inject(method = "getItemEnchantmentLevel", at = @At("RETURN"), cancellable = true)
     //? if <= 1.21.11 {
-    //private static void moreDropsFortune(Holder<Enchantment> enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-    //?} else {
+    /*private static void moreDropsFortune(Holder<Enchantment> enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+    *///?} else {
     private static void modifyFortune(Holder<Enchantment> enchantment, ItemInstance stack, CallbackInfoReturnable<Integer> cir) {
     //?}
         if (enchantment.is(Enchantments.FORTUNE) && MoreDropsAbility.hasMoreDrops(MoreDropsAbility.capturedEntity)) cir.setReturnValue(cir.getReturnValue() + MoreDropsAbility.getFortuneLevelAdd());

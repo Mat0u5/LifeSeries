@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
@@ -17,8 +18,10 @@ import java.util.List;
 //import com.mojang.blaze3d.systems.RenderSystem;
 //? if >= 1.21.2 && <= 1.21.5
 //import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 1.21.6
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >= 1.21.6 && <= 26.3
+//import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//? if > 26.3
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SecondWindClient {
 	private static final Identifier GLOW_TEXTURE = IdentifierHelper.lifeseries("textures/misc/second_wind_glow.png");
@@ -94,8 +97,8 @@ public class SecondWindClient {
 		if (effectStart < 0) return;
 		Minecraft client = Minecraft.getInstance();
 		//? if <= 26.1 {
-		//if (client.options.hideGui) return;
-		//?} else {
+		/*if (client.options.hideGui) return;
+		*///?} else {
 		if (client.gui.hud.isHidden()) return;
 		//?}
 		float pulse = getPulseStep(now);
@@ -118,9 +121,11 @@ public class SecondWindClient {
 			graphics.setColor(1, 1, 1, 1);
 			RenderSystem.disableBlend();
 			*///?} else if <= 1.21.5 {
-			//graphics.blit(RenderType::guiTextured, GLOW_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(edgeAlpha, GLOW_COLOR));
-			//?} else {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, GLOW_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(edgeAlpha, GLOW_COLOR));
+			/*graphics.blit(RenderType::guiTextured, GLOW_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(edgeAlpha, GLOW_COLOR));
+			*///?} else if <= 26.3 {
+			/*graphics.blit(RenderPipelines.GUI_TEXTURED, GLOW_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(edgeAlpha, GLOW_COLOR));
+			*///?} else {
+			graphics.blit(GuiPipeline.TEXTURED, GLOW_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(edgeAlpha, GLOW_COLOR));
 			//?}
 		}
 		//? if <= 1.21.5
@@ -164,7 +169,7 @@ public class SecondWindClient {
 
 	private static void drawBorder(GuiGraphicsExtractor graphics, int x, int y, int color, float progress) {
 		for (int i = 0; i < OUTLINE_FILL_ORDER.length; i++) {
-			float alpha = Mth.clamp(progress * OUTLINE_FILL_ORDER.length - i, 0, 1);
+			float alpha = OtherUtils.clamp(progress * OUTLINE_FILL_ORDER.length - i, 0, 1);
 			if (alpha <= 0) return;
 			int px = x + OUTLINE_FILL_ORDER[i][0];
 			int py = y + OUTLINE_FILL_ORDER[i][1];
@@ -174,7 +179,7 @@ public class SecondWindClient {
 
 	private static float cooldownProgress(long now) {
 		if (cooldownEnd < 0 || now >= cooldownEnd) return 1;
-		return Mth.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
+		return OtherUtils.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
 	}
 
 	private static float sustained(long now) {
@@ -221,11 +226,11 @@ public class SecondWindClient {
 	}
 
 	private static float smoothstepInterpolation(float x) {
-		x = Mth.clamp(x, 0, 1);
+		x = OtherUtils.clamp(x, 0, 1);
 		return x * x * (3 - 2*x);
 	}
 
 	private static int argb(float alpha, int rgb) {
-		return (Math.round(Mth.clamp(alpha, 0, 1) * 255) << 24) | (rgb & 0xFFFFFF);
+		return (Math.round(OtherUtils.clamp(alpha, 0, 1) * 255) << 24) | (rgb & 0xFFFFFF);
 	}
 }

@@ -285,8 +285,8 @@ public class TridentAbility extends Ability {
 		Vec3 spinCenter = eyePos.add(lookAng.scale(SPIN_HIT_DISTANCE));
 		for (Entity target : level.getEntitiesOfClass(Entity.class, spinArea, target -> (target instanceof LivingEntity || target instanceof EndCrystal) && target != player && target.isAlive() && !target.isSpectator() && target.getBoundingBox().inflate(SPIN_HIT_RADIUS).contains(spinCenter))) {
 			//? if <= 1.21 {
-			//target.hurt(level.damageSources().playerAttack(player), damage);
-			//?} else {
+			/*target.hurt(level.damageSources().playerAttack(player), damage);
+			*///?} else {
 			target.hurtServer(level, level.damageSources().playerAttack(player), damage);
 			//?}
 		}
@@ -328,16 +328,16 @@ public class TridentAbility extends Ability {
 
 	private static void syncVelocity(Entity entity) {
 		//? if <= 26.2 {
-		//entity.hurtMarked = true;
-		//?} else {
+		/*entity.hurtMarked = true;
+		*///?} else {
 		entity.syncVelocity = true;
 		//?}
 	}
 
 	public static ItemStack getThrownItem(ThrownTrident trident) {
 		//? if <= 1.20.2 {
-		//return ((ThrownTridentAccessor) trident).ls$getTridentItem();
-		//?} else {
+		/*return ((ThrownTridentAccessor) trident).ls$getTridentItem();
+		*///?} else {
 		return trident.getPickupItemStackOrigin();
 		//?}
 	}
@@ -368,8 +368,8 @@ public class TridentAbility extends Ability {
 		trident.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.UNBREAKING), 3);
 		//?}
 		//? if <= 1.20.3 {
-		//trident.setHoverName(Component.literal("Trident").withStyle(style -> style.withItalic(false)));
-		//?} else {
+		/*trident.setHoverName(Component.literal("Trident").withStyle(style -> style.withItalic(false)));
+		*///?} else {
 		trident.set(DataComponents.ITEM_NAME, Component.literal("Trident"));
 		//?}
 		ItemStackUtils.setCustomComponentBoolean(trident, "IgnoreBlacklist", true);
@@ -398,6 +398,6 @@ public class TridentAbility extends Ability {
 	}
 
 	public static void playSound(ServerPlayer player, ModifiableSound sound, float pitch) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, 1, pitch);
+		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 1, pitch);
 	}
 }

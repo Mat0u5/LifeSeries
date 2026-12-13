@@ -123,11 +123,11 @@ public abstract class ChargeAbility extends Ability {
 	}
 
 	protected static void playSound(ServerPlayer player, ModifiableSound sound) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, 1, 1);
+		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 1, 1);
 	}
 
 	protected static void playSound(ServerPlayer player, ModifiableSound sound, float volume, float pitch) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, volume, pitch);
+		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, volume, pitch);
 	}
 
 	public void sendChargesPacket(ServerPlayer player) {

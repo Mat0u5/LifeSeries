@@ -29,8 +29,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 //? if <= 26.1 {
-//import net.minecraft.world.entity.EntityType;
-//?} else {
+/*import net.minecraft.world.entity.EntityType;
+*///?} else {
 import net.minecraft.world.entity.EntityTypes;
 //?}
 
@@ -75,8 +75,8 @@ public class GroundPoundAbility extends ChargeAbility {
 		poundStartY = player.getY();
 		player.setDeltaMovement(0, -SLAM_SPEED, 0);
 		//? if <= 26.2 {
-		//player.hurtMarked = true;
-		//?} else {
+		/*player.hurtMarked = true;
+		*///?} else {
 		player.syncVelocity = true;
 		//?}
 	}
@@ -115,8 +115,8 @@ public class GroundPoundAbility extends ChargeAbility {
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS), other -> other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) <= RADIUS * RADIUS)) {
 			if (shouldDealDamage) {
 				//? if <= 1.21 {
-				//other.hurt(damageSource, DAMAGE);
-				//?} else {
+				/*other.hurt(damageSource, DAMAGE);
+				*///?} else {
 				other.hurtServer(level, damageSource, DAMAGE);
 				//?}
 			}

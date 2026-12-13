@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if <= 1.21 {
-//import net.minecraft.world.InteractionResultHolder;
-//?} else {
+/*import net.minecraft.world.InteractionResultHolder;
+*///?} else {
 import net.minecraft.world.InteractionResult;
 //?}
 
@@ -24,8 +24,8 @@ import net.minecraft.world.InteractionResult;
 public class ItemStackBoogeymanMixin {
     @Inject(method = "use", at = @At("HEAD"), cancellable = true)
     //? if <= 1.21 {
-    //private void ls$startChargingThrow(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
-    //?} else {
+    /*private void ls$startChargingThrow(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResultHolder<ItemStack>> cir) {
+    *///?} else {
     private void ls$startChargingThrow(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
     //?}
         ItemStack stack = (ItemStack) (Object) this;
@@ -33,8 +33,8 @@ public class ItemStackBoogeymanMixin {
         if (result == ThrownWeaponManager.UseResult.PASS) return;
         if (result == ThrownWeaponManager.UseResult.DENY) {
             //? if <= 1.21 {
-            //cir.setReturnValue(InteractionResultHolder.pass(stack));
-            //?} else {
+            /*cir.setReturnValue(InteractionResultHolder.pass(stack));
+            *///?} else {
             cir.setReturnValue(InteractionResult.PASS);
             //?}
             return;
@@ -43,8 +43,8 @@ public class ItemStackBoogeymanMixin {
 
         player.startUsingItem(hand);
         //? if <= 1.21 {
-        //cir.setReturnValue(InteractionResultHolder.consume(stack));
-        //?} else {
+        /*cir.setReturnValue(InteractionResultHolder.consume(stack));
+        *///?} else {
         cir.setReturnValue(InteractionResult.CONSUME);
         //?}
     }

@@ -10,16 +10,16 @@ import net.minecraft.core.Holder;
 
 public abstract class EffectAbility extends Ability {
 	//? if <= 1.20.3 {
-	//private final MobEffect effect;
-	//?} else {
+	/*private final MobEffect effect;
+	*///?} else {
 	private final Holder<MobEffect> effect;
 	//?}
 
 	private final int amplifier;
 
 	//? if <= 1.20.3 {
-	//public EffectAbility(Abilities ability, MobEffect effect, int amplifier) {
-	//?} else {
+	/*public EffectAbility(Abilities ability, MobEffect effect, int amplifier) {
+	*///?} else {
 	public EffectAbility(Abilities ability, Holder<MobEffect> effect, int amplifier) {
 	//?}
 		super(ability);

@@ -1,10 +1,10 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenInstance;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +61,7 @@ public class InBetweenTriviaPath {
 			Vec3 start = path.get(i);
 			Vec3 segment = path.get(i + 1).subtract(start);
 			double lengthSqr = segment.lengthSqr();
-			double t = lengthSqr < 1.0E-6 ? 0 : Mth.clamp(pos.subtract(start).dot(segment) / lengthSqr, 0, 1);
+			double t = lengthSqr < 1.0E-6 ? 0 : OtherUtils.clamp(pos.subtract(start).dot(segment) / lengthSqr, 0, 1);
 			double distance = start.add(segment.scale(t)).distanceToSqr(pos);
 			double length = Math.sqrt(lengthSqr);
 			if (distance < closestDistance) {

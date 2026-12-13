@@ -82,18 +82,18 @@ public class ClientUtils extends net.mat0u5.matlib.client.utils.ClientUtils {
         String heartType = texturePath.replaceFirst("hud/heart/", "");
         if (style.hardcore() && !heartType.startsWith("hardcore_")) heartType = "hardcore_" + heartType;
         //? if <= 1.20 {
-        //return IdentifierHelper.lifeseries("textures/gui/sprites/" + style.color() + "_" + heartType + ".png");
-        //?} else {
+        /*return IdentifierHelper.lifeseries("textures/gui/sprites/" + style.color() + "_" + heartType + ".png");
+        *///?} else {
         return IdentifierHelper.lifeseries(style.color() + "_" + heartType);
         //?}
     }
 
     public static Identifier getSkinTexture(PlayerInfo info) {
         //? if <= 1.20 {
-        //return info.getSkinLocation();
-        //?} else if <= 1.21.6 {
-        //return info.getSkin().texture();
-        //?} else {
+        /*return info.getSkinLocation();
+        *///?} else if <= 1.21.6 {
+        /*return info.getSkin().texture();
+        *///?} else {
         return info.getSkin().body().texturePath();
         //?}
     }

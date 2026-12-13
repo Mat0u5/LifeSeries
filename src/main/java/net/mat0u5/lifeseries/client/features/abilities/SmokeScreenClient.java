@@ -1,17 +1,19 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.MuffledEffect;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 //? if <= 1.21
 //import com.mojang.blaze3d.systems.RenderSystem;
 //? if >= 1.21.2 && <= 1.21.5
 //import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 1.21.6
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >= 1.21.6 && <= 26.3
+//import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//? if > 26.3
+import net.minecraft.client.gui.GuiPipeline;
 
 public class SmokeScreenClient {
 	private static final Identifier VIGNETTE_TEXTURE = IdentifierHelper.lifeseries("textures/misc/smoke_screen_vignette.png");
@@ -47,7 +49,7 @@ public class SmokeScreenClient {
 			}
 		}
 		float seconds = (now - startTime)/1.0E9f;
-		float open = Mth.clamp((seconds - DARK_SECONDS) / OPEN_SECONDS, 0, 1);
+		float open = OtherUtils.clamp((seconds - DARK_SECONDS) / OPEN_SECONDS, 0, 1);
 		float darkAlpha = DARK_ALPHA * (1 - open * open * (3 - 2 * open)) * strength;
 
 		int width = graphics.guiWidth();
@@ -64,9 +66,11 @@ public class SmokeScreenClient {
 		graphics.setColor(1, 1, 1, 1);
 		RenderSystem.disableBlend();
 		*///?} else if <= 1.21.5 {
-		//graphics.blit(RenderType::guiTextured, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(strength));
-		//?} else {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(strength));
+		/*graphics.blit(RenderType::guiTextured, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(strength));
+		*///?} else if <= 26.3 {
+		/*graphics.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(strength));
+		*///?} else {
+		graphics.blit(GuiPipeline.TEXTURED, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height, argb(strength));
 		//?}
 		if (darkAlpha > 0) graphics.fill(0, 0, width, height, argb(darkAlpha));
 		//? if <= 1.21.5
@@ -74,7 +78,7 @@ public class SmokeScreenClient {
 	}
 
 	private static int argb(float alpha) {
-		return Math.round(Mth.clamp(alpha, 0, 1) * 255) << 24;
+		return Math.round(OtherUtils.clamp(alpha, 0, 1) * 255) << 24;
 	}
 
 	public static void reset() {

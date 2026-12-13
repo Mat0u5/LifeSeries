@@ -46,15 +46,15 @@ import java.util.Set;
 import java.util.UUID;
 
 //? if <= 26.1 {
-//import net.minecraft.world.entity.EntityType;
-//?} else {
+/*import net.minecraft.world.entity.EntityType;
+*///?} else {
 import net.minecraft.world.entity.EntityTypes;
 //?}
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 //? if <= 1.20.5 {
-//import net.minecraft.world.item.enchantment.Enchantments;
-//?}
+/*import net.minecraft.world.item.enchantment.Enchantments;
+*///?}
 //? if = 26.2
 //import net.minecraft.tags.BlockItemTags;
 
@@ -230,8 +230,8 @@ public class ThrownWeapon {
 	private boolean isBreakablePlant(BlockState state, BlockPos pos) {
 		if (state.isAir() || state.getDestroySpeed(level, pos) != 0 || !state.getCollisionShape(level, pos).isEmpty()) return false;
 		//? if = 26.2 {
-		//if (state.is(BlockItemTags.SAPLINGS.block())) return true;
-		//?} else {
+		/*if (state.is(BlockItemTags.SAPLINGS.block())) return true;
+		*///?} else {
 		if (state.is(BlockTags.SAPLINGS)) return true;
 		//?}
 		return state.is(BlockTags.FLOWERS) || state.is(BlockTags.REPLACEABLE_BY_TREES);
@@ -276,8 +276,8 @@ public class ThrownWeapon {
 		Inventory inventory = owner.getInventory();
 
 		//? if <= 1.21.4 {
-		//int selectedSlot = inventory.selected;
-		 //?} else {
+		/*int selectedSlot = inventory.selected;
+		 *///?} else {
 		int selectedSlot = inventory.getSelectedSlot();
 		//?}
 		ItemStack heldItem = inventory.getItem(selectedSlot);
@@ -285,8 +285,8 @@ public class ThrownWeapon {
 		inventory.setItem(selectedSlot, weapon);
 		try {
 			//? if <= 1.21 {
-			//hurt = target.hurt(source, damage);
-			//?} else {
+			/*hurt = target.hurt(source, damage);
+			*///?} else {
 			hurt = target.hurtServer(level, source, damage);
 			//?}
 			if (hurt && !blockedByShield) {
@@ -340,8 +340,8 @@ public class ThrownWeapon {
 			if (direction.lengthSqr() < 1.0E-7) return;
 			direction = direction.normalize();
 			//? if <= 26.1 {
-			//livingTarget.knockback(knockback * 0.5F, -direction.x, -direction.z);
-			//?} else {
+			/*livingTarget.knockback(knockback * 0.5F, -direction.x, -direction.z);
+			*///?} else {
 			livingTarget.knockback(knockback * 0.5F, -direction.x, -direction.z, source, damage);
 			//?}
 		}
@@ -349,8 +349,8 @@ public class ThrownWeapon {
 
 	private DamageSource createDamageSource(ServerPlayer owner) {
 		//? if <= 1.21 {
-		//Holder<DamageType> type = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.PLAYER_ATTACK);
-		//?} else {
+		/*Holder<DamageType> type = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DamageTypes.PLAYER_ATTACK);
+		*///?} else {
 		Holder<DamageType> type = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.PLAYER_ATTACK);
 		//?}
 		return new DamageSource(type, display, owner);
@@ -462,8 +462,8 @@ public class ThrownWeapon {
 		for (ServerLevel serverLevel : server.getAllLevels()) {
 			for (Entity entity : serverLevel.getAllEntities()) {
 				//? if <= 1.21.11 {
-				//Set<String> tags = entity.getTags();
-				//?} else {
+				/*Set<String> tags = entity.getTags();
+				*///?} else {
 				Set<String> tags = entity.entityTags();
 				//?}
 				if (entity instanceof Display.BlockDisplay && tags.contains(GroundPoundAbility.BLOCK_DISPLAY_WAVE_TAG) && entity.tickCount > 20) {

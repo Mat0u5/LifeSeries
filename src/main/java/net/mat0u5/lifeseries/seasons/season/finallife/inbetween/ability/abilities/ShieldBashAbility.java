@@ -69,15 +69,15 @@ public class ShieldBashAbility extends Ability {
 		Vec3 center = player.position().add(look.x * BASH_FORWARD_OFFSET, 1, look.z * BASH_FORWARD_OFFSET);
 
 		level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 0, EXPLOSION_SIZE, 0, 0, 1);
-		level.playSound(null, center.x, center.y, center.z, ModifiableSound.FINALLIFE_SHIELD_BASH.get(), SoundSource.PLAYERS, 1, 1.2f);
+		ModifiableSound.FINALLIFE_SHIELD_BASH.playFromWorld(level, center.x, center.y, center.z, SoundSource.PLAYERS, 1, 1.2f);
 
 		AABB area = new AABB(center.x - PUSH_RADIUS, center.y - PUSH_RADIUS, center.z - PUSH_RADIUS, center.x + PUSH_RADIUS, center.y + PUSH_RADIUS, center.z + PUSH_RADIUS);
 		List<LivingEntity> pushedEntities = level.getEntitiesOfClass(LivingEntity.class, area, other -> other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(center) <= PUSH_RADIUS * PUSH_RADIUS);
 		DamageSource damageSource = level.damageSources().explosion(player, player);
 		for (LivingEntity other : pushedEntities) {
 			//? if <= 1.21 {
-			//other.hurt(damageSource, DAMAGE);
-			//?} else {
+			/*other.hurt(damageSource, DAMAGE);
+			*///?} else {
 			other.hurtServer(level, damageSource, DAMAGE);
 			//?}
 			push(player, other);
@@ -102,8 +102,8 @@ public class ShieldBashAbility extends Ability {
 		Vec3 movement = target.getDeltaMovement();
 		target.setDeltaMovement(movement.x / 2 + away.x, target.onGround() ? Math.min(0.4, movement.y / 2 + pushPower) : movement.y, movement.z / 2 + away.z);
 		//? if <= 26.2 {
-		//target.hurtMarked = true;
-		//?} else {
+		/*target.hurtMarked = true;
+		*///?} else {
 		target.syncVelocity = true;
 		//?}
 	}

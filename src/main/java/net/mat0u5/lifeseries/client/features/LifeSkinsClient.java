@@ -58,6 +58,8 @@ public class LifeSkinsClient {
     private static final Map<String, Tuple<Identifier, PlayerSkin>> lifeSkinsTextures = new ConcurrentHashMap<>();
     //?}
     private static final Map<UUID, String> currentPlayerSkinIds = new ConcurrentHashMap<>();
+    //? if > 26.3
+    private static final Map<String, TextureResources> lifeSkinsResources = new ConcurrentHashMap<>();
 
     public static void handleTexture(String skinName, String teamName, boolean slim, byte[] textureData) {
         String skinId = skinName+"_"+ teamName;
@@ -73,13 +75,17 @@ public class LifeSkinsClient {
              *///?} else if <= 26.3 {
             /*DynamicTexture texture = new DynamicTexture(() -> skinId, image);
             *///?} else {
-            TextureResources texture = TextureResources.from2dImage(() -> skinId, image);
+            TextureResources texture;
+            try (image) {
+                texture = TextureResources.from2dImage(() -> skinId, image);
+            }
             //?}
             removeTexture(skinId);
             //? if <= 26.3 {
             /*client.getTextureManager().register(textureId, texture);
             *///?} else {
             client.getTextureManager().registerProvider(textureId, new ExternalTextureProvider(texture));
+            lifeSkinsResources.put(skinId, texture);
             //?}
             LifeSeries.LOGGER.info(TextUtils.formatString("Updated life skins texture '{}'", textureId));
 
@@ -143,5 +149,9 @@ public class LifeSkinsClient {
             Minecraft.getInstance().getTextureManager().release(textureId.x);
             //?}
         }
+        //? if > 26.3 {
+        TextureResources resources = lifeSkinsResources.remove(skinId);
+        if (resources != null) resources.close();
+        //?}
     }
 }

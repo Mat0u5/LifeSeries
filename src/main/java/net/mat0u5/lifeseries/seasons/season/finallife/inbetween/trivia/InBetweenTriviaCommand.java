@@ -8,9 +8,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.TriviaQuestion;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.TriviaQuestionManager;
-import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,12 +42,12 @@ public class InBetweenTriviaCommand extends CustomCommand {
     public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("trivia")
-                        .requires(PermissionManager::isAdmin)
+                        .requires(requireAdmin())
                         .then(literal("preassign")
-                                .requires(source -> isAllowed())
+                                .requires(requireIf(this::isAllowed))
                                 .then(argument("player", EntityArgument.players())
-                                        .then(argument("question", StringArgumentType.greedyString())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(this.getTriviaSuggestionsStr(), builder))
+                                        .then(argument("question", greedyStringArg())
+                                                .suggests(suggestList(this::getTriviaSuggestionsStr))
                                                 .executes(context -> setTrivia(
                                                                 context.getSource(),
                                                                 EntityArgument.getPlayers(context, "player"),

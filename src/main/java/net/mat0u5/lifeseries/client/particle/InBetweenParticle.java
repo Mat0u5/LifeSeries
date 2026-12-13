@@ -20,13 +20,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 /*import net.minecraft.client.Minecraft;
 import org.joml.Matrix4f;
 *///?} else if <= 1.21.6 {
-//import com.mojang.blaze3d.vertex.PoseStack;
-//?}
+/*import com.mojang.blaze3d.vertex.PoseStack;
+*///?}
 
 public class InBetweenParticle extends Particle {
 	//? if >= 1.21.9 <= 26.1 {
-	//public static final ParticleRenderType GROUP = new ParticleRenderType("LIFESERIES_IN_BETWEEN");
-	//?} else if > 26.1 {
+	/*public static final ParticleRenderType GROUP = new ParticleRenderType("LIFESERIES_IN_BETWEEN");
+	*///?} else if > 26.1 {
 	public static final ParticleRenderType GROUP = new ParticleRenderType("LIFESERIES_IN_BETWEEN", "IB");
 	//?}
 

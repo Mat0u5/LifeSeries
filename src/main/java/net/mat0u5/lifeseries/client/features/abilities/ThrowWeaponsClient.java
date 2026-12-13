@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.minecraft.client.Minecraft;
@@ -44,7 +45,7 @@ public class ThrowWeaponsClient {
 			pullStarts.put(entity, start);
 		}
 		int pullTicks = Math.max(MIN_PULL_TICKS, ThrownWeaponManager.getSyncedChargeTicks(entity.getUseItem()));
-		float progress = Mth.clamp((now - start) / (float) (pullTicks * TICK_NANOS), 0, 1);
+		float progress = OtherUtils.clamp((now - start) / (float) (pullTicks * TICK_NANOS), 0, 1);
 		return 1 - (1 - progress) * (1 - progress);
 	}
 
@@ -67,8 +68,8 @@ public class ThrowWeaponsClient {
 		}
 		poseStack.translate(invert * offset.x * progress, offset.y * progress, offset.z * progress);
 		//? if <= 26.2 {
-		//poseStack.mulPose(rotation);
-		//?} else {
+		/*poseStack.mulPose(rotation);
+		*///?} else {
 		poseStack.rotate(rotation);
 		//?}
 	}

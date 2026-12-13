@@ -411,8 +411,8 @@ public abstract class Season {
     public boolean isTeamsSystemDisabledFor(ServerPlayer player) {
         if (TEAMS_SYSTEM_DISABLED.get()) return true;
         //? if <= 1.21.11 {
-        //if (player.getTags().contains("lifeseries_disable_teams")) return true;
-        //?} else {
+        /*if (player.getTags().contains("lifeseries_disable_teams")) return true;
+        *///?} else {
         if (player.entityTags().contains("lifeseries_disable_teams")) return true;
         //?}
         return false;

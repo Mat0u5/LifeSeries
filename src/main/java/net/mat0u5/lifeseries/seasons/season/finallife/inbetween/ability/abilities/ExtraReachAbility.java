@@ -14,8 +14,8 @@ public class ExtraReachAbility extends Ability {
 	//?}
 	public ExtraReachAbility() {
 		//? if <= 1.20.3 {
-		//super(Abilities.EMPTY);
-		//?} else {
+		/*super(Abilities.EMPTY);
+		*///?} else {
 		super(Abilities.EXTRA_REACH);
 		//?}
 	}

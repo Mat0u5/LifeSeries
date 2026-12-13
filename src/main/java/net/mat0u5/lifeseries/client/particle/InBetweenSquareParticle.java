@@ -17,8 +17,8 @@ import net.minecraft.util.RandomSource;
 //?}
 
 //? if <= 1.21.6 {
-//public class InBetweenSquareParticle extends TextureSheetParticle {
-//?} else {
+/*public class InBetweenSquareParticle extends TextureSheetParticle {
+*///?} else {
 public class InBetweenSquareParticle extends SingleQuadParticle {
 //?}
     public static final float NORMAL_SIZE = 0.03F;

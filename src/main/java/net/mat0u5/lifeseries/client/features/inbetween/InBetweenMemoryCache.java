@@ -7,7 +7,6 @@ import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenMemoryManager;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,16 +26,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
-//? if >= 1.21.11 {
-import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.function.Supplier;
-//?}
-//? if >= 1.21.11 <= 26.2 {
-//import com.mojang.blaze3d.textures.FilterMode;
-//?} else if > 26.2 {
-import com.mojang.renderpearl.api.textures.FilterMode;
-//?}
 
 public class InBetweenMemoryCache {
 	private static final Path CACHE_FOLDER = Path.of("./config/lifeseries/client/finallife/memory_cache");
@@ -114,7 +103,7 @@ public class InBetweenMemoryCache {
 		// Removes un-needed images
 		images.entrySet().removeIf(entry -> {
 			if (!newImages.contains(entry.getKey())) {
-				Minecraft.getInstance().getTextureManager().release(entry.getValue().texture());
+				InBetweenShaders.releaseTexture(entry.getValue().texture());
 				return true;
 			}
 			return false;
@@ -316,7 +305,7 @@ public class InBetweenMemoryCache {
 			int height = image.getHeight();
 			Identifier id = IdentifierHelper.lifeseries("dynamic/in_between_memory/" + hash);
 			try {
-				Minecraft.getInstance().getTextureManager().register(id, createMemoryTexture(hash, image));
+				InBetweenShaders.registerLinearTexture(id, "In-Between memory " + hash, image);
 				images.put(hash, new LoadedImage(id, width, height));
 			} catch (Exception e) {
 				LifeSeries.LOGGER.error("[In-Between] Failed to create texture of image {}", hash, e);
@@ -350,45 +339,6 @@ public class InBetweenMemoryCache {
 				reader.dispose();
 			}
 		}
-	}
-
-	private static MemoryTexture createMemoryTexture(String hash, NativeImage image) {
-		//? if <= 1.21.4 {
-		/*MemoryTexture texture = new MemoryTexture(image);
-		texture.setFilter(true, false);
-		return texture;
-		*///?} else if <= 1.21.9 {
-		/*MemoryTexture texture = new MemoryTexture(() -> "In-Between memory " + hash, image);
-		texture.setFilter(true, false);
-		return texture;
-		*///?} else {
-		return new MemoryTexture(() -> "In-Between memory " + hash, image);
-		//?}
-	}
-
-	// Smooth filtering
-	private static class MemoryTexture extends DynamicTexture {
-		//? if <= 1.21.4 {
-		/*MemoryTexture(NativeImage image) {
-			super(image);
-		}
-		*///?} else if <= 1.21.9 {
-		/*MemoryTexture(java.util.function.Supplier<String> label, NativeImage image) {
-			super(label, image);
-		}
-		*///?} else {
-		MemoryTexture(Supplier<String> label, NativeImage image) {
-			super(label, image);
-			this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-		}
-		//?}
-
-		//? if <= 1.21.9 {
-		/*@Override
-		public void setFilter(boolean blur, boolean mipmap) {
-			super.setFilter(true, false);
-		}
-		*///?}
 	}
 
 	private static boolean isCached(String hash, int size) {
@@ -434,7 +384,7 @@ public class InBetweenMemoryCache {
 		loadingImages.clear();
 		failedImages.clear();
 		for (LoadedImage image : images.values()) {
-			Minecraft.getInstance().getTextureManager().release(image.texture());
+			InBetweenShaders.releaseTexture(image.texture());
 		}
 		images.clear();
 	}

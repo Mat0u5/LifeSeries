@@ -17,11 +17,15 @@ public class InBetweenFileSound extends InBetweenSound {
 	public InBetweenFileSound(Identifier file, SoundSource source, boolean stream, int attenuationDistance, DoubleSupplier volume) {
 		super(file, source, false, volume); // No statements before super(), older versions compile with Java 17/21
 		//? if <= 1.20.5 {
-		//this.fileSound = new Sound(file.toString(), ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE, stream, false, attenuationDistance);
-		//?} else {
+		/*this.fileSound = new Sound(file.toString(), ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE, stream, false, attenuationDistance);
+		*///?} else {
 		this.fileSound = new Sound(file, ConstantFloat.of(1), ConstantFloat.of(1), 1, Sound.Type.FILE, stream, false, attenuationDistance);
 		//?}
-		this.fileEvents = new WeighedSoundEvents(file, null);
+		//? if <= 26.3 {
+		/*this.fileEvents = new WeighedSoundEvents(file, null);
+		*///?} else {
+		this.fileEvents = new WeighedSoundEvents(null);
+		//?}
 	}
 
 	//? if <= 26.2 {
@@ -30,12 +34,19 @@ public class InBetweenFileSound extends InBetweenSound {
 		this.sound = fileSound;
 		return fileEvents;
 	}
-	*///?} else {
-	@Override
+	*///?} else if <= 26.3 {
+	/*@Override
 	public WeighedSoundEvents getOrResolve(SoundManager soundManager) {
 		this.sound = fileSound;
 		this.soundEvent = fileEvents;
 		return fileEvents;
+	}
+	*///?} else {
+	@Override
+	public boolean resolveAndSelectSound(SoundManager soundManager) {
+		this.sound = fileSound;
+		this.soundEvent = fileEvents;
+		return true;
 	}
 	//?}
 }

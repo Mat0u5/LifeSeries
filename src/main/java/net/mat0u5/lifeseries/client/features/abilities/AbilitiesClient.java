@@ -187,8 +187,8 @@ public class AbilitiesClient {
 		if (distanceSq >= HEALTH_VISION_DISTANCE_SQ || !isActive(Abilities.HEALTH_VISION)) return null;
 		if (!(entity instanceof Player player) || client.player == null || player == client.getCameraEntity()) return null;
 		//? if <= 26.1 {
-		//if (!Minecraft.renderNames()) return null;
-		//?} else {
+		/*if (!Minecraft.renderNames()) return null;
+		*///?} else {
 		if (client.gui.hud.isHidden()) return null;
 		//?}
 		if (player.isSpectator() || player.isInvisibleTo(client.player)) return null;

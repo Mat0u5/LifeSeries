@@ -17,8 +17,8 @@ public class GameRendererMixin {
     //TODO check clampFov
 //? if >= 1.21.6 {
 	//? if <= 26.1 {
-	//@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))
-	//?} else {
+	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))
+	*///?} else {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V"))
 	//?}
 	private void copyInBetweenScene(CallbackInfo ci) {

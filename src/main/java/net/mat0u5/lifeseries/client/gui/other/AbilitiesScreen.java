@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.gui.other;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.client.events.ClientKeybinds;
 import net.mat0u5.lifeseries.client.features.abilities.AbilitiesClient;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
@@ -13,7 +14,6 @@ import net.mat0u5.matlib.utils.other.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,8 +30,15 @@ import java.util.UUID;
 
 //? if >= 1.21.2 && <= 1.21.5
 //import net.minecraft.client.renderer.rendertype.RenderType;
-//? if >= 1.21.6
-import net.minecraft.client.renderer.RenderPipelines;
+//? if >= 1.21.6 && <= 26.3
+//import net.minecraft.client.renderer.pipeline.RenderPipelines;
+//? if > 26.3
+import net.minecraft.client.gui.GuiPipeline;
+//? if <= 26.3 {
+/*import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+*///?} else {
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+//?}
 //? if >= 1.21.9
 import net.minecraft.client.input.KeyEvent;
 
@@ -99,16 +106,24 @@ public class AbilitiesScreen extends Screen {
 	//~ renames_26_1_volatile
 	@Override
 	//? if <= 1.20 {
-	//public void extractBackground(GuiGraphicsExtractor graphics) {}
-	//?} else {
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
+	/*public void extractBackground(GuiGraphicsExtractor graphics) {}
+	*///?} else if <= 26.3 {
+	/*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
+	*///?} else {
+	public void extractBackground(GuiGraphicsExtractor graphics) {}
 	//?}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	//? if <= 26.3 {
+	/*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	*///?} else {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+	//?}
 	//~ !renames_26_1_volatile
 		updateRows();
-		scroll = Mth.clamp(scroll, 0, maxScroll());
+		scroll = OtherUtils.clamp(scroll, 0, maxScroll());
 
 		//? if <= 1.21.5 {
 		/*graphics.pose().pushPose();
@@ -144,8 +159,8 @@ public class AbilitiesScreen extends Screen {
 
 		if (hoveredEntry != null) {
 			//? if <= 1.21.5 {
-			//graphics.renderTooltip(font, hoveredEntry.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
-			//?} else {
+			/*graphics.renderTooltip(font, hoveredEntry.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY);
+			*///?} else {
 			graphics.setTooltipForNextFrame(font, hoveredEntry.tooltip, DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
 			//?}
 		}
@@ -158,9 +173,11 @@ public class AbilitiesScreen extends Screen {
 		int centerY = Math.round(feetY - size * player.getBbHeight() / player.getScale() / 2);
 		graphics.enableScissor(0, 0, listX, feetY + PLAYER_CLIP);
 		//? if <= 1.20 {
-		//InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, centerX, feetY, size, centerX - mouseX, centerY - mouseY, player);
-		//?} else {
-		InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, centerX - size, centerY - size * 6 / 5, centerX + size, centerY + size * 6 / 5, size, 0, mouseX, mouseY, player);
+		/*InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, centerX, feetY, size, centerX - mouseX, centerY - mouseY, player);
+		*///?} else if <= 26.3 {
+		/*InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, centerX - size, centerY - size * 6 / 5, centerX + size, centerY + size * 6 / 5, size, 0, mouseX, mouseY, player);
+		*///?} else {
+		EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, centerX - size, centerY - size * 6 / 5, centerX + size, centerY + size * 6 / 5, size, 0, player);
 		//?}
 		graphics.disableScissor();
 
@@ -238,21 +255,23 @@ public class AbilitiesScreen extends Screen {
 		/*if (custom != null) RenderUtils.texture(custom, x, y, 9, 9).render(graphics);
 		else RenderUtils.texture(ICONS, x, y, 9, 9).uv(type.equals("container") ? 16 : type.equals("full") ? 52 : 61, hardcore ? 45 : 0).textureSize(256, 256).render(graphics);
 		*///?} else if <= 1.21 {
-		//graphics.blitSprite(sprite, x, y, 9, 9);
-		//?} else if <= 1.21.5 {
-		//graphics.blitSprite(RenderType::guiTextured, sprite, x, y, 9, 9);
-		//?} else {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 9, 9);
+		/*graphics.blitSprite(sprite, x, y, 9, 9);
+		*///?} else if <= 1.21.5 {
+		/*graphics.blitSprite(RenderType::guiTextured, sprite, x, y, 9, 9);
+		*///?} else if <= 26.3 {
+		/*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 9, 9);
+		*///?} else {
+		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 9, 9);
 		//?}
 	}
 
 	@Override
 	//? if <= 1.20 {
-	//public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
-	//?} else {
+	/*public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+	*///?} else {
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 	//?}
-		scroll = Mth.clamp(scroll - scrollY * (ROW_HEIGHT + ROW_GAP) / 2, 0, maxScroll());
+		scroll = OtherUtils.clamp(scroll - scrollY * (ROW_HEIGHT + ROW_GAP) / 2, 0, maxScroll());
 		return true;
 	}
 

@@ -18,8 +18,8 @@ import java.io.ByteArrayInputStream;
 import java.util.concurrent.CompletableFuture;
 
 //? if <= 1.20.3 {
-//import com.mojang.blaze3d.audio.OggAudioStream;
-//?} else {
+/*import com.mojang.blaze3d.audio.OggAudioStream;
+*///?} else {
 import net.minecraft.client.sounds.JOrbisAudioStream;
 //?}
 
@@ -38,8 +38,8 @@ public class SoundBufferLibraryMixin {
 			}
 			try {
 				//? if <= 1.20.3 {
-				//return new EchoAudioStream(new OggAudioStream(new ByteArrayInputStream(data)));
-				//?} else {
+				/*return new EchoAudioStream(new OggAudioStream(new ByteArrayInputStream(data)));
+				*///?} else {
 				return new EchoAudioStream(new JOrbisAudioStream(new ByteArrayInputStream(data)));
 				//?}
 			} catch (Exception e) {

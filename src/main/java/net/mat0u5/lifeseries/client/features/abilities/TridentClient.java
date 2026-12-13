@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.mat0u5.lifeseries.client.entity.grapplinghook.GrapplingHookRenderer;
@@ -34,8 +35,8 @@ import java.util.List;
 import java.util.Map;
 
 //? if <= 1.21.6 {
-//import net.minecraft.client.renderer.MultiBufferSource;
-//?} else {
+/*import net.minecraft.client.renderer.MultiBufferSource;
+*///?} else {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 //?}
@@ -222,7 +223,7 @@ public class TridentClient {
 		*///?}
 		int pixels = OUTLINE_ORDER_A.length + OUTLINE_ORDER_B.length;
 		for (int i = 0; i < pixels; i++) {
-			float alpha = Mth.clamp(progress * pixels - i, 0, 1);
+			float alpha = OtherUtils.clamp(progress * pixels - i, 0, 1);
 			if (alpha <= 0) break;
 			int[] pixel = (i % 2 == 0 ? OUTLINE_ORDER_A : OUTLINE_ORDER_B)[i / 2];
 			graphics.fill(x + pixel[0], y + pixel[1], x + pixel[0] + 1, y + pixel[1] + 1, (Math.round(alpha * 255) << 24) | OUTLINE_COLOR);
@@ -234,7 +235,7 @@ public class TridentClient {
 	private static float calculateOutlineProgress() {
 		long now = timeSinceStart();
 		if (cooldownEnd < 0 || now >= cooldownEnd || now < cooldownStart) return 1;
-		return Mth.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
+		return OtherUtils.clamp((float) (now - cooldownStart) / (cooldownEnd - cooldownStart), 0, 1);
 	}
 
 	public static boolean isSpinningWithHand(LivingEntity entity, boolean mainHand) {
@@ -260,8 +261,8 @@ public class TridentClient {
 	}
 
 	//? if <= 1.21.6 {
-	//public static void renderSpinningTrident(PoseStack poseStack, MultiBufferSource buffers, LivingEntity entity, int light) {
-	//?} else {
+	/*public static void renderSpinningTrident(PoseStack poseStack, MultiBufferSource buffers, LivingEntity entity, int light) {
+	*///?} else {
 	public static void renderSpinningTrident(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LivingEntity entity, int light) {
 	//?}
 		float currentAngle = (float) ((timeSinceStart() / 1.0E9 * SPIN_DEGREES_PER_SECOND) % 360);
@@ -270,10 +271,10 @@ public class TridentClient {
 		rotateDegrees(poseStack, Axis.ZP, -currentAngle);
 		poseStack.translate(0.5f, 1.21875f, 0.5f);
 		//? if <= 1.21.4 {
-		//Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.NONE, false, poseStack, buffers, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());
-		//?} else if <= 1.21.6 {
-		//Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.NONE, poseStack, buffers, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());
-		//?} else {
+		/*Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.NONE, false, poseStack, buffers, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());
+		*///?} else if <= 1.21.6 {
+		/*Minecraft.getInstance().getItemRenderer().renderStatic(entity, stack, ItemDisplayContext.NONE, poseStack, buffers, entity.level(), light, OverlayTexture.NO_OVERLAY, entity.getId());
+		*///?} else {
 		ItemStackRenderState state = new ItemStackRenderState();
 		Minecraft.getInstance().getItemModelResolver().updateForLiving(state, stack, ItemDisplayContext.NONE, entity);
 		state.submit(poseStack, submitNodeCollector, light, OverlayTexture.NO_OVERLAY, 0);
@@ -283,8 +284,8 @@ public class TridentClient {
 
 	private static void rotateDegrees(PoseStack poseStack, Axis axis, float degrees) {
 		//? if <= 26.2 {
-		//poseStack.mulPose(axis.rotationDegrees(degrees));
-		//?} else {
+		/*poseStack.mulPose(axis.rotationDegrees(degrees));
+		*///?} else {
 		poseStack.rotateDegrees(axis, degrees);
 		//?}
 	}

@@ -136,8 +136,8 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 
 	public static Vec3 getLineOriginOffset(Player owner, HumanoidArm arm, Vec3 linePos, float partialTicks) {
 		//? if <= 26.2 {
-		//float swing = owner.getAttackAnim(partialTicks);
-		//?} else {
+		/*float swing = owner.getAttackAnim(partialTicks);
+		*///?} else {
 		float swing = owner.getSwingAnimation(partialTicks);
 		//?}
 		float swing2 = Mth.sin(Mth.sqrt(swing) * (float) Math.PI);
@@ -156,8 +156,8 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 			float fov = entityRenderDispatcher.options.fov().get().intValue();
 			double viewBobbingScale = VIEW_BOBBING_SCALE / fov;
 			//? if <= 1.21.11 {
-			//Vec3 viewVec = entityRenderDispatcher.camera.getNearPlane()
-			//?} else {
+			/*Vec3 viewVec = entityRenderDispatcher.camera.getNearPlane()
+			*///?} else {
 			Vec3 viewVec = entityRenderDispatcher.camera.getNearPlane(fov)
 			//?}
 					.getPointOnPlane(invert * 0.525F, -0.1F)
@@ -193,12 +193,12 @@ public class GrapplingHookRenderer extends ThrownItemRenderer<GrapplingHook> {
 		ny /= length;
 		nz /= length;
 		//? if <= 1.20.3 {
-		//stringBuffer.vertex(stringPose.pose(), x, y, z).color(0, 0, 0, 255).normal(stringPose.normal(), nx, ny, nz).endVertex();
-		//?} else if <= 1.20.5 {
-		//stringBuffer.vertex(stringPose, x, y, z).color(0, 0, 0, 255).normal(stringPose, nx, ny, nz).endVertex();
-		//?} else if <= 1.21.9 {
-		//stringBuffer.addVertex(stringPose, x, y, z).setColor(-16777216).setNormal(stringPose, nx, ny, nz);
-		//?} else {
+		/*stringBuffer.vertex(stringPose.pose(), x, y, z).color(0, 0, 0, 255).normal(stringPose.normal(), nx, ny, nz).endVertex();
+		*///?} else if <= 1.20.5 {
+		/*stringBuffer.vertex(stringPose, x, y, z).color(0, 0, 0, 255).normal(stringPose, nx, ny, nz).endVertex();
+		*///?} else if <= 1.21.9 {
+		/*stringBuffer.addVertex(stringPose, x, y, z).setColor(-16777216).setNormal(stringPose, nx, ny, nz);
+		*///?} else {
 		stringBuffer.addVertex(stringPose, x, y, z).setColor(-16777216).setNormal(stringPose, nx, ny, nz).setLineWidth(width);
 		//?}
 	}

@@ -11,8 +11,8 @@ public class AirJumpClient {
 
 	public static void tick(LocalPlayer player) {
 		//? if <= 1.21 {
-		//boolean jumping = player.input.jumping;
-		//?} else {
+		/*boolean jumping = player.input.jumping;
+		*///?} else {
 		boolean jumping = player.input.keyPresses.jump();
 		//?}
 		boolean pressed = jumping && !wasJumping;

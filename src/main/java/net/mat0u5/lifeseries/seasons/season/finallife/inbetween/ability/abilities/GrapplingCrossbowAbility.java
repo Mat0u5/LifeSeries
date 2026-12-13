@@ -99,8 +99,8 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.UNBREAKING), 3);
 		//?}
 		//? if <= 1.20.3 {
-		//crossbow.setHoverName(Component.literal("Grappling Crossbow").withStyle(style -> style.withItalic(false)));
-		//?} else {
+		/*crossbow.setHoverName(Component.literal("Grappling Crossbow").withStyle(style -> style.withItalic(false)));
+		*///?} else {
 		crossbow.set(DataComponents.ITEM_NAME, Component.literal("Grappling Crossbow"));
 		//?}
 		ItemStackUtils.setCustomComponentBoolean(crossbow, "IgnoreBlacklist", true);
@@ -148,6 +148,6 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 	}
 
 	private static void playSound(ServerPlayer player, ModifiableSound sound, float pitch) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, 1, pitch);
+		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 1, pitch);
 	}
 }

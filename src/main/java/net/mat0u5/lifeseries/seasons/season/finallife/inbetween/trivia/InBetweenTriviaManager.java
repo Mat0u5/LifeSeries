@@ -154,8 +154,8 @@ public class InBetweenTriviaManager {
 		SimplePackets.RESET_TRIVIA.sendToClient(player);
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
 		//? if <= 1.20.3 {
-		//TriviaBot bot = MobRegistry.TRIVIA_BOT.spawn(level, null, created -> prepareBot(created, yaw), pos, EntitySpawnReason.COMMAND, false, false);
-		//?} else {
+		/*TriviaBot bot = MobRegistry.TRIVIA_BOT.spawn(level, null, created -> prepareBot(created, yaw), pos, EntitySpawnReason.COMMAND, false, false);
+		*///?} else {
 		TriviaBot bot = MobRegistry.TRIVIA_BOT.spawn(level, created -> prepareBot(created, yaw), pos, EntitySpawnReason.COMMAND, false, false);
 		//?}
 		if (bot != null) {

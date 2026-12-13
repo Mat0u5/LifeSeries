@@ -158,7 +158,7 @@ public class SummonAbility extends Ability {
 
 	private static void emergeFromGround(ServerPlayer player, ServerLevel level) {
 		player.setPose(Pose.EMERGING);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), ModifiableSound.FINALLIFE_ABILITY_SUMMON.get(), SoundSource.PLAYERS, 5, 1);
+		ModifiableSound.FINALLIFE_ABILITY_SUMMON.playFromWorld(level, player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 5, 1);
 		PlayerReference ref = PlayerReference.of(player);
 		for (int i = 0; i < DIGGING_PARTICLES_TICKS; i++) {
 			TaskScheduler.scheduleTask(i, () -> spawnDiggingParticles(ref.get()));

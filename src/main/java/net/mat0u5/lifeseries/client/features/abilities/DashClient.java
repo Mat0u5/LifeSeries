@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.client.features.abilities;
 
+import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
@@ -154,7 +155,7 @@ public class DashClient {
 	public static float currentBlur() {
 		if (lastDash < 0) return 0;
 		float seconds = (System.nanoTime() - lastDash) / 1.0E9f;
-		float blur = BLUR_STRENGTH * Mth.clamp(1 - (seconds - BLUR_HOLD) / BLUR_FADE, 0, 1);
+		float blur = BLUR_STRENGTH * OtherUtils.clamp(1 - (seconds - BLUR_HOLD) / BLUR_FADE, 0, 1);
 		if (blur <= 0) lastDash = -1;
 		return Math.max(blur, 0);
 	}
@@ -242,8 +243,8 @@ public class DashClient {
 		creatingRenderType = true;
 		try {
 			//? if <= 1.21.9 {
-			//return RenderType.entityTranslucent(texture, affectsOutline);
-			//?} else {
+			/*return RenderType.entityTranslucent(texture, affectsOutline);
+			*///?} else {
 			return RenderTypes.entityTranslucent(texture, affectsOutline);
 			//?}
 		} finally {

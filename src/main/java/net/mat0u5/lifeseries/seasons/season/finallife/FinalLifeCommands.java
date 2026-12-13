@@ -14,9 +14,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityM
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.other.TextUtils;
-import net.mat0u5.matlib.utils.player.PermissionManager;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +44,7 @@ public class FinalLifeCommands extends CustomCommand {
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 				literal("inbetween")
-						.requires(PermissionManager::isAdmin)
+						.requires(requireAdmin())
 						.then(literal("enter")
 								.executes(context -> enterInBetween(context.getSource()))
 								.then(argument("player", EntityArgument.players())
@@ -69,7 +67,7 @@ public class FinalLifeCommands extends CustomCommand {
 								)
 								.then(literal("set")
 										.then(argument("player", EntityArgument.player())
-												.then(argument("amount", IntegerArgumentType.integer(0))
+												.then(argument("amount", integerArg(0))
 														.executes(context -> setDeaths(context.getSource(), EntityArgument.getPlayer(context, "player"), IntegerArgumentType.getInteger(context, "amount")))
 												)
 										)
@@ -78,7 +76,7 @@ public class FinalLifeCommands extends CustomCommand {
 		);
 		dispatcher.register(
 				literal("ability")
-						.requires(PermissionManager::isAdmin)
+						.requires(requireAdmin())
 						.then(literal("get")
 								.executes(context -> getAbilities(context.getSource()))
 								.then(argument("player", EntityArgument.player())
@@ -87,16 +85,16 @@ public class FinalLifeCommands extends CustomCommand {
 						)
 						.then(literal("add")
 								.then(argument("player", EntityArgument.players())
-										.then(argument("ability", StringArgumentType.word())
-												.suggests((context, builder) -> SharedSuggestionProvider.suggest(getAbilityNamesSuggestion(), builder))
+										.then(argument("ability", stringArg())
+												.suggests(suggestList(FinalLifeCommands::getAbilityNamesSuggestion))
 												.executes(context -> addAbility(context.getSource(), EntityArgument.getPlayers(context, "player"), StringArgumentType.getString(context, "ability")))
 										)
 								)
 						)
 						.then(literal("remove")
 								.then(argument("player", EntityArgument.players())
-										.then(argument("ability", StringArgumentType.word())
-												.suggests((context, builder) -> SharedSuggestionProvider.suggest(getAbilityNamesSuggestion(), builder))
+										.then(argument("ability", stringArg())
+												.suggests(suggestList(FinalLifeCommands::getAbilityNamesSuggestion))
 												.executes(context -> removeAbility(context.getSource(), EntityArgument.getPlayers(context, "player"), StringArgumentType.getString(context, "ability")))
 										)
 								)
@@ -109,14 +107,14 @@ public class FinalLifeCommands extends CustomCommand {
 						.then(literal("options")
 								.then(literal("summon")
 										.then(literal("add")
-												.then(argument("player", StringArgumentType.word())
-														.suggests((context, builder) -> SharedSuggestionProvider.suggest(PlayerUtils.getAllPlayers().stream().map(ServerPlayer::getScoreboardName), builder))
+												.then(argument("player", stringArg())
+														.suggests(suggestList(() -> PlayerUtils.getAllPlayers().stream().map(ServerPlayer::getScoreboardName).toList()))
 														.executes(context -> addWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
 												)
 										)
 										.then(literal("remove")
-												.then(argument("player", StringArgumentType.word())
-														.suggests((context, builder) -> SharedSuggestionProvider.suggest(SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw), builder))
+												.then(argument("player", stringArg())
+														.suggests(suggestList(() -> SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw).toList()))
 														.executes(context -> removeWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
 												)
 										)

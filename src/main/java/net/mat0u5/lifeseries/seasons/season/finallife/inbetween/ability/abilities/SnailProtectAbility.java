@@ -91,7 +91,7 @@ public class SnailProtectAbility extends Ability {
 	}
 
 	private static void playSound(ServerPlayer player, ModifiableSound sound, float volume, float pitch) {
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound.get(), SoundSource.PLAYERS, volume, pitch);
+		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, volume, pitch);
 	}
 
 	// uuid;remainingHealSeconds;skinName

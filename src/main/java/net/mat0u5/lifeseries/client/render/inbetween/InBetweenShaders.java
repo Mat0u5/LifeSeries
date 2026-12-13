@@ -9,7 +9,6 @@ import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -42,7 +41,7 @@ import net.minecraft.client.renderer.ShaderProgram;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.VertexFormat;
 *///?} else {
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 //?}
 //? if >= 1.21.5 <= 1.21.9 {
 /*import com.mojang.blaze3d.textures.AddressMode;
@@ -63,12 +62,17 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.platform.SourceFactor;
 *///?}
 //? if >= 1.21.5 <= 1.21.11 {
-//import com.mojang.blaze3d.platform.DepthTestFunction;
-//?}
+/*import com.mojang.blaze3d.platform.DepthTestFunction;
+*///?}
 //? if >= 1.21.6 {
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 //?}
+//? if <= 26.3 {
+/*import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
+//? if >= 1.21.6 <= 26.3 {
+/*import net.minecraft.client.renderer.texture.AbstractTexture;
+*///?}
 //? if = 1.21.6
 //import com.mojang.blaze3d.buffers.GpuBuffer;
 //? if >= 1.21.6 <= 26.1
@@ -100,10 +104,21 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Consumer;
+//?}
+//? if = 26.3
+//import net.minecraft.client.renderer.oit.OitPipelineSet;
+//? if > 26.3 {
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
+import net.minecraft.client.renderer.texture.TextureResources;
 //?}
 
 public class InBetweenShaders {
@@ -218,8 +233,8 @@ public class InBetweenShaders {
 	}
 	*///?} else {
 	//? if <= 1.21.5 {
-	//private static final BlendFunction PREMULTIPLIED = new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
-	//?} else {
+	/*private static final BlendFunction PREMULTIPLIED = new BlendFunction(SourceFactor.ONE, DestFactor.ONE_MINUS_SRC_ALPHA);
+	*///?} else {
 	private static final BlendFunction PREMULTIPLIED = BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA;
 	//?}
 	//? if >= 26.3 {
@@ -229,19 +244,58 @@ public class InBetweenShaders {
 	private static final RenderPipeline RAYS = pipeline(builder("in_between_rays", true, 1), PREMULTIPLIED, true);
 	private static final RenderPipeline FOG = pipeline(builder("in_between_fog", true, 1), BlendFunction.TRANSLUCENT, true);
 	//? if <= 26.2 {
-	//private static final RenderPipeline FOG_DEPTH = pipeline(builder("in_between_fog", true, 2).withLocation(id("pipeline/in_between_fog_depth")), PREMULTIPLIED, false);
-	//?} else {
+	/*private static final RenderPipeline FOG_DEPTH = pipeline(builder("in_between_fog", true, 2).withLocation(id("pipeline/in_between_fog_depth")), PREMULTIPLIED, false);
+	*///?} else {
 	private static final RenderPipeline FOG_DEPTH = pipeline(builder("in_between_fog", true, 2).withShaderDefine("LS_SCENE_DEPTH").withLocation(id("pipeline/in_between_fog_depth")), PREMULTIPLIED, false);
 	//?}
 	private static final RenderPipeline GLOW = pipeline(builder("in_between_glow", true, 1), BlendFunction.LIGHTNING, true);
 	private static final RenderPipeline SCREEN = pipeline(builder("in_between_screen", false, 1), BlendFunction.TRANSLUCENT, false);
 	private static final RenderPipeline SPOTLIGHT = pipeline(builder("in_between_spotlight", true, 1), BlendFunction.LIGHTNING, true);
+	//? if >= 1.21.6 <= 26.3 {
+	/*private static final RenderPipeline SCREEN_GUI = SCREEN;
+	*///?} else if > 26.3 {
+	private static final GuiPipeline SCREEN_GUI = GuiPipeline.of(() -> SCREEN);
+	//?}
 	//? if >= 26.3 {
 	static {
-		OIT.put(RAYS, OitPipelineSet.builder("lifeseries_in_between_rays", builder("in_between_rays", true, 1)).build());
-		OIT.put(FOG, OitPipelineSet.builder("lifeseries_in_between_fog", builder("in_between_fog", true, 1)).build());
-		OIT.put(GLOW, OitPipelineSet.builder("lifeseries_in_between_glow", builder("in_between_glow", true, 1).withShaderDefine("OIT_ADDITIVE")).build());
-		OIT.put(SPOTLIGHT, OitPipelineSet.builder("lifeseries_in_between_spotlight", builder("in_between_spotlight", true, 1).withShaderDefine("OIT_ADDITIVE")).build());
+		OIT.put(RAYS, oit("lifeseries_in_between_rays", builder("in_between_rays", true, 1)));
+		OIT.put(FOG, oit("lifeseries_in_between_fog", builder("in_between_fog", true, 1)));
+		OIT.put(GLOW, oit("lifeseries_in_between_glow", builder("in_between_glow", true, 1).withShaderDefine("OIT_ADDITIVE")));
+		OIT.put(SPOTLIGHT, oit("lifeseries_in_between_spotlight", builder("in_between_spotlight", true, 1).withShaderDefine("OIT_ADDITIVE")));
+	}
+
+	private static OitPipelineSet oit(String location, RenderPipeline.Builder builder) {
+		//? if <= 26.3 {
+		/*return OitPipelineSet.builder(location, builder).build();
+		*///?} else {
+		RenderPipeline.Snippet base = builder.buildSnippet();
+		return new OitPipelineSet(
+				RenderPipeline.builder(base, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET).withLocation("pipeline/oit_depth_bounds_" + location).build(),
+				RenderPipeline.builder(base, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET).withLocation("pipeline/oit_transmittance_" + location).build(),
+				RenderPipeline.builder(base, RenderPipelines.OIT_ACCUMULATE_SNIPPET).withLocation("pipeline/oit_accumulate_" + location).build()
+		);
+		//?}
+	}
+
+	private static boolean isCompiled(RenderPipeline pipeline, @Nullable OitStage stage) {
+		//? if <= 26.3 {
+		/*return RenderSystem.getCompiledPipelineNullable(pipeline) != null;
+		*///?} else {
+		if (stage != null) return RenderSystem.getCompiledPipelineNullable(pipeline, stage.subpass()) != null;
+		return RenderSystem.getCompiledPipelineNullable(pipeline, (pipeline == SCREEN ? RenderPassLayouts.COLOR_ONLY : RenderPassLayouts.COLOR_DEPTH).subpass(0)) != null;
+		//?}
+	}
+	//?}
+
+	//? if > 26.3 {
+	private record OitPipelineSet(RenderPipeline depthBoundsPipeline, RenderPipeline transmittancePipeline, RenderPipeline accumulatePipeline) {
+		private RenderPipeline get(OitStage stage) {
+			return switch (stage) {
+				case DEPTH_BOUNDS -> depthBoundsPipeline;
+				case TRANSMITTANCE -> transmittancePipeline;
+				case ACCUMULATE -> accumulatePipeline;
+			};
+		}
 	}
 	//?}
 
@@ -308,11 +362,10 @@ public class InBetweenShaders {
 		if (failedShaders.contains(pipeline)) return false;
 		try {
 			//? if <= 26.2 {
-			//if (RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) return true;
-			//?} else {
+			/*if (RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) return true;
+			*///?} else {
 			OitPipelineSet oit = OIT.get(pipeline);
-			if (RenderSystem.getCompiledPipelineNullable(pipeline) != null && (oit == null || (RenderSystem.getCompiledPipelineNullable(oit.depthBoundsPipeline()) != null
-					&& RenderSystem.getCompiledPipelineNullable(oit.transmittancePipeline()) != null && RenderSystem.getCompiledPipelineNullable(oit.accumulatePipeline()) != null))) return true;
+			if (isCompiled(pipeline, null) && (oit == null || (isCompiled(oit.depthBoundsPipeline(), OitStage.DEPTH_BOUNDS)&& isCompiled(oit.transmittancePipeline(), OitStage.TRANSMITTANCE) && isCompiled(oit.accumulatePipeline(), OitStage.ACCUMULATE)))) return true;
 			//?}
 		} catch (Exception e) {
 			return markFailed(pipeline, e);
@@ -346,8 +399,8 @@ public class InBetweenShaders {
 		if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) return false;
 		if (!isAvailable(FOG_DEPTH)) return false;
 		//? if <= 26.1 {
-		//return true;
-		//?} else {
+		/*return true;
+		*///?} else {
 		boolean copied = depthCopied;
 		depthCopied = false;
 		depthWanted = true;
@@ -432,13 +485,18 @@ public class InBetweenShaders {
 	}
 	*///?} else {
 	private static RenderType renderType(String name, RenderPipeline pipeline, @Nullable Supplier<Matrix4f> parameters, Identifier... textures) {
-		RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
+		//? if <= 26.3 {
+		/*RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline);
+		*///?} else {
+		OitPipelineSet oit = OIT.get(pipeline);
+		RenderSetup.RenderSetupBuilder setup = oit == null ? RenderSetup.nonOitBuilder(pipeline) : RenderSetup.builder(stage -> stage == null ? pipeline : oit.get(stage));
+		//?}
 		for (int i = 0; i < textures.length; i++) {
 			setup.withTexture("Sampler" + i, textures[i]);
 		}
 		if (parameters != null) setup.setTextureTransform(new TextureTransform(name, () -> new Matrix4f(parameters.get())));
-		//? if >= 26.3
-		if (OIT.containsKey(pipeline)) setup.setOitPipelines(OIT.get(pipeline));
+		//? if = 26.3
+		//if (OIT.containsKey(pipeline)) setup.setOitPipelines(OIT.get(pipeline));
 		return RenderType.create(name, setup.createRenderSetup());
 	}
 	//?}
@@ -459,8 +517,8 @@ public class InBetweenShaders {
 
 	private static RenderTarget mainTarget() {
 		//? if <= 26.1 {
-		//return Minecraft.getInstance().getMainRenderTarget();
-		//?} else {
+		/*return Minecraft.getInstance().getMainRenderTarget();
+		*///?} else {
 		return Minecraft.getInstance().gameRenderer.mainRenderTarget();
 		//?}
 	}
@@ -469,7 +527,14 @@ public class InBetweenShaders {
 	private static final TargetCopy sceneCopy = new TargetCopy(SCENE_TEXTURE, "Life Series In-Between transition", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, FilterMode.LINEAR);
 	private static boolean sceneCopyRequested = false;
 
-	private static class TargetCopy extends AbstractTexture {
+	//? if <= 26.3 {
+	/*private static class TargetCopy extends AbstractTexture {
+	*///?} else {
+	private static class TargetCopy implements TextureHandle {
+		private GpuTexture texture;
+		private GpuTextureView textureView;
+		private GpuSampler sampler;
+	//?}
 		private final Identifier id;
 		private final String label;
 		private final int usage;
@@ -489,7 +554,11 @@ public class InBetweenShaders {
 
 		private void match(GpuTexture source, int width, int height) {
 			if (!registered) {
-				Minecraft.getInstance().getTextureManager().register(id, this);
+				//? if <= 26.3 {
+				/*Minecraft.getInstance().getTextureManager().register(id, this);
+				*///?} else {
+				Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(this, (location, directory) -> {}));
+				//?}
 				registered = true;
 			}
 			if (matches(source, width, height)) return;
@@ -505,6 +574,26 @@ public class InBetweenShaders {
 			sampler = RenderSystem.getSamplerCache().getClampToEdge(filter);
 			//?}
 		}
+
+		//? if > 26.3 {
+		@Override
+		public GpuTextureView textureView() {
+			return textureView;
+		}
+
+		@Override
+		public GpuSampler sampler() {
+			return sampler;
+		}
+
+		private GpuTexture getTexture() {
+			return texture;
+		}
+
+		private GpuTextureView getTextureView() {
+			return textureView;
+		}
+		//?}
 	}
 
 	public static void drawScreen(GuiGraphicsExtractor graphics, int color, float u, float v) {
@@ -512,7 +601,7 @@ public class InBetweenShaders {
 		if (target.getColorTexture() == null) return;
 		sceneCopy.match(target.getColorTexture(), target.width, target.height);
 		sceneCopyRequested = true;
-		graphics.blit(SCREEN, SCENE_TEXTURE, 0, 0, u, v, graphics.guiWidth(), graphics.guiHeight(), 0, 0, 1, 1, color);
+		graphics.blit(SCREEN_GUI, SCENE_TEXTURE, 0, 0, u, v, graphics.guiWidth(), graphics.guiHeight(), 0, 0, 1, 1, color);
 	}
 
 	public static void copyScene() {
@@ -526,21 +615,25 @@ public class InBetweenShaders {
 		GpuBuffer indexBuffer = indices.getBuffer(6);
 		*///?}
 		//? if <= 26.1 {
-		//try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), OptionalInt.empty())) {
-		//?} else {
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), Optional.empty())) {
+		/*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), OptionalInt.empty())) {
+		*///?} else if <= 26.3 {
+		/*try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", sceneCopy.getTextureView(), Optional.empty())) {
+		*///?} else {
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Life Series In-Between scene copy", RenderPassLayouts.COLOR_ONLY, sceneCopy.getTextureView(), Optional.empty())) {
 		//?}
 			//? if <= 26.2 {
-			//pass.setPipeline(RenderPipelines.TRACY_BLIT);
-			//?} else {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+			/*pass.setPipeline(RenderPipelines.TRACY_BLIT);
+			*///?} else if <= 26.3 {
+			/*pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
+			*///?} else {
+			pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT, pass.activeSubpass()));
 			//?}
 			RenderSystem.bindDefaultUniforms(pass);
 			//? if <= 1.21.9 {
-			//pass.bindSampler("InSampler", target.getColorTextureView());
-			//?} else if <= 26.2 {
-			//pass.bindTexture("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
-			//?} else {
+			/*pass.bindSampler("InSampler", target.getColorTextureView());
+			*///?} else if <= 26.2 {
+			/*pass.bindTexture("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+			*///?} else {
 			pass.setUniform("InSampler", target.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 			//?}
 			//? if <= 1.21.6 {
@@ -548,8 +641,8 @@ public class InBetweenShaders {
 			pass.setIndexBuffer(indexBuffer, indices.type());
 			pass.drawIndexed(0, 0, 6, 1);
 			*///?} else if <= 26.1 {
-			//pass.draw(0, 3);
-			//?} else {
+			/*pass.draw(0, 3);
+			*///?} else {
 			pass.draw(3, 1, 0, 0);
 			//?}
 		}
@@ -602,8 +695,8 @@ public class InBetweenShaders {
 		if (copy != null && copy.width == main.width && copy.height == main.height) return copy;
 		if (copy != null) copy.destroyBuffers();
 		//? if <= 1.21 {
-		//copy = new TextureTarget(main.width, main.height, depth, Minecraft.ON_OSX);
-		//?} else {
+		/^copy = new TextureTarget(main.width, main.height, depth, Minecraft.ON_OSX);
+		^///?} else {
 		copy = new TextureTarget(main.width, main.height, depth);
 		//?}
 		copy.setFilterMode(9729); // LINEAR
@@ -653,7 +746,7 @@ public class InBetweenShaders {
 	//?}
 
 	//? if >= 26.3 {
-	public static void copySceneDepth(RenderPass renderPass, Consumer<RenderPass> translucent) {
+	public static void copySceneDepth(RenderPass renderPass, Consumer<RenderPass> bindUniforms, Consumer<RenderPass> translucent) {
 		if (!depthWanted) {
 			translucent.accept(renderPass);
 			return;
@@ -661,8 +754,11 @@ public class InBetweenShaders {
 		renderPass.close();
 		copySceneDepth();
 		RenderTarget target = mainTarget();
-		try (RenderPass newPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+		//~ if > 26.3 '"Main", target' -> '"Main", RenderPassLayouts.COLOR_DEPTH, target' {
+		try (RenderPass newPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+		//~}
 			RenderSystem.bindDefaultUniforms(newPass);
+			bindUniforms.accept(newPass);
 			translucent.accept(newPass);
 		}
 	}
@@ -704,16 +800,16 @@ public class InBetweenShaders {
 	// Pixel as 0xAARRGGBB
 	public static int getPixel(NativeImage image, int x, int y) {
 		//? if <= 1.21 {
-		//return swapRedBlue(image.getPixelRGBA(x, y));
-		//?} else {
+		/*return swapRedBlue(image.getPixelRGBA(x, y));
+		*///?} else {
 		return image.getPixel(x, y);
 		//?}
 	}
 
 	public static void setPixel(NativeImage image, int x, int y, int argb) {
 		//? if <= 1.21 {
-		//image.setPixelRGBA(x, y, swapRedBlue(argb));
-		//?} else {
+		/*image.setPixelRGBA(x, y, swapRedBlue(argb));
+		*///?} else {
 		image.setPixel(x, y, argb);
 		//?}
 	}
@@ -723,26 +819,59 @@ public class InBetweenShaders {
 		return (color & 0xFF00FF00) | ((color >> 16) & 0xFF) | ((color & 0xFF) << 16);
 	}
 
+	//? if > 26.3 {
+	private record OwnedTexture(TextureResources resources, NativeImage pixels) {}
+	private static final Map<Identifier, OwnedTexture> ownedTextures = new HashMap<>();
+	//?}
+
 	@Nullable
 	public static NativeImage getPixels(Identifier texture) {
-		if (Minecraft.getInstance().getTextureManager().getTexture(texture) instanceof DynamicTexture dynamic) return dynamic.getPixels();
+		//? if <= 26.3 {
+		/*if (Minecraft.getInstance().getTextureManager().getTexture(texture) instanceof DynamicTexture dynamic) return dynamic.getPixels();
 		return null;
+		*///?} else {
+		OwnedTexture owned = ownedTextures.get(texture);
+		return owned == null ? null : owned.pixels();
+		//?}
 	}
 
 	public static void registerLinearTexture(Identifier id, String label, NativeImage image) {
-		Minecraft.getInstance().getTextureManager().register(id, new LinearTexture(label, image));
+		//? if <= 26.3 {
+		/*Minecraft.getInstance().getTextureManager().register(id, new LinearTexture(label, image));
+		*///?} else {
+		TextureResources resources;
+		try {
+			resources = TextureResources.from2dImage(() -> label, image, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+		} catch (RuntimeException e) {
+			image.close();
+			throw e;
+		}
+		releaseTexture(id);
+		ownedTextures.put(id, new OwnedTexture(resources, image));
+		Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(resources));
+		//?}
 	}
 
-	private static class LinearTexture extends DynamicTexture {
-		//? if <= 1.21.9 {
-		/*LinearTexture(String label, NativeImage image) {
+	public static void releaseTexture(Identifier id) {
+		Minecraft.getInstance().getTextureManager().release(id);
+		//? if > 26.3 {
+		OwnedTexture owned = ownedTextures.remove(id);
+		if (owned != null) {
+			owned.resources().close();
+			owned.pixels().close();
+		}
+		//?}
+	}
+
+	//? if <= 1.21.9 {
+	/*private static class LinearTexture extends DynamicTexture {
+		LinearTexture(String label, NativeImage image) {
 			//? if <= 1.21.4 {
-			//super(image);
-			//?} else {
+			/^super(image);
+			^///?} else {
 			super(() -> label, image);
 			//?}
 			setFilter(true, false);
-			// Repeating would blend each edge with the opposite one
 			//? if <= 1.21.2 {
 			/^GlStateManager._texParameter(3553, 10242, 33071); // WRAP_S, CLAMP_TO_EDGE
 			GlStateManager._texParameter(3553, 10243, 33071); // WRAP_T
@@ -755,11 +884,13 @@ public class InBetweenShaders {
 		public void setFilter(boolean blur, boolean mipmap) {
 			super.setFilter(true, false);
 		}
-		*///?} else {
+	}
+	*///?} else if <= 26.3 {
+	/*private static class LinearTexture extends DynamicTexture {
 		LinearTexture(String label, NativeImage image) {
 			super(() -> label, image);
 			this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 		}
-		//?}
 	}
+	*///?}
 }

@@ -152,8 +152,8 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 		boolean isServerSide = !crystal.level().isClientSide();
 		if (isServerSide && !isThrownCrystal(crystal)) return; // thrown crystals have movement logic client side to prevent jittering.
 		//? if <= 1.21 {
-		//int minY = crystal.level().getMinY();
-		//?} else {
+		/*int minY = crystal.level().getMinY();
+		*///?} else {
 		int minY = crystal.level().getMinY();
 		//?}
 		if (isServerSide && crystal.getY() < minY - 64) {
@@ -218,24 +218,24 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 
 	private static void syncPosition(Entity crystal) {
 		//? if <= 1.21.9 {
-		//crystal.hasImpulse = true;
-		//?} else {
+		/*crystal.hasImpulse = true;
+		*///?} else {
 		crystal.needsSync = true;
 		//?}
 	}
 
 	private static void setCrystalInvulnerable(Entity crystal, boolean invulnerable) {
 		//? if <= 26.2 {
-		//crystal.setInvulnerable(invulnerable);
-		//?} else {
+		/*crystal.setInvulnerable(invulnerable);
+		*///?} else {
 		crystal.setPermanentlyInvulnerable(invulnerable);
 		//?}
 	}
 
 	private static Set<String> getTags(Entity entity) {
 		//? if <= 1.21.11 {
-		//return entity.getTags();
-		//?} else {
+		/*return entity.getTags();
+		*///?} else {
 		return entity.entityTags();
 		//?}
 	}

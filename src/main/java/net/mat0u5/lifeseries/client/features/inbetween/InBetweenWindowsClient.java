@@ -168,8 +168,8 @@ public class InBetweenWindowsClient {
 
 	static RenderType imageRenderType(Identifier texture) {
 		//? if <= 1.21.9 {
-		//return RenderType.text(texture);
-		//?} else {
+		/*return RenderType.text(texture);
+		*///?} else {
 		return RenderTypes.text(texture);
 		//?}
 	}
@@ -300,7 +300,7 @@ public class InBetweenWindowsClient {
 		}
 
 		private void releaseRays() {
-			if (rayTexture != null) Minecraft.getInstance().getTextureManager().release(rayTexture);
+			if (rayTexture != null) InBetweenShaders.releaseTexture(rayTexture);
 			rayTexture = null;
 			raysRenderType = null;
 		}

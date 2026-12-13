@@ -150,8 +150,8 @@ public class InBetweenEffectsClient {
 	public static void onResourcesReloaded() {
 		for (Optional<SpriteGlow> spriteGlow : spriteGlows.values()) {
 			spriteGlow.ifPresent(glow -> {
-				Minecraft.getInstance().getTextureManager().release(glow.core());
-				if (glow.glow() != null) Minecraft.getInstance().getTextureManager().release(glow.glow());
+				InBetweenShaders.releaseTexture(glow.core());
+				if (glow.glow() != null) InBetweenShaders.releaseTexture(glow.glow());
 			});
 		}
 		spriteGlows.clear();

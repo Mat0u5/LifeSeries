@@ -144,8 +144,8 @@ public class InBetweenParticles {
 		if (options == null || !canSeeParticle(player, options)) return;
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
 		//? if <= 1.21.2 {
-		//level.sendParticles(player, options, force, x, y, z, count, dx, dy, dz, speed);
-		//?} else {
+		/*level.sendParticles(player, options, force, x, y, z, count, dx, dy, dz, speed);
+		*///?} else {
 		level.sendParticles(player, options, force, false, x, y, z, count, dx, dy, dz, speed);
 		//?}
 	}

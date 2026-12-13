@@ -128,8 +128,8 @@ public class PlayerUtils extends net.mat0u5.matlib.utils.player.PlayerUtils {
             }
             ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(player.getId(), currentSeason.filterVisibleEquipment(player, equipment));
             //? if <= 1.21.6 {
-            //getPlayerServerLevel(player).getChunkSource().broadcast(player, packet);
-            //?} else {
+            /*getPlayerServerLevel(player).getChunkSource().broadcast(player, packet);
+            *///?} else {
             getPlayerServerLevel(player).getChunkSource().sendToTrackingPlayers(player, packet);
             //?}
         }

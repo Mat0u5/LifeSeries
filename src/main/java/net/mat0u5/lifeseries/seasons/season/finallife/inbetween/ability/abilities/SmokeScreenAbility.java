@@ -215,7 +215,7 @@ public class SmokeScreenAbility extends ChargeAbility {
 			pos = bomb.position();
 			if (!bomb.isRemoved()) bomb.discard();
 			bomb = null;
-			level.playSound(null, pos.x, pos.y, pos.z, ModifiableSound.FINALLIFE_SMOKE_SCREEN.get(), SoundSource.PLAYERS, 0.15f, 1);
+			ModifiableSound.FINALLIFE_SMOKE_SCREEN.playFromWorld(level, pos.x, pos.y, pos.z, SoundSource.PLAYERS, 0.15f, 1);
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y + 1, pos.z, 150, 1.2, 0.8, 1.2, 0.15);
 		}
 	}
