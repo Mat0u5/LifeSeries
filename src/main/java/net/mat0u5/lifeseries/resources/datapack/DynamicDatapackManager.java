@@ -188,7 +188,11 @@ public class DynamicDatapackManager {
     }
 
     //? if >= 26.3 {
-    private static RegistryOps.RegistryInfoLookup createLookup(MinecraftServer server) {
+    //? if <= 26.3 {
+    /*private static RegistryOps.RegistryInfoLookup createLookup(MinecraftServer server) {
+    *///?} else {
+    private static HolderGetter.Provider createLookup(MinecraftServer server) {
+    //?}
         HolderLookup.Provider registries = server.reloadableRegistries().lookup();
         Path lootTables = server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(DATAPACK_LOOTTABLE);
         HolderGetter<LootTable> loaded = registries.lookupOrThrow(Registries.LOOT_TABLE);
@@ -205,7 +209,11 @@ public class DynamicDatapackManager {
                 return loaded.get(tag);
             }
         };
-        return new RegistryOps.RegistryInfoLookup() {
+        //? if <= 26.3 {
+        /*return new RegistryOps.RegistryInfoLookup() {
+        *///?} else {
+        return new HolderGetter.Provider() {
+        //?}
             @Override
             @SuppressWarnings("unchecked")
             public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
