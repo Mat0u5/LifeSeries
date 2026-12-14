@@ -1,10 +1,12 @@
 package net.mat0u5.lifeseries.seasons.season.finallife;
 
 import net.mat0u5.lifeseries.seasons.util.LivesManager;
+import net.mat0u5.lifeseries.utils.player.ProfileManager;
+import net.mat0u5.matlib.utils.player.ScoreboardUtils;
 import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 
@@ -32,16 +34,34 @@ public class FinalLifeLivesManager extends LivesManager {
 	//~}
 
 	@Override
-	@Nullable
-	public Integer getPlayerLives(ServerPlayer player) {
-		if (currentSeason instanceof FinalLife finalLife && finalLife.finalLifeBoogeymanManager.isBoogeyman(player)) return 1;
-		return super.getPlayerLives(player);
+	public String getLivesScoreboardName(ServerPlayer player) {
+		if (isBoogeyman(player)) {
+			String originalName = ProfileManager.getOriginalName(player.getUUID());
+			if (originalName != null && !originalName.isEmpty()) return originalName;
+		}
+		return super.getLivesScoreboardName(player);
 	}
+
 	@Override
 	public boolean isExcludedFromLivesSystem(ServerPlayer player) {
-		if (currentSeason instanceof FinalLife finalLife && finalLife.finalLifeBoogeymanManager.isBoogeyman(player)) {
-			return true;
-		}
+		if (isBoogeyman(player)) return true;
 		return super.isExcludedFromLivesSystem(player);
+	}
+
+	@Override
+	public void setPlayerLives(ServerPlayer player, int lives, boolean ignoreFinalDeath) {
+		if (!isBoogeyman(player) || !(currentSeason instanceof FinalLife finalLife)) {
+			super.setPlayerLives(player, lives, ignoreFinalDeath);
+			return;
+		}
+		// No extra logic for boogeyman lives change.
+		Integer livesBefore = getPlayerLives(player);
+		if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(getLivesScoreboardName(player), SCOREBOARD_NAME, lives);
+		if (!Objects.equals(lives, livesBefore)) onPlayerLivesChanged(player);
+		finalLife.finalLifeBoogeymanManager.onLivesChanged(player);
+	}
+
+	private static boolean isBoogeyman(ServerPlayer player) {
+		return currentSeason instanceof FinalLife finalLife && finalLife.finalLifeBoogeymanManager.isBoogeyman(player);
 	}
 }

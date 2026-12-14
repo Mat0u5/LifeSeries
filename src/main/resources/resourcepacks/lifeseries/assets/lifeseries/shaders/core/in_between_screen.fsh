@@ -29,9 +29,9 @@ const float LS_GLASS_DISPERSION = 0.035;
 const float LS_GLASS_BLUR = 0.004;
 
 float lsHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+    uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
+    uint n = (q.x ^ q.y) * 1597334673u;
+    return float(n >> 8) / 16777216.0;
 }
 
 float lsNoise(vec2 p) {

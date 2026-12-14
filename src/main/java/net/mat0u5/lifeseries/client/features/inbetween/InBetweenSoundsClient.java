@@ -7,10 +7,12 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -36,11 +38,14 @@ public class InBetweenSoundsClient {
 			5, List.of("predictable", "dont_leave", "we_know_better")
 	);
 	private static final Random random = new Random();
+	private static final RandomSource whisperRandom = RandomSource.create();
 
 	private static final SoundLoop background = new SoundLoop(IdentifierHelper.lifeseries("finallife_inbetween_background"), BACKGROUND_VOLUME);
 	private static final SoundLoop backgroundWhisper = new SoundLoop(IdentifierHelper.lifeseries("finallife_inbetween_background_whisper"), BACKGROUND_WHISPER_VOLUME);
 	private static int whisperDeath = 0;
 	private static int whisperIndex = 0;
+	@Nullable
+	private static Identifier lastWhisper;
 	@Nullable
 	private static InBetweenSound whisper;
 	private static int whisperDelay = 0;
@@ -99,11 +104,17 @@ public class InBetweenSoundsClient {
 		List<String> order = WHISPER_ORDER.getOrDefault(whisperDeath, List.of());
 		if (whisperIndex < order.size()) {
 			Identifier file = IdentifierHelper.lifeseries(WHISPER_FOLDER + whisperDeath + "/" + order.get(whisperIndex++));
+			lastWhisper = file;
 			return new InBetweenFileSound(file, SoundSource.MASTER, false, 16, () -> WHISPER_VOLUME * whisperFade);
 		}
-		Identifier event = IdentifierHelper.lifeseries(WHISPER_EVENT + whisperDeath);
-		if (!canPlay(soundManager, event)) return null;
-		return new InBetweenSound(event, SoundSource.MASTER, false, () -> WHISPER_VOLUME * whisperFade);
+		WeighedSoundEvents events = soundManager.getSoundEvent(IdentifierHelper.lifeseries(WHISPER_EVENT + whisperDeath));
+		if (events == null || events.getWeight() <= 0) return null;
+		Sound sound = events.getSound(whisperRandom);
+		for (int i = 0; i < 50 && sound.getLocation().equals(lastWhisper); i++) { // 50 tries to get a new one
+			sound = events.getSound(whisperRandom);
+		}
+		lastWhisper = sound.getLocation();
+		return new InBetweenFileSound(sound.getLocation(), SoundSource.MASTER, sound.shouldStream(), sound.getAttenuationDistance(), () -> WHISPER_VOLUME * whisperFade);
 	}
 
 	private static int randomDelay() {

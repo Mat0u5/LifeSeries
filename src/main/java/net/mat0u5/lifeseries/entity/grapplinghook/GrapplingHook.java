@@ -204,7 +204,13 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 			ThrowEndCrystalsAbility.pullTowards(entity, owner);
 		}
 		else if (owner != null) {
-			Vec3 delta = new Vec3(owner.getX() - this.getX(), owner.getY() - this.getY(), owner.getZ() - this.getZ()).scale(PULL_STRENGTH);
+			Vec3 offset = owner.position().subtract(entity.position());
+			Vec3 delta = offset.scale(PULL_STRENGTH);
+			if (offset.y > 0) {
+				double y = getLaunchSpeed(offset.y + 0.5);
+				double horizontal = 1 / getAirTravel(y);
+				delta = new Vec3(offset.x * horizontal, y, offset.z * horizontal);
+			}
 			entity.addDeltaMovement(delta);
 			//? if <= 26.2 {
 			/*entity.hurtMarked = true;
@@ -212,6 +218,20 @@ public class GrapplingHook extends Entity implements ItemSupplier {
 			entity.syncVelocity = true;
 			//?}
 		}
+	}
+
+	private static double getLaunchSpeed(double height) {
+		return Math.sqrt(0.16 * height) * (1 + 0.006 * height);
+	}
+
+	private static double getAirTravel(double ySpeed) {
+		double travel = 0;
+		double factor = 1;
+		for (double y = ySpeed; y > 0; y = (y - 0.08) * 0.98) {
+			travel += factor;
+			factor *= 0.91;
+		}
+		return Math.max(1, travel);
 	}
 
 	//? if >= 1.21.2 {
