@@ -86,6 +86,7 @@ public class FinalLife extends Season {
 		finalLifeBoogeymanManager.createScoreboardsIfNecessary();
 		PreBuiltSnailSkins.initialize();
 		ScoreboardUtils.createObjective(DEATHS_SCOREBOARD, DEATHS_SCOREBOARD, ObjectiveCriteria.DEATH_COUNT);
+		ScoreboardUtils.createObjective(InBetweenTriviaManager.LAST_TRIVIA_VISIT_SCOREBOARD);
 	}
 
 	@Override
@@ -137,6 +138,7 @@ public class FinalLife extends Season {
 	public void switchOutOfSeason(Seasons changedTo) {
 		super.switchOutOfSeason(changedTo);
 		ScoreboardUtils.removeObjective(DEATHS_SCOREBOARD);
+		ScoreboardUtils.removeObjective(InBetweenTriviaManager.LAST_TRIVIA_VISIT_SCOREBOARD);
 		createScoreboards();
 		ThrownWeapon.returnAllWeapons();
 		ThrownWeaponManager.removeAllThrowableWeaponNBTs();

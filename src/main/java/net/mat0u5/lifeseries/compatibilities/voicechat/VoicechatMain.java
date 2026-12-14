@@ -151,9 +151,6 @@ public class VoicechatMain implements VoicechatPlugin {
         if (!LifeSeries.isSeason(Seasons.WILD_LIFE)) {
             return;
         }
-        if (!WildcardManager.isActiveWildcard(Wildcards.TRIVIA)) {
-            return;
-        }
         try {
             VoicechatConnection connection = event.getSenderConnection();
             if (connection == null) return;

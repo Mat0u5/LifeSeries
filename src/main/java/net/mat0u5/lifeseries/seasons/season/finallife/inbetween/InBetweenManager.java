@@ -176,6 +176,7 @@ public class InBetweenManager {
 	public static void onPlayerDeath(ServerPlayer player) {
 		discardInstance(player);
 		savedChoices.remove(player.getUUID());
+		InBetweenTriviaManager.clearDone(player.getUUID());
 	}
 
 	public static void onPlayerDisconnect(ServerPlayer player) {
@@ -332,6 +333,7 @@ public class InBetweenManager {
 		if (player == null) return;
 		UUID uuid = player.getUUID();
 		savedChoices.remove(uuid);
+		InBetweenTriviaManager.clearDone(uuid);
 		InBetweenInstance instance = instances.remove(uuid);
 		if (choice != null) {
 			AbilityManager.onChosen(player, choice);

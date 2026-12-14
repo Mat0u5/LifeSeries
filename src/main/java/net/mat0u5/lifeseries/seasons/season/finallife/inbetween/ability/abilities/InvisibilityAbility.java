@@ -79,7 +79,7 @@ public class InvisibilityAbility extends ChargeAbility {
 	@Override
 	public void onDamaged(DamageSource source, float amount) {
 		Entity attacker = source.getEntity();
-		if (attacker != null && attacker != getPlayer()) {
+		if (attacker instanceof Player && attacker != getPlayer()) {
 			if (invisibleFor > 0) {
 				endInvisibility(getPlayer(), true);
 			}

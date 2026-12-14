@@ -45,6 +45,12 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     public static Map<String, String> playerDisguiseNames = new HashMap<>();
     public static Map<UUID, UUID> playerDisguiseUUIDs = new HashMap<>();
     public static Map<UUID, Long> invisiblePlayers = new HashMap<>();
+
+    public static boolean isInvisible(UUID uuid) {
+        Long time = invisiblePlayers.get(uuid);
+        return time != null && (time == -1 || time > System.currentTimeMillis());
+    }
+
     public static int snailAir = 300;
     public static long snailAirTimestamp = 0;
     public static boolean preventGliding = false;

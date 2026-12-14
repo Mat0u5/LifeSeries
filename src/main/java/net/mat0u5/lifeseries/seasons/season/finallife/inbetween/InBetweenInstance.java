@@ -53,6 +53,7 @@ public class InBetweenInstance {
 		this.playerUUID = player.getUUID();
 		this.deathNumber = deathNumber;
 		this.level = level;
+		if (hasTrivia() && InBetweenTriviaManager.wasDone(playerUUID, deathNumber)) triviaTicks = InBetweenTriviaManager.FIREWORK_FACE;
 	}
 
 	@Nullable

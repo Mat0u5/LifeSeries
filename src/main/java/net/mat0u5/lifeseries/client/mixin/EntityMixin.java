@@ -4,6 +4,7 @@ import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.utils.interfaces.IClientEntity;
+import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -32,6 +33,14 @@ public class EntityMixin implements IClientEntity {
             if (LifeSeriesClient.snailAir < initialAir) {
                 cir.setReturnValue(LifeSeriesClient.snailAir);
             }
+        }
+    }
+
+    @Inject(method = "canSpawnSprintParticle", at = @At("HEAD"), cancellable = true)
+    private void noParticles(CallbackInfoReturnable<Boolean> cir) {
+        if (LifeSeries.isLogicalSide() || LifeSeries.modDisabled() || !LifeSeries.isSeason(Seasons.FINAL_LIFE)) return;
+        if ((Object) this instanceof Player player && LifeSeriesClient.isInvisible(player.getUUID())) {
+            cir.setReturnValue(false);
         }
     }
 

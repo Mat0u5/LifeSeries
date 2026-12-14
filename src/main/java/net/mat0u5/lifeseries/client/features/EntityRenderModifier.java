@@ -21,11 +21,8 @@ public class EntityRenderModifier {
 		ClientEntityRenderEvents.SHOULD_RENDER.register((entity, frustum, camX, camY, camZ) -> {
 			if (LifeSeries.modFullyDisabled()) return EventResult.PASS;
 			if (entity instanceof Player playerEntity) {
-				if (LifeSeriesClient.invisiblePlayers.containsKey(playerEntity.getUUID())) {
-					long time = LifeSeriesClient.invisiblePlayers.get(playerEntity.getUUID());
-					if (time > System.currentTimeMillis() || time == -1) {
-						return EventResult.DENY;
-					}
+				if (LifeSeriesClient.isInvisible(playerEntity.getUUID())) {
+					return EventResult.DENY;
 				}
 
 				MorphComponent morphComponent = MorphManager.getOrCreateComponent(playerEntity);

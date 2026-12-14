@@ -17,6 +17,7 @@ import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.DatapackIntegration;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.utils.other.Tuple;
+import net.mat0u5.matlib.utils.player.ScoreboardUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,7 @@ public class InBetweenTriviaManager {
 	public static final int FIREWORK_LARGE_BALL = 360 + 94;
 	public static final int FIREWORK_FACE = 415 + 94;
 	public static final int BOT_DROP_HEIGHT = 31;
+	public static final String LAST_TRIVIA_VISIT_SCOREBOARD = "finallife_inbetween_trivia"; // Death number of the lst trivia visit int hte inbewteen
 	public static Map<UUID, TriviaBot> bots = new HashMap<>();
 	private static final Random rnd = new Random();
 	public static Map<UUID, TriviaQuestion> preAssignedTrivia = new HashMap<>();
@@ -85,6 +87,7 @@ public class InBetweenTriviaManager {
 			case LIGHTS_ON -> sendPacketInfo(player, "lights", String.valueOf(spawnPos.x), String.valueOf(spawnPos.y), String.valueOf(spawnPos.z), String.valueOf(yaw));
 			case FIREWORK_BURST -> sendPacketInfo(player, "firework", "burst");
 			case BOT_SPAWN -> {
+				ScoreboardUtils.setScore(inBetween.playerUUID.toString(), LAST_TRIVIA_VISIT_SCOREBOARD, inBetween.deathNumber);
 				spawnBotFor(player, BlockPos.containing(spawnPos.add(0, BOT_DROP_HEIGHT, 0)), yaw);
 				sendPacketInfo(player, "firework", "small_ball");
 			}
@@ -95,6 +98,15 @@ public class InBetweenTriviaManager {
 			case FIREWORK_LARGE_BALL -> sendPacketInfo(player, "firework", "large_ball");
 			case FIREWORK_FACE -> sendPacketInfo(player, "firework", "face");
 		}
+	}
+
+	public static boolean wasDone(UUID uuid, int deathNumber) {
+		Integer done = ScoreboardUtils.getScore(uuid.toString(), LAST_TRIVIA_VISIT_SCOREBOARD);
+		return done != null && done == deathNumber;
+	}
+
+	public static void clearDone(UUID uuid) {
+		ScoreboardUtils.resetScore(uuid.toString(), LAST_TRIVIA_VISIT_SCOREBOARD);
 	}
 
 	public static boolean isOver(InBetweenInstance inBetween) {
