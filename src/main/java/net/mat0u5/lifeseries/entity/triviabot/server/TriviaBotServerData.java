@@ -60,6 +60,7 @@ public class TriviaBotServerData implements PlayerBoundEntity {
 
     public void tick() {
         if (bot.level().isClientSide()) return;
+        if (bot.isRemoved()) return;
         bot.setSantaBot(LifeSeries.isSeason(Seasons.NICE_LIFE));
         if (despawnChecks()) return;
         bot.pathfinding.tick();
@@ -123,7 +124,7 @@ public class TriviaBotServerData implements PlayerBoundEntity {
 
     public void despawn() {
         if (getBoundPlayerUUID() != null) {
-            TriviaWildcard.bots.remove(getBoundPlayerUUID());
+            TriviaWildcard.bots.remove(getBoundPlayerUUID(), bot);
         }
         if (!bot.level().isClientSide()) {
             //? if <= 1.21 {

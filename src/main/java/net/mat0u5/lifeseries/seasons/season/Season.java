@@ -46,6 +46,7 @@ import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.matlib.utils.player.ScoreboardUtils;
 import net.mat0u5.matlib.utils.player.TeamUtils;
 import net.mat0u5.matlib.utils.world.LevelUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.OutgoingChatMessage;
@@ -74,6 +75,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.BorderStatus;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
@@ -224,6 +227,7 @@ public abstract class Season {
         if (nether != null && nether.getWorldBorder().getStatus() == BorderStatus.STATIONARY) nether.getWorldBorder().setSize(seasonConfig.WORLDBORDER_NETHER_SIZE.get());
         if (end != null && end.getWorldBorder().getStatus() == BorderStatus.STATIONARY) end.getWorldBorder().setSize(seasonConfig.WORLDBORDER_END_SIZE.get());
         //?}
+        checkIncorrectSpawn();
 
         checkAdvanceTime();
         if (overworld != null) {
@@ -280,6 +284,33 @@ public abstract class Season {
         if (getSeason() != Seasons.SIMPLE_LIFE) {
             OtherUtils.executeCommand("/kill @e[type=wandering_trader,tag=SimpleLifeTrader]");
         }
+    }
+
+    public static void checkIncorrectSpawn() {
+        if (server == null || LifeSeries.modDisabled()) return;
+        ServerLevel overworld = server.overworld();
+        WorldBorder border = overworld.getWorldBorder();
+
+        //? if <= 1.20.3 {
+        /*BlockPos oldSpawn = new BlockPos(overworld.getLevelData().getXSpawn(), overworld.getLevelData().getYSpawn(), overworld.getLevelData().getZSpawn());
+        *///?} else if <= 1.21.6 {
+        /*BlockPos oldSpawn = overworld.getLevelData().getSpawnPos();
+        *///?} else {
+        LevelData.RespawnData respawnData = overworld.getLevelData().getRespawnData();
+        if (respawnData.dimension() != Level.OVERWORLD) return;
+        BlockPos oldSpawn = respawnData.pos();
+        //?}
+        if (border.isWithinBounds(oldSpawn)) return;
+
+        BlockPos center = BlockPos.containing(border.getCenterX(), 0, border.getCenterZ());
+        overworld.getChunk(center);
+        BlockPos newSpawnPos = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, center);
+        //? if <= 1.21.6 {
+        /*overworld.setDefaultSpawnPos(newSpawnPos, overworld.getLevelData().getSpawnAngle());
+        *///?} else {
+        overworld.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, newSpawnPos, respawnData.yaw(), respawnData.pitch()));
+        //?}
+        LifeSeries.LOGGER.info("Moved world spawn from {} (outside border) to {}.", oldSpawn.toShortString(), newSpawnPos.toShortString());
     }
 
     public void reload() {

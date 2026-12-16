@@ -37,11 +37,12 @@ public class TriviaBotPathfinding {
         }
     }
 
-    public void fakeTeleportToPlayer() {
-        if (bot.level().isClientSide()) return;
+    @Nullable
+    public TriviaBot fakeTeleportToPlayer() {
+        if (bot.level().isClientSide()) return null;
         ServerPlayer boundPlayer = bot.serverData.getBoundPlayer();
         Entity boundEntity = bot.serverData.getBoundEntity();
-        if (boundEntity == null) return;
+        if (boundEntity == null) return null;
         if (bot.level() instanceof ServerLevel level) {
             if (boundEntity.level() instanceof ServerLevel entityWorld) {
                 BlockPos tpTo = getBlockPosNearTarget(boundEntity,5);
@@ -50,14 +51,19 @@ public class TriviaBotPathfinding {
                 AnimationUtils.spawnTeleportParticles(level, bot.position());
                 AnimationUtils.spawnTeleportParticles(level, OtherUtils.getCenter(tpTo));
                 bot.serverData.despawn();
-                TriviaWildcard.spawnBotFor(boundPlayer, tpTo);
+                TriviaBot newBot = TriviaWildcard.spawnBotFor(boundPlayer, tpTo);
+                if (newBot != null) newBot.triviaHandler.copyTimers(bot.triviaHandler);
+                return newBot;
             }
         }
+        return null;
     }
 
     public static BlockPos getBlockPosNearPlayer(Entity target, BlockPos targetPos, double distanceFromTarget) {
         if (target == null) return targetPos;
-        return LevelUtils.getCloseBlockPos(target.level(), targetPos, distanceFromTarget, 2, false);
+        BlockPos pos = LevelUtils.getCloseBlockPos(target.level(), targetPos, distanceFromTarget, 2, false);
+        if (pos.getY() < target.level().getMinY()) return targetPos;
+        return pos;
     }
 
     public BlockPos getBlockPosNearTarget(Entity target, double distanceFromTarget) {
@@ -65,7 +71,7 @@ public class TriviaBotPathfinding {
         Vec3 targetPos = bot.serverData.getPlayerPos();
         if (targetPos == null) return null;
         BlockPos targetBlockPos = BlockPos.containing(targetPos.x, targetPos.y, targetPos.z);
-        return LevelUtils.getCloseBlockPos(target.level(), targetBlockPos, distanceFromTarget, 2, false);
+        return getBlockPosNearPlayer(target, targetBlockPos, distanceFromTarget);
     }
 
 

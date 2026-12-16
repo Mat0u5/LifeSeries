@@ -137,7 +137,7 @@ public class WildLifeTriviaCommand extends CustomCommand {
                                 )
                         )
                         .then(literal("resetUsed")
-                                .requires(source -> isAllowed() || LifeSeries.isSeason(Seasons.NICE_LIFE))
+                                .requires(requireIf(() -> isAllowed() || LifeSeries.isSeason(Seasons.NICE_LIFE)))
                                 .executes(context -> resetUsedTrivia(
                                         context.getSource()
                                 ))

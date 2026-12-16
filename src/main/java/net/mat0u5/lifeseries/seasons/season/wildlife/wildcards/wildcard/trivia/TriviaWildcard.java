@@ -214,7 +214,7 @@ public class TriviaWildcard extends Wildcard {
     public static void spawnBotFor(ServerPlayer player) {
         spawnBotFor(player, TriviaBotPathfinding.getBlockPosNearPlayer(player, player.blockPosition().offset(0,50,0), 10));
     }
-    public static void spawnBotFor(ServerPlayer player, BlockPos pos) {
+    public static TriviaBot spawnBotFor(ServerPlayer player, BlockPos pos) {
         resetPlayerOnBotSpawn(player);
         ServerLevel level = ((IPlayer) player).ls$getServerLevel();
         TriviaBot bot = LevelUtils.spawnEntity(MobRegistry.TRIVIA_BOT, level, pos);
@@ -229,6 +229,7 @@ public class TriviaWildcard extends Wildcard {
                     new DatapackIntegration.Events.MacroEntry("TriviaBot", bot.getStringUUID())
             ));
         }
+        return bot;
     }
 
     public static Snail spawnTriviaSnailFor(ServerPlayer player) {
