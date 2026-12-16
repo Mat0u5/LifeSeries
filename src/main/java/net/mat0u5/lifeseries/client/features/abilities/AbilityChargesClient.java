@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.features.abilities;
 
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.entity.rideravager.RideRavager;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
@@ -30,9 +31,10 @@ import net.minecraft.client.gui.GuiPipeline;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
-	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND, Abilities.THROW_END_CRYSTALS, Abilities.SMOKE_SCREEN);
+	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND, Abilities.THROW_END_CRYSTALS, Abilities.SMOKE_SCREEN, Abilities.RIDE_RAVAGER);
 	private static final int HOTBAR_ICON_SIZE = 16;
 	private static final int HOTBAR_ICON_BOTTOM = 37; // above experience number
+	private static final Identifier RAVAGER_MINING_TEXTURE = IdentifierHelper.lifeseries("textures/gui/ability_charges/ride_ravager/mining_charge.png");
 	private static final int ICON_SIZE = 6;
 	private static final int ICON_SPACING = 7;
 	private static final int COLUMN_SPACING = 8;
@@ -159,6 +161,7 @@ public class AbilityChargesClient {
 	}
 
 	public static void renderHotbarIcons(GuiGraphicsExtractor graphics) {
+		boolean ravagerMining = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof RideRavager ravager && ravager.isMiningMode();
 		int x = graphics.guiWidth() / 2 - HOTBAR_ICON_SIZE / 2;
 		int y = graphics.guiHeight() - HOTBAR_ICON_BOTTOM - HOTBAR_ICON_SIZE;
 		for (Abilities ability : HOTBAR_ABILITIES) {
@@ -166,7 +169,12 @@ public class AbilityChargesClient {
 			Charges abilityCharges = get(ability);
 			abilityCharges.update();
 			int level = abilityCharges.currentCharges >= abilityCharges.maxCharges ? abilityCharges.levels : abilityCharges.rechargeLevel();
-			drawIcon(graphics, abilityCharges.textures[level], x, y, HOTBAR_ICON_SIZE);
+			if (ability == Abilities.RIDE_RAVAGER && ravagerMining) {
+				drawIcon(graphics, RAVAGER_MINING_TEXTURE, x, y, 20, HOTBAR_ICON_SIZE);
+			}
+			else {
+				drawIcon(graphics, abilityCharges.textures[level], x, y, HOTBAR_ICON_SIZE, HOTBAR_ICON_SIZE);
+			}
 			y -= HOTBAR_ICON_SIZE + 1;
 		}
 	}
@@ -188,19 +196,19 @@ public class AbilityChargesClient {
 		int rechargeLevel = abilityCharges.rechargeLevel();
 		for (int i = 0; i < abilityCharges.maxCharges; i++) {
 			int level = i >= abilityCharges.maxCharges - abilityCharges.currentCharges ? abilityCharges.levels : rechargeLevel;
-			drawIcon(graphics, abilityCharges.textures[level], x, y + i * spacing, size);
+			drawIcon(graphics, abilityCharges.textures[level], x, y + i * spacing, size, size);
 		}
 	}
 
-	private static void drawIcon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size) {
+	private static void drawIcon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height) {
 		//? if <= 1.21 {
-		/*graphics.blit(texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		/*graphics.blit(texture, x, y, 0.0F, 0.0F, width, height, width, height);
 		*///?} else if <= 1.21.5 {
-		/*graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		/*graphics.blit(RenderType::guiTextured, texture, x, y, 0.0F, 0.0F, width, height, width, height);
 		*///?} else if <= 26.3 {
-		/*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		/*graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height);
 		*///?} else {
-		graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, size, size);
+		graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height);
 		//?}
 	}
 

@@ -414,6 +414,16 @@
             "lifeseries:finallife/throw_pull"
         ]
     },
+    "finallife_ravager_mine": {
+        "sounds": [
+            "lifeseries:finallife/ravager_mine"
+        ]
+    },
+    "finallife_ravager_normal": {
+        "sounds": [
+            "lifeseries:finallife/ravager_normal"
+        ]
+    },
     "finallife_inbetween_enter": {
         "sounds": [
             "lifeseries:finallife/inbetween/inbetween_enter"

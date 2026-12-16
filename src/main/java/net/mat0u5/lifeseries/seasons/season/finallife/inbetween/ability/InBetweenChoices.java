@@ -29,6 +29,7 @@ public class InBetweenChoices {
 		register(Abilities.MORE_DROPS);
 		register(Abilities.PROJECTILE_PROTECTION);
 		register(Abilities.RESISTANCE);
+		register(Abilities.RIDE_RAVAGER);
 		register(Abilities.SATURATION);
 		register(Abilities.SECOND_WIND);
 		register(Abilities.SHIELD_BASH);

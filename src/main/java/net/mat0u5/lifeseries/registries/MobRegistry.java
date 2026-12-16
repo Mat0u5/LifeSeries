@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.registries;
 
 import net.mat0u5.lifeseries.entity.angrysnowman.AngrySnowman;
 import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
+import net.mat0u5.lifeseries.entity.rideravager.RideRavager;
 import net.mat0u5.lifeseries.entity.snail.Snail;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.matlib.events.common.CommonRegistryEvents;
@@ -10,6 +11,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import java.util.List;
+
+//? if >= 1.20.5
+import net.minecraft.world.phys.Vec3;
 
 //? if >= 1.21.2 {
 import net.minecraft.core.registries.Registries;
@@ -38,6 +42,10 @@ public class MobRegistry {
     public static final ResourceKey<EntityType<?>> GRAPPLING_HOOK_KEY = ResourceKey.create(
             Registries.ENTITY_TYPE,
             GrapplingHook.ID
+    );
+    public static final ResourceKey<EntityType<?>> RIDE_RAVAGER_KEY = ResourceKey.create(
+            Registries.ENTITY_TYPE,
+            RideRavager.ID
     );
     //?}
     public static final EntityType<Snail> SNAIL = Registry.register(
@@ -103,6 +111,22 @@ public class MobRegistry {
                     //?}
     );
 
+    // Mostly matches vanilla ravager size in EntityTypes
+    public static final EntityType<RideRavager> RIDE_RAVAGER = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE,
+            RideRavager.ID,
+            EntityType.Builder.<RideRavager>of(RideRavager::new, MobCategory.MONSTER)
+                    .sized(1.95f, 2.2f)
+                    //? if >= 1.20.5
+                    .passengerAttachments(new Vec3(0.0, 2.2625, -0.0625))
+                    .clientTrackingRange(10)
+                    //? if <= 1.21 {
+                    /*.build(RideRavager.ID.toString())
+                    *///?} else {
+                    .build(RIDE_RAVAGER_KEY)
+                    //?}
+    );
+
     public static void registerMobs() {
         CommonRegistryEvents.MOB_ATTRIBUTE.register(MobRegistry::registerAttributes);
     }
@@ -111,7 +135,8 @@ public class MobRegistry {
         return List.of(
                 new AttributeEntity(SNAIL, Snail.createAttributes().build()),
                 new AttributeEntity(TRIVIA_BOT, TriviaBot.createAttributes().build()),
-                new AttributeEntity(ANGRY_SNOWMAN, AngrySnowman.createAttributes().build())
+                new AttributeEntity(ANGRY_SNOWMAN, AngrySnowman.createAttributes().build()),
+                new AttributeEntity(RIDE_RAVAGER, RideRavager.createAttributes().build())
         );
     }
 }

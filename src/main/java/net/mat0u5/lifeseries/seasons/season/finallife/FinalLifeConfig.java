@@ -558,6 +558,35 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.resistance");
+	public final ConfigurableValue<Boolean> ABILITY_RIDE_RAVAGER_ENABLED = ConfigurableValue.register(this, "ability_ride_ravager_enabled", true)
+			.name("Ride Ravager Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.rideravager").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_RIDE_RAVAGER_HEARTS = ConfigurableValue.register(this, "ability_ride_ravager_hearts", 3, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.rideravager");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_RIDE_RAVAGER_TYPE = ConfigurableValue.register(this, "ability_ride_ravager_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.rideravager");
+	public final ConfigurableValue<Integer> ABILITY_RIDE_RAVAGER_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_ride_ravager_recharge_ticks", 50 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.rideravager");
+	public final ConfigurableValue<Double> ABILITY_RIDE_RAVAGER_SPEED = ConfigurableValue.register(this, "ability_ride_ravager_speed", 0.225)
+			.bounded(0.0, null)
+			.name("Ravager Speed")
+			.description("The base movement speed of the ravager.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.rideravager");
 	public final ConfigurableValue<Boolean> ABILITY_SATURATION_ENABLED = ConfigurableValue.register(this, "ability_saturation_enabled", true)
 			.name("Saturation Enabled")
 			.description("Controls whether this ability is enabled.")

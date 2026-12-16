@@ -47,7 +47,7 @@ public enum Abilities {
 	,GRAPPLING_CROSSBOW(GrapplingCrossbowAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(TridentAbility::new, AbilityIcon.custom("trident"), "Trident", ChatFormatting.AQUA, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
-	//,RIDE_RAVAGER(EmptyAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, "Unknown", "") //TODO description + color + behavior
+	,RIDE_RAVAGER(RideRavagerAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, "Summon a ravager and ride it.", "• Press the key while riding the ravager to switch between normal mode and mining mode.\n• Hold jump to charge. The faster the ravager gets, the more damage it does and the further it knocks back players and mobs.\n• When in mining mode, charging will additionally break all blocks in the way.\n\n§ePress [{}] to activate")
 	//,PARRY(EmptyAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, "Unknown", "")// TODO description + color + behavior
 
 	;
@@ -107,6 +107,7 @@ public enum Abilities {
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_ENABLED;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_ENABLED;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_ENABLED;
+			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_ENABLED;
 			case SATURATION -> config.ABILITY_SATURATION_ENABLED;
 			case SECOND_WIND -> config.ABILITY_SECOND_WIND_ENABLED;
 			case SHIELD_BASH -> config.ABILITY_SHIELD_BASH_ENABLED;
@@ -146,6 +147,7 @@ public enum Abilities {
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_HEARTS;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_HEARTS;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_HEARTS;
+			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_HEARTS;
 			case SATURATION -> config.ABILITY_SATURATION_HEARTS;
 			case SECOND_WIND -> config.ABILITY_SECOND_WIND_HEARTS;
 			case SHIELD_BASH -> config.ABILITY_SHIELD_BASH_HEARTS;
@@ -197,6 +199,7 @@ public enum Abilities {
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_TYPE;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_TYPE;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_TYPE;
+			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_TYPE;
 			case SATURATION -> config.ABILITY_SATURATION_TYPE;
 			case SECOND_WIND -> config.ABILITY_SECOND_WIND_TYPE;
 			case SHIELD_BASH -> config.ABILITY_SHIELD_BASH_TYPE;

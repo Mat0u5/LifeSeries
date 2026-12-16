@@ -30,6 +30,7 @@ import net.mat0u5.matlib.client.utils.TickRateSoundScaling;
 import net.mat0u5.matlib.events.EventResult;
 import net.mat0u5.matlib.events.common.CommonEntityEvents;
 import net.mat0u5.matlib.events.server.ServerLifecycleEvents;
+import net.minecraft.client.renderer.entity.RavagerRenderer;
 
 import java.util.List;
 
@@ -70,7 +71,8 @@ public class ClientRegistries {
 				new RenderableEntity<>(MobRegistry.SNAIL, SnailRenderer::new),
 				new RenderableEntity<>(MobRegistry.TRIVIA_BOT, TriviaBotRenderer::new),
 				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new),
-				new RenderableEntity<>(MobRegistry.GRAPPLING_HOOK, GrapplingHookRenderer::new)
+				new RenderableEntity<>(MobRegistry.GRAPPLING_HOOK, GrapplingHookRenderer::new),
+				new RenderableEntity<>(MobRegistry.RIDE_RAVAGER, RavagerRenderer::new)
 		));
 		ClientRegistryEvents.PARTICLE_PROVIDER.register(() -> List.of(
 				new ProvidedParticle<>(ParticleRegistry.TRIVIA_SPIRIT, new TriviaSpiritParticle.Provider()),
