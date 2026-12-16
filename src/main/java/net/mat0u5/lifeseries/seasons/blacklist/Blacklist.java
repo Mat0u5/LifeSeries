@@ -165,16 +165,14 @@ public class Blacklist {
         List<Identifier> newList = new ArrayList<>();
 
         if (seasonConfig != null) {
-            if (!seasonConfig.SPAWNER_RECIPE.get()) {
-                newList.add(IdentifierHelper.lifeseries("spawner_recipe"));
-            }
-        }
-        if (!LifeSeries.isSeason(Seasons.LAST_LIFE)) {
-            newList.add(IdentifierHelper.lifeseries("moss_block_recipe"));
-            newList.add(IdentifierHelper.lifeseries("spore_blossom_recipe"));
-        }
-        if (!LifeSeries.isSeason(Seasons.LIMITED_LIFE)) {
-            newList.add(IdentifierHelper.lifeseries("magma_cream_recipe"));
+            blacklistRecipeIfDisabled(newList, seasonConfig.SPAWNER_RECIPE.get(), "spawner_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.NAME_TAG_RECIPE.get(), "name_tag_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.SADDLE_RECIPE.get(), "saddle_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.BUNDLE_RECIPE.get(), "bundle_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.TNT_RECIPE_VARIATION.get(), "tnt_recipe_variation");
+            blacklistRecipeIfDisabled(newList, seasonConfig.MOSS_BLOCK_RECIPE.get(), "moss_block_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.SPORE_BLOSSOM_RECIPE.get(), "spore_blossom_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.MAGMA_CREAM_RECIPE.get(), "magma_cream_recipe");
         }
 
         for (String itemId : loadRecipeBlacklist()) {
@@ -190,6 +188,12 @@ public class Blacklist {
 
         loadedRecipeBlacklist = newList;
         return newList;
+    }
+
+    private static void blacklistRecipeIfDisabled(List<Identifier> list, boolean enabled, String recipe) {
+        if (!enabled) {
+            list.add(IdentifierHelper.lifeseries(recipe));
+        }
     }
 
     public List<Block> getBlockBlacklist() {

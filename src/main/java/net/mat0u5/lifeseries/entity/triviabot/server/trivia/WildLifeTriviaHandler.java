@@ -156,18 +156,21 @@ public class WildLifeTriviaHandler extends TriviaHandler {
         ticks++;
         if (distanceToPlayer <= 4) ticksNearPlayer++;
         if (player != null && !bot.interactedWith()) {
-            if (ticks > AUTO_OPEN_TIME) {
-                if (distanceToPlayer <= 4) {
-                    startTrivia(player);
-                }
-                else {
-                    bot.pathfinding.fakeTeleportToPlayer();
-                    startTrivia(player);
-                }
+            if (ticks > AUTO_OPEN_TIME && distanceToPlayer > 4) {
+                TriviaBot newBot = bot.pathfinding.fakeTeleportToPlayer();
+                if (newBot != null) newBot.triviaHandler.startTrivia(player);
             }
-            if (ticksNearPlayer > AUTO_OPEN_NEAR_PLAYER_TIME) {
+            else if (ticks > AUTO_OPEN_TIME || ticksNearPlayer > AUTO_OPEN_NEAR_PLAYER_TIME) {
                 startTrivia(player);
             }
+        }
+    }
+
+    @Override
+    public void copyTimers(TriviaHandler previous) {
+        if (previous instanceof WildLifeTriviaHandler handler) {
+            ticks = handler.ticks;
+            ticksNearPlayer = handler.ticksNearPlayer;
         }
     }
 

@@ -441,8 +441,8 @@ public class Session {
     }
 
     private Map<UUID, Vec3> lastNonBorderPositions = new HashMap<>();
-    public void checkPlayerPosition(ServerPlayer player) {
-        if (!WORLDBORDER_OUTSIDE_TELEPORT.get()) return;
+    public boolean checkPlayerPosition(ServerPlayer player) {
+        if (!WORLDBORDER_OUTSIDE_TELEPORT.get()) return false;
         WorldBorder border = ((IPlayer) player).ls$getServerLevel().getWorldBorder();
         double playerSize = player.getBoundingBox().getXsize()/2;
         double minX = Math.floor(border.getMinX()) + playerSize;
@@ -460,7 +460,7 @@ public class Session {
                 Vec3 pos = lastNonBorderPositions.get(uuid);
                 if (!(pos.x < minX || pos.x > maxX || pos.z < minZ || pos.z > maxZ)) {
                     PlayerUtils.teleport(player, pos);
-                    return;
+                    return true;
                 }
             }
 
@@ -470,10 +470,10 @@ public class Session {
 
             // Teleport player inside the world border
             PlayerUtils.teleport(player, clampedX, player.getY(), clampedZ);
+            return true;
         }
-        else {
-            lastNonBorderPositions.put(uuid, player.position());
-        }
+        lastNonBorderPositions.put(uuid, player.position());
+        return false;
     }
 
     public static final Map<UUID, Integer> skipTimer = new HashMap<>();

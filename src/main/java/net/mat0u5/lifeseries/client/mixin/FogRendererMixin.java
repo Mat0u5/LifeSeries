@@ -110,6 +110,12 @@ public class FogRendererMixin {
             *///?} else {
             FogData fog = new FogData();
             fog.color = new Vector4f(0, 0, 0, 0);
+            fog.environmentalStart = Float.MAX_VALUE;
+            fog.environmentalEnd = Float.MAX_VALUE;
+            fog.renderDistanceStart = Float.MAX_VALUE;
+            fog.renderDistanceEnd = Float.MAX_VALUE;
+            fog.skyEnd = Float.MAX_VALUE;
+            fog.cloudEnd = Float.MAX_VALUE;
             cir.setReturnValue(fog);
             //?}
         }

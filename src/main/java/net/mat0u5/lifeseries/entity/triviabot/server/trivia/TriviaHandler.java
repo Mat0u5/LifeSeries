@@ -50,6 +50,8 @@ public abstract class TriviaHandler {
         bot.setInteractedWith(true);
     }
 
+    public void copyTimers(TriviaHandler previous) {}
+
     public abstract Tuple<Integer, TriviaQuestion> generateTrivia(ServerPlayer boundPlayer);
     public abstract void setTimeBasedOnDifficulty(int difficulty);
 

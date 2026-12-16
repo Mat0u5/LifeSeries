@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSoundManager;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableTextManager;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
+import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeConfig;
@@ -103,6 +104,7 @@ public class SeasonConfig extends DefaultConfigValues {
             if (server == null) return;
             ServerLevel level = server.getLevel(dimension);
             if (level != null) level.getWorldBorder().setSize(size);
+            Season.checkIncorrectSpawn();
         });
     }
 
