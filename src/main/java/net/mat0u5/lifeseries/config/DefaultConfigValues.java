@@ -146,6 +146,8 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .group("global");
     public final ConfigHeader GROUP_SPAWN_EGG = ConfigHeader.register(this, "group_spawn_egg", "Spawn Egg")
             .group("global.spawnegg").groupHeader(true);
+    public final ConfigHeader GROUP_RECIPES = ConfigHeader.register(this, "group_recipes", "Custom Recipes")
+            .group("global.recipes").groupHeader(true).setNew(true);
     public final ConfigHeader GROUP_WATCHERS = ConfigHeader.register(this, "group_watchers", "Watchers §7('/watcher' command)")
             .group("global.watchers").groupHeader(true);
     public final ConfigHeader GROUP_SUBIN = ConfigHeader.register(this, "group_subin", "Sub-in Settings")
@@ -412,7 +414,48 @@ public abstract class DefaultConfigValues extends GuiConfig {
             .description("Controls whether the spawner crafting recipe is enabled.")
             .group("global.spawnegg")
             .setRequiresReload(true);
-
+    public final ConfigurableValue<Boolean> NAME_TAG_RECIPE = ConfigurableValue.register(this, "name_tag_recipe", true)
+            .name("Name Tag Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> SADDLE_RECIPE = ConfigurableValue.register(this, "saddle_recipe", true)
+            .name("Saddle Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> BUNDLE_RECIPE = ConfigurableValue.register(this, "bundle_recipe", true)
+            .name("Bundle Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> TNT_RECIPE_VARIATION = ConfigurableValue.register(this, "tnt_recipe_variation", true)
+            .name("TNT Recipe Variation")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> MOSS_BLOCK_RECIPE = ConfigurableValue.register(this, "moss_block_recipe", true)
+            .name("Moss Block Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> SPORE_BLOSSOM_RECIPE = ConfigurableValue.register(this, "spore_blossom_recipe", true)
+            .name("Spore Blossom Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
+    public final ConfigurableValue<Boolean> MAGMA_CREAM_RECIPE = ConfigurableValue.register(this, "magma_cream_recipe", true)
+            .name("Magma Cream Recipe")
+            .description("Controls whether this custom recipe is enabled.")
+            .setNew(true)
+            .group("global.recipes")
+            .setRequiresReload(true);
     public final ConfigurableValue<Boolean> WATCHERS_IN_TAB = ConfigurableValue.register(this, "watchers_in_tab", true)
             .name("Show Watchers In Tab")
             .description("Controls whether Watchers should show up in the tab list.")
@@ -503,5 +546,11 @@ public abstract class DefaultConfigValues extends GuiConfig {
         //? if < 1.20.3 {
         /*removeEntry(TICK_FREEZE_NOT_IN_SESSION);
         *///?}
+        //? if > 1.21.1
+        removeEntry(BUNDLE_RECIPE);
+        //? if > 1.21.5
+        removeEntry(SADDLE_RECIPE);
+        //? if > 1.21.11
+        removeEntry(NAME_TAG_RECIPE);
     }
 }
