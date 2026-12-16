@@ -41,7 +41,6 @@ public class SecondWindClient {
 	private static final long END_DELAY = 250_000_000L; // After the last heartbeat
 	private static final long FLASH = 100_000_000L; // White borders when it ends
 	private static final long HEARTBEAT_TIMEOUT = 1_500_000_000L; // Ends the effect if the heartbeats stop arriving
-	private static final int THRESHOLD_HEART = (SecondWindAbility.TRIGGER_HEALTH + 1) / 2 - 1; // The fifth heart
 	private static final int[][] OUTLINE_FILL_ORDER = {{4, 1}, {5, 0}, {6, 0}, {7, 1}, {8, 2}, {8, 3}, {8, 4}, {7, 5}, {6, 6}, {5, 7}, {4, 8}, {3, 7}, {2, 6}, {1, 5}, {0, 4}, {0, 3}, {0, 2}, {1, 1}, {2, 0}, {3, 0}};
 	private static final long START = System.nanoTime();
 
@@ -161,8 +160,9 @@ public class SecondWindClient {
 				return;
 			}
 		}
-		if (!AbilitiesClient.isActive(Abilities.SECOND_WIND) || THRESHOLD_HEART >= Mth.ceil(maxHealth / 2)) return;
-		int index = count - 1 - THRESHOLD_HEART;
+		int thresholdHeart = (SecondWindAbility.TRIGGER_HEALTH.get() + 1) / 2 - 1;
+		if (!AbilitiesClient.isActive(Abilities.SECOND_WIND) || thresholdHeart >= Mth.ceil(maxHealth / 2)) return;
+		int index = count - 1 - thresholdHeart;
 		if (index < 0) return;
 		drawBorder(graphics, heartX[index], heartY[index], BORDER_COLOR, cooldownProgress(now));
 	}

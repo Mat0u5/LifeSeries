@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities;
 
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
@@ -20,10 +21,10 @@ public class MoreDropsAbility extends Ability {
 	}
 
 	public static int getLootingLevelAdd() {
-		return 1;
+		return FinalLifeConfig.get().ABILITY_MORE_DROPS_LOOTING_LEVEL_ADD.get();
 	}
 
 	public static int getFortuneLevelAdd() {
-		return 1;
+		return FinalLifeConfig.get().ABILITY_MORE_DROPS_FORTUNE_LEVEL_ADD.get();
 	}
 }

@@ -2,12 +2,14 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,8 +30,8 @@ import static net.mat0u5.lifeseries.LifeSeries.blacklist;
 import net.minecraft.core.component.DataComponents;
 
 public class GrapplingCrossbowAbility extends ChargeAbility {
-	public static final int RECHARGE_TICKS = 8 * 20; // 8s
-	public static final double RANGE = 25;
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GRAPPLING_CROSSBOW_RECHARGE_TICKS);
+	public static final ConfigRef<Double> RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GRAPPLING_CROSSBOW_RANGE);
 	public static final String CROSSBOW_TAG = "GrapplingCrossbowAbility";
 
 	@Nullable
@@ -115,7 +117,7 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 			if (!holdsCrossbow(player) || !canUseCharge(player)) {
 				return;
 			}
-			hook = new GrapplingHook(player, RANGE);
+			hook = new GrapplingHook(player, RANGE.get());
 			((IPlayer)player).ls$getServerLevel().addFreshEntity(hook);
 			playSound(player, ModifiableSound.FINALLIFE_GRAPPLING_CROSSBOW_SHOOT, 1.1F);
 			return;

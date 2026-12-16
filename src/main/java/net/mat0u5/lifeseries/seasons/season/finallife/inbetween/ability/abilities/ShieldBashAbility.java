@@ -3,9 +3,11 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,11 +24,11 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class ShieldBashAbility extends Ability {
-	public static final int COOLDOWN = 10 * 20; // 10s
-	private static final int STICKY_FEET_DURATION = 6 * 20; // 6s
+	public static final ConfigRef<Integer> COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SHIELD_BASH_COOLDOWN_TICKS);
+	public static final ConfigRef<Integer> STICKY_FEET_DURATION = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SHIELD_BASH_STICKY_FEET_DURATION);
 	private static final double BASH_FORWARD_OFFSET = 1;
 	private static final double PUSH_RADIUS = 2.5;
-	private static final double PUSH_POWER = 1.2;
+	public static final ConfigRef<Double> PUSH_POWER = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SHIELD_BASH_PUSH_POWER);
 	private static final double EXPLOSION_SIZE = 1.5;
 	private static final float DAMAGE = 2;
 
@@ -61,7 +63,7 @@ public class ShieldBashAbility extends Ability {
 			sendCooldownPacket(player);
 			return;
 		}
-		currentCooldown = COOLDOWN;
+		currentCooldown = COOLDOWN.get();
 		sendCooldownPacket(player);
 
 		ServerLevel level = (ServerLevel) player.level();
@@ -81,10 +83,10 @@ public class ShieldBashAbility extends Ability {
 			other.hurtServer(level, damageSource, DAMAGE);
 			//?}
 			push(player, other);
-			other.addEffect(new MobEffectInstance(EffectRegistry.STICKY_FEET, STICKY_FEET_DURATION, 0, true, true, true), player);
+			other.addEffect(new MobEffectInstance(EffectRegistry.STICKY_FEET, STICKY_FEET_DURATION.get(), 0, true, true, true), player);
 		}
 		for (EndCrystal crystal : level.getEntitiesOfClass(EndCrystal.class, area, crystal -> ThrowEndCrystalsAbility.isThrownCrystal(crystal) && crystal.getBoundingBox().getCenter().distanceToSqr(center) <= PUSH_RADIUS * PUSH_RADIUS)) {
-			Vec3 away = awayFrom(player, crystal).scale(PUSH_POWER/2);
+			Vec3 away = awayFrom(player, crystal).scale(PUSH_POWER.get() / 2);
 			ThrowEndCrystalsAbility.push(crystal, new Vec3(away.x, crystal.onGround() ? 0.4 : crystal.getDeltaMovement().y, away.z));
 		}
 	}
@@ -96,7 +98,7 @@ public class ShieldBashAbility extends Ability {
 	}
 
 	public void push(ServerPlayer player, LivingEntity target) {
-		double pushPower = PUSH_POWER * (1-target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+		double pushPower = PUSH_POWER.get() * (1-target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 		if (pushPower <= 0) return;
 		Vec3 away = awayFrom(player, target).scale(pushPower);
 		Vec3 movement = target.getDeltaMovement();
@@ -109,6 +111,6 @@ public class ShieldBashAbility extends Ability {
 	}
 
 	public void sendCooldownPacket(ServerPlayer player) {
-		SimplePackets.SHIELD_BASH_COOLDOWN.sendToClient(List.of(String.valueOf(currentCooldown), String.valueOf(COOLDOWN)), player);
+		SimplePackets.SHIELD_BASH_COOLDOWN.sendToClient(List.of(String.valueOf(currentCooldown), String.valueOf(COOLDOWN.get())), player);
 	}
 }

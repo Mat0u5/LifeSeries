@@ -83,7 +83,8 @@ public class ShieldBashClient {
 		if (!client.options.keyAttack.consumeClick()) return;
 		SimplePackets.SHIELD_BASH.sendToServer();
 		lastBash = timeSinceStart();
-		setCooldown(ShieldBashAbility.COOLDOWN, ShieldBashAbility.COOLDOWN);
+		int cooldown = ShieldBashAbility.COOLDOWN.get();
+		setCooldown(cooldown, cooldown);
 	}
 
 	public static void renderShieldBorder(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack) {

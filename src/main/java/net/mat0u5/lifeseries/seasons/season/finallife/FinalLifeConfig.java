@@ -218,6 +218,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.airjump");
+	public final ConfigurableValue<Integer> ABILITY_AIR_JUMP_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_air_jump_recharge_ticks", 8 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.airjump");
 	public final ConfigurableValue<Boolean> ABILITY_BLAST_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_blast_resistance_enabled", true)
 			.name("Blast Resistance Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -231,6 +237,12 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_BLAST_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_blast_resistance_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.blastresistance");
+	public final ConfigurableValue<Double> ABILITY_BLAST_RESISTANCE_PERCENTAGE = ConfigurableValue.register(this, "ability_blast_resistance_percentage", 0.75, ConfigTypes.PERCENTAGE)
+			.name("Damage Reduction Percentage")
+			.description("Controls by how much the damage is reduced.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.blastresistance");
@@ -250,6 +262,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.dash");
+	public final ConfigurableValue<Integer> ABILITY_DASH_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_dash_recharge_ticks", 8 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.dash");
 	public final ConfigurableValue<Boolean> ABILITY_EXTRA_REACH_ENABLED = ConfigurableValue.register(this, "ability_extra_reach_enabled", true)
 			.name("Extra Reach Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -263,6 +281,13 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_EXTRA_REACH_TYPE = ConfigurableValue.register(this, "ability_extra_reach_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.extrareach");
+	public final ConfigurableValue<Double> ABILITY_EXTRA_REACH_RANGE = ConfigurableValue.register(this, "ability_extra_reach_range", 0.5)
+			.bounded(0.0, null)
+			.name("Extra Range")
+			.description("How many blocks of attack reach you gain.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.extrareach");
@@ -282,6 +307,13 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.featherfalling");
+	public final ConfigurableValue<Integer> ABILITY_FEATHER_FALLING_LEVEL = ConfigurableValue.register(this, "ability_feather_falling_level", 4)
+			.bounded(0, 255)
+			.name("Feather Falling Level")
+			.description("The level of the permanent Feather Falling. Each level is 12% less damage (additive).")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.featherfalling");
 	public final ConfigurableValue<Boolean> ABILITY_FIRE_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_fire_resistance_enabled", true)
 			.name("Fire Resistance Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -297,6 +329,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
 			.setNew(true)
 			.serverShared()
+			.group("season.abilities.fireresistance");
+	public final ConfigurableValue<Double> ABILITY_FIRE_RESISTANCE_PERCENTAGE = ConfigurableValue.register(this, "ability_fire_resistance_percentage", 0.5, ConfigTypes.PERCENTAGE)
+			.name("Damage Reduction Percentage")
+			.description("Controls by how much the damage is reduced.")
+			.setNew(true)
 			.group("season.abilities.fireresistance");
 	public final ConfigurableValue<Boolean> ABILITY_GRAPPLING_CROSSBOW_ENABLED = ConfigurableValue.register(this, "ability_grappling_crossbow_enabled", true)
 			.name("Grappling Crossbow Enabled")
@@ -314,6 +351,19 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.grapplingcrossbow");
+	public final ConfigurableValue<Double> ABILITY_GRAPPLING_CROSSBOW_RANGE = ConfigurableValue.register(this, "ability_grappling_crossbow_range", 25.0)
+			.bounded(1.0, null)
+			.name("Range")
+			.description("Grappling hook range.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.grapplingcrossbow");
+	public final ConfigurableValue<Integer> ABILITY_GRAPPLING_CROSSBOW_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_grappling_crossbow_recharge_ticks", 8 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.grapplingcrossbow");
 	public final ConfigurableValue<Boolean> ABILITY_GROUND_POUND_ENABLED = ConfigurableValue.register(this, "ability_ground_pound_enabled", true)
 			.name("Ground Pound Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -330,6 +380,19 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.groundpound");
+	public final ConfigurableValue<Integer> ABILITY_GROUND_POUND_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_ground_pound_recharge_ticks", 8 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.groundpound");
+	public final ConfigurableValue<Double> ABILITY_GROUND_POUND_RADIUS = ConfigurableValue.register(this, "ability_ground_pound_radius", 6.0)
+			.bounded(0.0, 32.0)
+			.name("Radius")
+			.description("How many blocks away players are affected.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.groundpound");
 	public final ConfigurableValue<Boolean> ABILITY_HASTE_ENABLED = ConfigurableValue.register(this, "ability_haste_enabled", true)
 			.name("Haste Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -343,6 +406,13 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_HASTE_TYPE = ConfigurableValue.register(this, "ability_haste_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.haste");
+	public final ConfigurableValue<Integer> ABILITY_HASTE_AMPLIFIER = ConfigurableValue.register(this, "ability_haste_amplifier", 1)
+			.bounded(0, 255)
+			.name("Effect Amplifier")
+			.description("The amplifier of the Haste effect.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.haste");
@@ -378,6 +448,19 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.invisibility");
+	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_DURATION_TICKS = ConfigurableValue.register(this, "ability_invisibility_duration_ticks", 5 * 20)
+			.bounded(1, null)
+			.name("Duration Ticks")
+			.description("How many ticks the invisiblity lasts.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.invisibility");
+	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_invisibility_recharge_ticks", 184)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.invisibility");
 	public final ConfigurableValue<Boolean> ABILITY_KNOCKBACK_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_knockback_resistance_enabled", true)
 			.name("Knockback Resistance Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -391,6 +474,12 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_KNOCKBACK_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_knockback_resistance_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.knockbackresistance");
+	public final ConfigurableValue<Double> ABILITY_KNOCKBACK_RESISTANCE_VALUE = ConfigurableValue.register(this, "ability_knockback_resistance_value", 0.75, ConfigTypes.PERCENTAGE)
+			.name("Knockback Resistance Percentage")
+			.description("Controls how much knochback is reduced.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.knockbackresistance");
@@ -410,6 +499,20 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.moredrops");
+	public final ConfigurableValue<Integer> ABILITY_MORE_DROPS_FORTUNE_LEVEL_ADD = ConfigurableValue.register(this, "ability_more_drops_fortune_level_add", 1)
+			.bounded(0, null)
+			.name("Fortune Levels Added")
+			.description("How many Fortune levels are added to tools.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.moredrops");
+	public final ConfigurableValue<Integer> ABILITY_MORE_DROPS_LOOTING_LEVEL_ADD = ConfigurableValue.register(this, "ability_more_drops_looting_level_add", 1)
+			.bounded(0, null)
+			.name("Looting Levels Added")
+			.description("How many Looting levels are added to tools.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.moredrops");
 	public final ConfigurableValue<Boolean> ABILITY_PROJECTILE_PROTECTION_ENABLED = ConfigurableValue.register(this, "ability_projectile_protection_enabled", true)
 			.name("Projectile Protection Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -426,6 +529,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.projectileprotection");
+	public final ConfigurableValue<Double> ABILITY_PROJECTILE_PROTECTION_PERCENTAGE = ConfigurableValue.register(this, "ability_projectile_protection_percentage", 0.5, ConfigTypes.PERCENTAGE)
+			.name("Damage Reduction Percentage")
+			.description("Controls by how much the damage is reduced.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.projectileprotection");
 	public final ConfigurableValue<Boolean> ABILITY_RESISTANCE_ENABLED = ConfigurableValue.register(this, "ability_resistance_enabled", true)
 			.name("Resistance Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -439,6 +548,13 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_RESISTANCE_TYPE = ConfigurableValue.register(this, "ability_resistance_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.resistance");
+	public final ConfigurableValue<Integer> ABILITY_RESISTANCE_AMPLIFIER = ConfigurableValue.register(this, "ability_resistance_amplifier", 0)
+			.bounded(0, 255)
+			.name("Effect Amplifier")
+			.description("The amplifier of the Resistance effect.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.resistance");
@@ -474,6 +590,26 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.secondwind");
+	public final ConfigurableValue<Integer> ABILITY_SECOND_WIND_TRIGGER_HEALTH = ConfigurableValue.register(this, "ability_second_wind_trigger_health", 10, ConfigTypes.PLAYER_HEALTH)
+			.bounded(1, 1024)
+			.name("Trigger Health")
+			.description("Controls at which point the ability triggers.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.secondwind");
+	public final ConfigurableValue<Integer> ABILITY_SECOND_WIND_TARGET_HEALTH = ConfigurableValue.register(this, "ability_second_wind_target_health", 24, ConfigTypes.PLAYER_HEALTH)
+			.bounded(1, 1024)
+			.name("Target Health")
+			.description("The health to which the player is healed up to.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.secondwind");
+	public final ConfigurableValue<Integer> ABILITY_SECOND_WIND_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_second_wind_cooldown_ticks", 80 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.secondwind");
 	public final ConfigurableValue<Boolean> ABILITY_SHIELD_BASH_ENABLED = ConfigurableValue.register(this, "ability_shield_bash_enabled", true)
 			.name("Shield Bash Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -489,6 +625,25 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
 			.setNew(true)
 			.serverShared()
+			.group("season.abilities.shieldbash");
+	public final ConfigurableValue<Integer> ABILITY_SHIELD_BASH_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_shield_bash_cooldown_ticks", 10 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.shieldbash");
+	public final ConfigurableValue<Integer> ABILITY_SHIELD_BASH_STICKY_FEET_DURATION = ConfigurableValue.register(this, "ability_shield_bash_sticky_feet_duration", 6 * 20)
+			.bounded(0, null)
+			.name("Sticky Feet Duration")
+			.description("How many ticks the effect will last, in ticks.")
+			.setNew(true)
+			.group("season.abilities.shieldbash");
+	public final ConfigurableValue<Double> ABILITY_SHIELD_BASH_PUSH_POWER = ConfigurableValue.register(this, "ability_shield_bash_push_power", 1.2)
+			.bounded(0.0, 10.0)
+			.name("Push Power")
+			.description("How hard the bashed players are pushed away.")
+			.setNew(true)
 			.group("season.abilities.shieldbash");
 	public final ConfigurableValue<Boolean> ABILITY_SMALLER_ENABLED = ConfigurableValue.register(this, "ability_smaller_enabled", true)
 			.name("Smaller Enabled")
@@ -506,6 +661,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.smaller");
+	public final ConfigurableValue<Double> ABILITY_SMALLER_SCALE = ConfigurableValue.register(this, "ability_smaller_scale", 0.9)
+			.bounded(0.0625, 16.0)
+			.name("Scale")
+			.description("The size of players with this ability.")
+			.setNew(true)
+			.group("season.abilities.smaller");
 	public final ConfigurableValue<Boolean> ABILITY_SMOKE_SCREEN_ENABLED = ConfigurableValue.register(this, "ability_smoke_screen_enabled", true)
 			.name("Smoke Screen Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -519,6 +680,26 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_SMOKE_SCREEN_TYPE = ConfigurableValue.register(this, "ability_smoke_screen_type", Ability.AbilityType.RED)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.smokescreen");
+	public final ConfigurableValue<Integer> ABILITY_SMOKE_SCREEN_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_smoke_screen_recharge_ticks", 14 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.smokescreen");
+	public final ConfigurableValue<Double> ABILITY_SMOKE_SCREEN_RADIUS = ConfigurableValue.register(this, "ability_smoke_screen_radius", 6.0)
+			.bounded(0.0, null)
+			.name("Radius")
+			.description("How many blocks away players are affected.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.smokescreen");
+	public final ConfigurableValue<Integer> ABILITY_SMOKE_SCREEN_SMOKE_TICKS = ConfigurableValue.register(this, "ability_smoke_screen_smoke_ticks", 5 * 20)
+			.bounded(1, null)
+			.name("Smoke Ticks")
+			.description("How long the smoke cloud lasts, in ticks.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.smokescreen");
@@ -538,6 +719,19 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.snailprotect");
+	public final ConfigurableValue<Integer> ABILITY_SNAIL_PROTECT_HEAL_SECONDS = ConfigurableValue.register(this, "ability_snail_protect_heal_seconds", 60, ConfigTypes.SECONDS)
+			.bounded(1, null)
+			.name("Heal Time")
+			.description("How long the snail needs to heal after it dies, in seconds.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.snailprotect");
+	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE_BACK_MULTIPLIER = ConfigurableValue.register(this, "ability_snail_protect_damage_back_multiplier", 0.5)
+			.bounded(0.0, null)
+			.name("Damage Back Multiplier")
+			.description("The snail deals back the damage dealt multiplied by this number.")
+			.setNew(true)
+			.group("season.abilities.snailprotect");
 	public final ConfigurableValue<Boolean> ABILITY_SPEED_ENABLED = ConfigurableValue.register(this, "ability_speed_enabled", true)
 			.name("Speed Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -551,6 +745,13 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_SPEED_TYPE = ConfigurableValue.register(this, "ability_speed_type", Ability.AbilityType.GREEN)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.speed");
+	public final ConfigurableValue<Integer> ABILITY_SPEED_AMPLIFIER = ConfigurableValue.register(this, "ability_speed_amplifier", 0)
+			.bounded(0, 255)
+			.name("Effect Amplifier")
+			.description("The amplifier of the Speed effect.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.speed");
@@ -614,6 +815,17 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.throwendcrystals");
+	public final ConfigurableValue<Integer> ABILITY_THROW_END_CRYSTALS_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_throw_end_crystals_recharge_ticks", 18 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.throwendcrystals");
+	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_REQUIRE_EMPTY_HAND = ConfigurableValue.register(this, "ability_throw_end_crystals_require_empty_hand", false)
+			.name("Require Empty Hand")
+			.description("Controls whether you need an empty hand to throw the crystals.")
+			.setNew(true)
+			.group("season.abilities.throwendcrystals");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)
 			.name("Throw Swords Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -655,6 +867,20 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Ability.AbilityType> ABILITY_TRIDENT_TYPE = ConfigurableValue.register(this, "ability_trident_type", Ability.AbilityType.RED)
 			.name("Ability Type")
 			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.trident");
+	public final ConfigurableValue<Integer> ABILITY_TRIDENT_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_trident_cooldown_ticks", 8 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.trident");
+	public final ConfigurableValue<Double> ABILITY_TRIDENT_PULL_RANGE = ConfigurableValue.register(this, "ability_trident_pull_range", 25.0)
+			.bounded(0.0, null)
+			.name("Pull Range")
+			.description("How far the trident can be before it snaps.")
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.trident");

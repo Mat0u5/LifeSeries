@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.mixin.AbstractArrowAccessor;
 import net.mat0u5.lifeseries.mixin.ThrownTridentAccessor;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
@@ -13,6 +14,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -48,8 +50,8 @@ import net.minecraft.core.component.DataComponents;
 public class TridentAbility extends Ability {
 	public static final String TRIDENT_TAG = "TridentAbility";
 	public static final int SPIN_TICKS = 50;
-	public static final int COOLDOWN = 8 * 20;
-	public static final double PULL_RANGE = 25;
+	public static final ConfigRef<Integer> COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_TRIDENT_COOLDOWN_TICKS);
+	public static final ConfigRef<Double> PULL_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_TRIDENT_PULL_RANGE);
 	public static final int STUCK_TICKS = 5; // Before snapping
 	public static final int MAX_HUNGER_TAKE = 6;
 	public static final double HUNGER_PER_BLOCK = 0.35;
@@ -177,7 +179,7 @@ public class TridentAbility extends Ability {
 			broadcastTridentLeads();
 		}
 
-		if (thrownTrident.level() != player.level() || thrownTrident.distanceTo(player) > PULL_RANGE) {
+		if (thrownTrident.level() != player.level() || thrownTrident.distanceTo(player) > PULL_RANGE.get()) {
 			snapLead(player);
 			return;
 		}
@@ -260,7 +262,7 @@ public class TridentAbility extends Ability {
 	private void stopSpin(ServerPlayer player) {
 		spinTicks = 0;
 		sendSpinPacket(player);
-		cooldown = COOLDOWN;
+		cooldown = COOLDOWN.get();
 		sendCooldownPacket(player);
 	}
 
@@ -394,7 +396,7 @@ public class TridentAbility extends Ability {
 	}
 
 	public void sendCooldownPacket(ServerPlayer player) {
-		SimplePackets.TRIDENT_COOLDOWN.sendToClient(List.of(String.valueOf(spinTicks), String.valueOf(cooldown), String.valueOf(COOLDOWN)), player);
+		SimplePackets.TRIDENT_COOLDOWN.sendToClient(List.of(String.valueOf(spinTicks), String.valueOf(cooldown), String.valueOf(COOLDOWN.get())), player);
 	}
 
 	public static void playSound(ServerPlayer player, ModifiableSound sound, float pitch) {

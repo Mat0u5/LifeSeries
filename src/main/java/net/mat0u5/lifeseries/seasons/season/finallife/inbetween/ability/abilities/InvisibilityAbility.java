@@ -2,10 +2,12 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,10 +22,11 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.core.Holder;
 
 public class InvisibilityAbility extends ChargeAbility {
-	public static final int INVIS_DURATION_TICKS = 5 * 20;
-	public static final int RECHARGE_TICKS = 184; // 9.2s? TODO check further
+	public static final ConfigRef<Integer> INVIS_DURATION_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_DURATION_TICKS);
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_RECHARGE_TICKS); // 9.2s? TODO check further
 
 	private int invisibleFor;
+	private int invisDuration; // current invis, in case of config changes.
 
 	public InvisibilityAbility() {
 		super(Abilities.INVISIBILITY, RECHARGE_TICKS, 1);
@@ -42,7 +45,8 @@ public class InvisibilityAbility extends ChargeAbility {
 	@Override
 	public void trigger(ServerPlayer player) {
 		if (isInUse() || InBetweenManager.isInInBetween(player) || !canUseCharge(player)) return;
-		invisibleFor = INVIS_DURATION_TICKS;
+		invisDuration = INVIS_DURATION_TICKS.get();
+		invisibleFor = invisDuration;
 		playSound(player, ModifiableSound.FINALLIFE_INVISIBILITY_START);
 		makeSmoke(player);
 		useCharge(player);
@@ -99,8 +103,8 @@ public class InvisibilityAbility extends ChargeAbility {
 		invisibleFor = 0;
 		LifeSeriesNetworkHandlerServer.sendPlayerInvisible(getPlayerUUID(), 0);
 		if (player == null) return;
-		removeOwnEffect(player, MobEffects.SPEED);
-		removeOwnEffect(player, MobEffects.INVISIBILITY);
+		removeOwnEffect(player, MobEffects.SPEED, invisDuration);
+		removeOwnEffect(player, MobEffects.INVISIBILITY, invisDuration);
 		if (reappearEffects) {
 			makeSmoke(player);
 			playSound(player, ModifiableSound.FINALLIFE_INVISIBILITY_END);
@@ -125,12 +129,12 @@ public class InvisibilityAbility extends ChargeAbility {
 	}
 
 	//? if <= 1.20.3 {
-	/*private static void removeOwnEffect(ServerPlayer player, MobEffect effect) {
+	/*private static void removeOwnEffect(ServerPlayer player, MobEffect effect, int duration) {
 	*///?} else {
-	private static void removeOwnEffect(ServerPlayer player, Holder<MobEffect> effect) {
+	private static void removeOwnEffect(ServerPlayer player, Holder<MobEffect> effect, int duration) {
 	//?}
 		MobEffectInstance current = player.getEffect(effect);
-		if (current != null && current.getAmplifier() == 0 && current.endsWithin(INVIS_DURATION_TICKS) && !current.showIcon()) {
+		if (current != null && current.getAmplifier() == 0 && current.endsWithin(duration) && !current.showIcon()) {
 			player.removeEffect(effect);
 		}
 	}

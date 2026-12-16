@@ -4,11 +4,13 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.entity.snail.SnailProtectEntity;
 import net.mat0u5.lifeseries.entity.snail.server.SnailServerData;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -20,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SnailProtectAbility extends Ability {
-	public static final int HEAL_SECONDS = 60;
-	public static final float DAMAGE_BACK_MULTIPLIER = 0.5F;
+	public static final ConfigRef<Integer> HEAL_SECONDS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_HEAL_SECONDS);
+	public static final ConfigRef<Double> DAMAGE_BACK_MULTIPLIER = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_DAMAGE_BACK_MULTIPLIER);
 	private static List<String> shoulderSnailsInfo = List.of();
 
 	@Nullable
@@ -46,7 +48,7 @@ public class SnailProtectAbility extends Ability {
 		if (snailEntity == null) return; // Snail is on players shoulder
 		if (snailEntity.isDeadOrDying()) {
 			snailEntity = null;
-			healTicks = HEAL_SECONDS * 20;
+			healTicks = HEAL_SECONDS.get() * 20;
 		}
 		else if (snailEntity.isRemoved() || !player.isAlive() || player.isSpectator()) {
 			removeSnail();
@@ -84,7 +86,7 @@ public class SnailProtectAbility extends Ability {
 		if (attacker == player || source.is(DamageTypes.THORNS)) return false;
 		if (!player.isAlive() || player.getAbilities().invulnerable || ThrownWeaponManager.isBlockedByShield(player, source, amount)) return false;
 
-		snailEntity = new SnailProtectEntity(player, attacker, amount * DAMAGE_BACK_MULTIPLIER);
+		snailEntity = new SnailProtectEntity(player, attacker, amount * DAMAGE_BACK_MULTIPLIER.get().floatValue());
 		player.level().addFreshEntity(snailEntity);
 		playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_BLOCK, 1, 0.8F + player.getRandom().nextFloat() * 0.4F);
 		return true;

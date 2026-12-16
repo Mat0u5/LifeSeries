@@ -165,20 +165,20 @@ public class TridentClient {
 	private static void startSpin(LocalPlayer player) {
 		SimplePackets.TRIDENT_SPIN_TRIGGER.sendToServer();
 		spinEnds.put(player.getId(), timeSinceStart() + TridentAbility.SPIN_TICKS * TICK_NANOS);
-		setCooldown(TridentAbility.SPIN_TICKS, TridentAbility.COOLDOWN, TridentAbility.COOLDOWN);
+		setCooldown(TridentAbility.SPIN_TICKS, TridentAbility.COOLDOWN.get(), TridentAbility.COOLDOWN.get());
 	}
 
 	private static void stopSpin(LocalPlayer player) {
 		SimplePackets.TRIDENT_SPIN_TRIGGER.sendToServer();
 		spinEnds.remove(player.getId());
-		setCooldown(0, TridentAbility.COOLDOWN, TridentAbility.COOLDOWN);
+		setCooldown(0, TridentAbility.COOLDOWN.get(), TridentAbility.COOLDOWN.get());
 	}
 
 	@Nullable
 	private static ThrownTrident getThrownTrident(LocalPlayer player) {
 		for (Map.Entry<Integer, LeadLine> entry : leads.entrySet()) {
 			if (entry.getValue().ownerId() != player.getId() || !entry.getValue().landed()) continue;
-			if (player.level().getEntity(entry.getKey()) instanceof ThrownTrident trident && trident.distanceTo(player) <= TridentAbility.PULL_RANGE) {
+			if (player.level().getEntity(entry.getKey()) instanceof ThrownTrident trident && trident.distanceTo(player) <= TridentAbility.PULL_RANGE.get()) {
 				return trident;
 			}
 		}

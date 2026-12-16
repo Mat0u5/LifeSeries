@@ -21,7 +21,7 @@ public class SnailProtectClient {
 	public record ShoulderSnail(long healedAt, String skinName) {
 		public float calculateGrowthPercentage() {
 			float secondsLeft = (healedAt - System.nanoTime()) / 1.0E9F;
-			return 1 - OtherUtils.clamp(secondsLeft / SnailProtectAbility.HEAL_SECONDS, 0, 1);
+			return 1 - OtherUtils.clamp(secondsLeft / SnailProtectAbility.HEAL_SECONDS.get(), 0, 1);
 		}
 
 		public Identifier texture() {

@@ -3,11 +3,13 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,9 +37,9 @@ import net.minecraft.world.item.component.FireworkExplosion;
 //?}
 
 public class SmokeScreenAbility extends ChargeAbility {
-	public static final int RECHARGE_TICKS = 14 * 20; // 14s
-	public static final int SMOKE_TICKS = 5 * 20;
-	public static final double RADIUS = 6;
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SMOKE_SCREEN_RECHARGE_TICKS);
+	public static final ConfigRef<Integer> SMOKE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SMOKE_SCREEN_SMOKE_TICKS);
+	public static final ConfigRef<Double> RADIUS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SMOKE_SCREEN_RADIUS);
 	private static final float THROW_SPEED = 1.5f;
 	private static final int MAX_FLIGHT_TICKS = 20;
 	private static final int BOMB_COLOR = 0x1D1D21;
@@ -172,7 +174,7 @@ public class SmokeScreenAbility extends ChargeAbility {
 		private Snowball bomb;
 		private Vec3 pos;
 		private int flightTicks;
-		private int ticksLeft = SMOKE_TICKS;
+		private int ticksLeft = SMOKE_TICKS.get();
 
 		private SmokeCloud(UUID ownerUUID, ServerLevel level, Snowball bomb) {
 			this.ownerUUID = ownerUUID;
@@ -203,9 +205,10 @@ public class SmokeScreenAbility extends ChargeAbility {
 			ticksLeft--;
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y + 1.2, pos.z, 30, 2.2, 1.2, 2.2, 0.02);
 			ServerPlayer owner = PlayerUtils.getPlayer(ownerUUID);
+			double radius = RADIUS.get();
 			for (ServerPlayer player : level.players()) {
 				if (player.getUUID().equals(ownerUUID) || !player.isAlive() || player.isSpectator() || InBetweenManager.isInInBetween(player)) continue;
-				if (player.position().distanceToSqr(pos) > RADIUS * RADIUS) continue;
+				if (player.position().distanceToSqr(pos) > radius * radius) continue;
 				affectPlayer(player, owner, ticksLeft);
 			}
 		}

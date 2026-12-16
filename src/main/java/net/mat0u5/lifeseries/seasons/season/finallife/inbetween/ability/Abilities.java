@@ -3,45 +3,47 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.*;
 import net.mat0u5.matlib.config.entry.ConfigurableValue;
+import net.mat0u5.matlib.utils.other.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.Items;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public enum Abilities {
 	EMPTY(EmptyAbility::new, AbilityIcon.item(Items.STONE), "Empty", ChatFormatting.RESET, "", "")
 	,AIR_JUMP(AirJumpAbility::new, AbilityIcon.effect("jump_boost"), "Air Jump", ChatFormatting.AQUA, "Double jump in mid-air.", "• No fall damage for falls under 5 blocks after the jump.\n• Up to 3 charges that recharge over time.")
-	,BLAST_RESISTANCE(BlastResistanceAbility::new, AbilityIcon.effect("absorption"), "Blast Resistance", ChatFormatting.GRAY, "Take 75% less explosion damage.", "")
+	,BLAST_RESISTANCE(BlastResistanceAbility::new, AbilityIcon.effect("absorption"), "Blast Resistance", ChatFormatting.GRAY, "Take {0} less explosion damage.", "")
 	,DASH(DashAbility::new, AbilityIcon.effect("speed"), "Dash", ChatFormatting.AQUA, "Double-tap a movement key to dash 4 blocks in that direction.", "• Up to 3 charges that recharge over time.")
 	//? if > 1.20.3 {
-	,EXTRA_REACH(ExtraReachAbility::new, AbilityIcon.item(Items.RABBIT_FOOT), "Extra Reach", Abilities.BROWN_COLOR, "+0.5 blocks of attack reach.", "")
+	,EXTRA_REACH(ExtraReachAbility::new, AbilityIcon.item(Items.RABBIT_FOOT), "Extra Reach", Abilities.BROWN_COLOR, "+{0} blocks of attack reach.", "")
 	//?}
-	,FEATHER_FALLING(FeatherFallingAbility::new, AbilityIcon.custom("slow_falling"), "Feather Falling", ChatFormatting.WHITE, "Permanent Feather Falling IV.", "• This is in addition to your armour enchantments.")
+	,FEATHER_FALLING(FeatherFallingAbility::new, AbilityIcon.custom("slow_falling"), "Feather Falling", ChatFormatting.WHITE, "Permanent Feather Falling {0}.", "• This is in addition to your armour enchantments.")
 	,FIRE_RESISTANCE(FireResistanceAbility::new, AbilityIcon.effect("fire_resistance"), "Fire Resistance", ChatFormatting.GOLD, "Permanent Fire Resistance.", "• This is in addition to your armour enchantments.")
-	,HASTE(HasteAbility::new, AbilityIcon.effect("haste"), "Haste", ChatFormatting.GOLD, "Permanent Haste II.", "")
+	,HASTE(HasteAbility::new, AbilityIcon.effect("haste"), "Haste", ChatFormatting.GOLD, "Permanent Haste {0}.", "")
 	,HEALTH_VISION(HealthVisionAbility::new, AbilityIcon.custom("health_vision"), "Health Vision", ChatFormatting.RED, "See other players' health underneath their name tags.", "")
-	,KNOCKBACK_RESISTANCE(KnockbackResistanceAbility::new, AbilityIcon.item(Items.IRON_CHESTPLATE), "Knockback Resistance", ChatFormatting.GRAY, "Take 75% less knockback.", "")
-	,MORE_DROPS(MoreDropsAbility::new, AbilityIcon.effect("luck"), "More Drops", ChatFormatting.GREEN, "Permanent Luck I, for more mob and block drops.", "")
-	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", Abilities.BROWN_COLOR, "Take 50% less projectile damage.", "• This is in addition to your armour enchantments.")
-	,RESISTANCE(ResistanceAbility::new, AbilityIcon.effect("resistance"), "Resistance", ChatFormatting.GRAY, "Permanent Resistance I.", "• This is in addition to your armour enchantments.")
+	,KNOCKBACK_RESISTANCE(KnockbackResistanceAbility::new, AbilityIcon.item(Items.IRON_CHESTPLATE), "Knockback Resistance", ChatFormatting.GRAY, "Take {0} less knockback.", "")
+	,MORE_DROPS(MoreDropsAbility::new, AbilityIcon.effect("luck"), "More Drops", ChatFormatting.GREEN, "Permanent Luck {0}, for more mob and block drops.", "")
+	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", Abilities.BROWN_COLOR, "Take {0} less projectile damage.", "• This is in addition to your armour enchantments.")
+	,RESISTANCE(ResistanceAbility::new, AbilityIcon.effect("resistance"), "Resistance", ChatFormatting.GRAY, "Permanent Resistance {0}.", "• This is in addition to your armour enchantments.")
 	,SATURATION(SaturationAbility::new, AbilityIcon.effect("saturation"), "Saturation", ChatFormatting.GOLD, "Regenerate health twice as fast when your hunger bar is nearly full.", "") //TODO extended description
-	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, "When you drop below 5 hearts, quickly heal back up to 12.", "")
+	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, "When you drop below {0} hearts, quickly heal back up to {1}.", "")
 	,SHIELD_BASH(ShieldBashAbility::new, AbilityIcon.custom("shield_bash"), "Shield Bash", Abilities.BROWN_COLOR, "Launch back nearby players with a shield attack. ", "• Attack while blocking with a shield to activate.")
 	//? if > 1.20.3 {
 	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", Abilities.BROWN_COLOR, "Your model and hitbox are slightly smaller and harder to hit. ", "")
 	//?}
 	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, "Unknown", "") //TODO description + color
-	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, "Permanent Speed I", "")
+	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, "Permanent Speed {0}", "")
 	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", Abilities.BROWN_COLOR, "???", "§ePress [{}] to activate")
 	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, "Unknown", "") //TODO description + color
 
-	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, "Turn fully invisible with Speed I for 5 seconds.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
+	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, "Turn fully invisible with Speed I for {0}.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
 	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, "Hold right-click with an axe to charge, then release to throw it.", "")
 	,THROW_END_CRYSTALS(ThrowEndCrystalsAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, "Unknown", "") //TODO description + color
-	,SMOKE_SCREEN(SmokeScreenAbility::new, AbilityIcon.custom("smoke_screen"), "Smoke Screen", ChatFormatting.GRAY, "Throw a smoke bomb that blinds other players within 6 blocks.", "• The cloud lasts 5 seconds.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
-	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, "Jump up and slam down. Levitate nearby players when you land.", "• Players within 6 blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
+	,SMOKE_SCREEN(SmokeScreenAbility::new, AbilityIcon.custom("smoke_screen"), "Smoke Screen", ChatFormatting.GRAY, "Throw a smoke bomb that blinds other players within {0} blocks.", "• The cloud lasts {1}.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
+	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, "Jump up and slam down. Levitate nearby players when you land.", "• Players within {0} blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
 	,GRAPPLING_CROSSBOW(GrapplingCrossbowAbility::new, AbilityIcon.item(Items.CROSSBOW), "Grappling Crossbow", Abilities.BROWN_COLOR, "Left-click to fire a grappling hook. Left-click again to pull yourself after it.", "• %Up to 3 shorts that recharge over time.")
 	,TRIDENT(TridentAbility::new, AbilityIcon.custom("trident"), "Trident", ChatFormatting.AQUA, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
@@ -215,10 +217,54 @@ public enum Abilities {
 	}
 
 	public String description() {
-		return this.description;
+		return fillConfigValues(this.description);
 	}
 
 	public String additionalDescription() {
-		return this.additionalDescription;
+		return fillConfigValues(this.additionalDescription);
+	}
+
+	private String fillConfigValues(String text) {
+		if (!text.contains("{0}")) return text;
+		List<String> values = descriptionValues();
+		for (int i = 0; i < values.size(); i++) {
+			text = text.replace("{" + i + "}", values.get(i));
+		}
+		return text;
+	}
+
+	private List<String> descriptionValues() {
+		return switch (this) {
+			case BLAST_RESISTANCE -> List.of(asPercent(BlastResistanceAbility.PERCENTAGE.get()));
+			//? if > 1.20.3 {
+			case EXTRA_REACH -> List.of(asNumber(ExtraReachAbility.RANGE.get()));
+			//?}
+			case FEATHER_FALLING -> List.of(TextUtils.toRomanNumeral(FeatherFallingAbility.LEVEL.get()));
+			case HASTE -> List.of(TextUtils.toRomanNumeral(HasteAbility.AMPLIFIER.get() + 1));
+			case KNOCKBACK_RESISTANCE -> List.of(asPercent(KnockbackResistanceAbility.VALUE.get()));
+			case MORE_DROPS -> List.of(TextUtils.toRomanNumeral(Math.max(MoreDropsAbility.getFortuneLevelAdd(), MoreDropsAbility.getLootingLevelAdd())));
+			case PROJECTILE_PROTECTION -> List.of(asPercent(ProjectileProtectionAbility.PERCENTAGE.get()));
+			case RESISTANCE -> List.of(TextUtils.toRomanNumeral(ResistanceAbility.AMPLIFIER.get() + 1));
+			case SECOND_WIND -> List.of(asNumber(SecondWindAbility.TRIGGER_HEALTH.get() / 2.0), asNumber(SecondWindAbility.TARGET_HEALTH.get() / 2.0));
+			case SPEED -> List.of(TextUtils.toRomanNumeral(SpeedAbility.AMPLIFIER.get() + 1));
+			case INVISIBILITY -> List.of(asSeconds(InvisibilityAbility.INVIS_DURATION_TICKS.get()));
+			case SMOKE_SCREEN -> List.of(asNumber(SmokeScreenAbility.RADIUS.get()), asSeconds(SmokeScreenAbility.SMOKE_TICKS.get()));
+			case GROUND_POUND -> List.of(asNumber(GroundPoundAbility.RADIUS.get()));
+			default -> List.of();
+		};
+	}
+
+	private static String asNumber(double value) {
+		double rounded = Math.round(value * 100) / 100.0;
+		return rounded == (long) rounded ? String.valueOf((long) rounded) : String.valueOf(rounded);
+	}
+
+	private static String asPercent(double value) {
+		return asNumber(value * 100) + "%";
+	}
+
+	private static String asSeconds(int ticks) {
+		String seconds = asNumber(ticks / 20.0);
+		return seconds + (seconds.equals("1") ? " second" : " seconds");
 	}
 }

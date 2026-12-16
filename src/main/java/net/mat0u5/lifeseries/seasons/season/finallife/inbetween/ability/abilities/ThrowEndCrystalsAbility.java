@@ -3,10 +3,12 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.mixin.EntityRidingAccessor;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,7 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Set;
 
 public class ThrowEndCrystalsAbility extends ChargeAbility {
-	public static final int RECHARGE_TICKS = 18 * 20; // 18s
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_END_CRYSTALS_RECHARGE_TICKS);
+	public static final ConfigRef<Boolean> REQUIRE_EMPTY_HAND = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_END_CRYSTALS_REQUIRE_EMPTY_HAND);
 	public static final String HELD_CRYSTAL_TAG = "lifeseries_held_end_crystal";
 	public static final String THROWN_CRYSTAL_TAG = "lifeseries_thrown_end_crystal";
 	public static final float PLAYER_DAMAGE_MULTIPLIER = 0.23f; // Reduced damage to players
@@ -50,7 +53,7 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 	@Override
 	public void trigger(ServerPlayer player) {
 		if (heldCrystal != null) {
-			if (!hasEmptyHand(player)) {
+			if (!canHoldCrystal(player)) {
 				removeHeldCrystal();
 				sendHandError(player);
 			}
@@ -63,7 +66,7 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 			return;
 		}
 
-		if (!hasEmptyHand(player)) {
+		if (!canHoldCrystal(player)) {
 			sendHandError(player);
 			return;
 		}
@@ -109,7 +112,7 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 			if (player == null || !player.isAlive() || player.isSpectator() || heldCrystal.isRemoved() || heldCrystal.level() != player.level() || InBetweenManager.isInInBetween(player)) {
 				removeHeldCrystal();
 			}
-			else if (!hasEmptyHand(player)) {
+			else if (!canHoldCrystal(player)) {
 				removeHeldCrystal();
 			}
 			else if (heldCrystal.getVehicle() != player) {
@@ -132,8 +135,8 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 		player.connection.send(new ClientboundSetPassengersPacket(player));
 	}
 
-	private static boolean hasEmptyHand(Player player) {
-		return player.getMainHandItem().isEmpty();
+	private static boolean canHoldCrystal(Player player) {
+		return !REQUIRE_EMPTY_HAND.get() || player.getMainHandItem().isEmpty();
 	}
 
 	private static void sendHandError(ServerPlayer player) {

@@ -5,11 +5,13 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.mixin.BlockDisplayAccessor;
 import net.mat0u5.lifeseries.mixin.DisplayAccessor;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
+import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -35,9 +37,9 @@ import net.minecraft.world.entity.EntityTypes;
 //?}
 
 public class GroundPoundAbility extends ChargeAbility {
-	public static final int RECHARGE_TICKS = 8 * 20; // 8s
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GROUND_POUND_RECHARGE_TICKS);
 	public static final double SLAM_SPEED = 1.3;
-	public static final double RADIUS = 6;
+	public static final ConfigRef<Double> RADIUS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GROUND_POUND_RADIUS);
 	public static final int LEVITATION_TICKS = 60;
 	public static final int STICKY_FEET_TICKS = 60;
 	public static final double DAMAGE_HEIGHT = 5;
@@ -108,11 +110,12 @@ public class GroundPoundAbility extends ChargeAbility {
 		level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.5, player.getZ(), 6, 1.5, 0.2, 1.5, 0);
 		//? if >= 1.20.5
 		level.levelEvent(2013, player.getOnPos(), 750);
-		makeBlockWave(level, player.getOnPos());
+		double radius = RADIUS.get();
+		makeBlockWave(level, player.getOnPos(), radius);
 
 		DamageSource damageSource = level.damageSources().playerAttack(player);
 		boolean shouldDealDamage = poundStartY - player.getY() >= DAMAGE_HEIGHT;
-		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS), other -> other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) <= RADIUS * RADIUS)) {
+		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius), other -> other != player && other.isAlive() && !other.isSpectator() && other.distanceToSqr(player) <= radius * radius)) {
 			if (shouldDealDamage) {
 				//? if <= 1.21 {
 				/*other.hurt(damageSource, DAMAGE);
@@ -130,12 +133,12 @@ public class GroundPoundAbility extends ChargeAbility {
 		return performingPound && source.is(DamageTypeTags.IS_FALL);
 	}
 
-	private static void makeBlockWave(ServerLevel level, BlockPos centerPos) {
-		int radius = Mth.ceil(RADIUS);
-		for (int x = -radius; x <= radius; x++) {
-			for (int z = -radius; z <= radius; z++) {
+	private static void makeBlockWave(ServerLevel level, BlockPos centerPos, double radius) {
+		int blockRadius = Mth.ceil(radius);
+		for (int x = -blockRadius; x <= blockRadius; x++) {
+			for (int z = -blockRadius; z <= blockRadius; z++) {
 				double distance = Math.sqrt(x * x + z * z);
-				if (distance > RADIUS) continue;
+				if (distance > radius) continue;
 				BlockPos topBlock = findTopBlock(level, centerPos.offset(x, 0, z));
 				if (topBlock == null) continue;
 				int delay = (int) Math.round(distance / WAVE_SPEED);

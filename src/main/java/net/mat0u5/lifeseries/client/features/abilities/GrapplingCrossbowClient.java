@@ -75,7 +75,7 @@ public class GrapplingCrossbowClient {
 	}
 
 	public static void tick(LocalPlayer player) {
-		List<GrapplingHook> closeHooks = player.level().getEntitiesOfClass(GrapplingHook.class, player.getBoundingBox().inflate(GrapplingCrossbowAbility.RANGE + 20), entity -> entity.getPlayerOwner() == player);
+		List<GrapplingHook> closeHooks = player.level().getEntitiesOfClass(GrapplingHook.class, player.getBoundingBox().inflate(GrapplingCrossbowAbility.RANGE.get() + 20), entity -> entity.getPlayerOwner() == player);
 		hook = closeHooks.isEmpty() ? null : closeHooks.get(0);
 		delayTicks = hook != null ? 0 : Math.max(0, delayTicks - 1);
 		if (hook == null || !hook.isHooked()) {
@@ -92,7 +92,7 @@ public class GrapplingCrossbowClient {
 		Vec3 anchor = hook.position();
 		Vec3 pos = ropeOrigin(player);
 		Vec3 movement = player.getDeltaMovement();
-		double maxLength = Math.max(GrapplingCrossbowAbility.RANGE, pos.distanceTo(anchor));
+		double maxLength = Math.max(GrapplingCrossbowAbility.RANGE.get(), pos.distanceTo(anchor));
 		if (isSwinging) {
 			ropeLength = Math.max(MIN_ROPE_LENGTH, Math.min(ropeLength, pos.distanceTo(anchor)) - PULL_IN_SPEED);
 			maxLength = ropeLength;

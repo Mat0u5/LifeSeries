@@ -13,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public abstract class ChargeAbility extends Ability {
 	public static final int MAX_CHARGES = 3;
@@ -23,17 +24,17 @@ public abstract class ChargeAbility extends Ability {
 
 	public static final int MIN_FOOD_LEVEL = 7;
 
-	private final int rechargeDuration; // Ticks to full refill
+	private final Supplier<Integer> rechargeDuration; // Ticks to full refill
 	private final int maxCharges;
 	private int currentCharges;
 	private int rechargeTicks;
 	private boolean wasInUse;
 
-	public ChargeAbility(Abilities ability, int rechargeDuration) {
+	public ChargeAbility(Abilities ability, Supplier<Integer> rechargeDuration) {
 		this(ability, rechargeDuration, MAX_CHARGES);
 	}
 
-	public ChargeAbility(Abilities ability, int rechargeDuration, int maxCharges) {
+	public ChargeAbility(Abilities ability, Supplier<Integer> rechargeDuration, int maxCharges) {
 		super(ability);
 		this.rechargeDuration = rechargeDuration;
 		this.maxCharges = maxCharges;
@@ -65,7 +66,7 @@ public abstract class ChargeAbility extends Ability {
 		}
 		if (currentCharges >= maxCharges || inUse) return;
 		rechargeTicks++;
-		if (rechargeTicks < rechargeDuration) return;
+		if (rechargeTicks < rechargeDuration.get()) return;
 		// Charges finished
 		currentCharges = maxCharges;
 		rechargeTicks = 0;
@@ -131,6 +132,6 @@ public abstract class ChargeAbility extends Ability {
 	}
 
 	public void sendChargesPacket(ServerPlayer player) {
-		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration), String.valueOf(isInUse()), String.valueOf(maxCharges)), player);
+		SimplePackets.ABILITY_CHARGES.sendToClient(List.of(ability().name(), String.valueOf(currentCharges), String.valueOf(rechargeTicks), String.valueOf(rechargeDuration.get()), String.valueOf(isInUse()), String.valueOf(maxCharges)), player);
 	}
 }
