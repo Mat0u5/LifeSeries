@@ -15,10 +15,11 @@ public class ModelPartMixin {
 	private float dashGhostAlpha(float alpha) {
 		return DashClient.isRenderingGhost() ? DashClient.ghostAlpha(alpha) : alpha;
 	}
-	*///?} else {
-	@ModifyVariable(method = "compile", at = @At("HEAD"), argsOnly = true, ordinal = 2)
+	*///?} else if <= 1.21.6 {
+	/*@ModifyVariable(method = "compile", at = @At("HEAD"), argsOnly = true, ordinal = 2)
 	private int dashGhostAlpha(int color) {
 		return DashClient.isRenderingGhost() ? DashClient.ghostColor(color) : color;
 	}
-	//?}
+	*///?}
+	// ^ In SubmitNodeCollectionMixin for >= 1.21.9
 }

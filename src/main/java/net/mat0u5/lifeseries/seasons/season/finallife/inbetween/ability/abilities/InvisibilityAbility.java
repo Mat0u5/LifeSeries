@@ -2,6 +2,8 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
+import net.mat0u5.lifeseries.registries.EffectRegistry;
+import net.mat0u5.lifeseries.registries.ParticleRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
@@ -25,6 +27,7 @@ public class InvisibilityAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> INVIS_DURATION_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_DURATION_TICKS);
 	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_RECHARGE_TICKS); // 9.2s? TODO check further
 
+	private static final int WARNING_TICKS_BEFORE_END = 40;
 	private int invisibleFor;
 	private int invisDuration; // current invis, in case of config changes.
 
@@ -67,6 +70,9 @@ public class InvisibilityAbility extends ChargeAbility {
 			}
 			else {
 				tickInvisible(player);
+				if (invisibleFor == WARNING_TICKS_BEFORE_END) {
+					ModifiableSound.FINALLIFE_INVISIBILITY_WARNING.play(player);
+				}
 			}
 		}
 		super.tick();
@@ -95,6 +101,7 @@ public class InvisibilityAbility extends ChargeAbility {
 		if (target instanceof Player) {
 			if (invisibleFor > 0) {
 				endInvisibility(getPlayer(), true);
+				makeHitParticles(target);
 			}
 		}
 	}
@@ -105,6 +112,7 @@ public class InvisibilityAbility extends ChargeAbility {
 		if (player == null) return;
 		removeOwnEffect(player, MobEffects.SPEED, invisDuration);
 		removeOwnEffect(player, MobEffects.INVISIBILITY, invisDuration);
+		player.removeEffect(EffectRegistry.POISON_ATTACK);
 		if (reappearEffects) {
 			makeSmoke(player);
 			playSound(player, ModifiableSound.FINALLIFE_INVISIBILITY_END);
@@ -112,20 +120,21 @@ public class InvisibilityAbility extends ChargeAbility {
 	}
 
 	private void tickInvisible(ServerPlayer player) {
-		addEffect(player, MobEffects.INVISIBILITY);
-		addEffect(player, MobEffects.SPEED);
+		addEffect(player, MobEffects.INVISIBILITY, false);
+		addEffect(player, MobEffects.SPEED, false);
+		addEffect(player, EffectRegistry.POISON_ATTACK, true);
 	}
 
 	//? if <= 1.20.3 {
-	/*private void addEffect(ServerPlayer player, MobEffect effect) {
+	/*private void addEffect(ServerPlayer player, MobEffect effect, boolean showIcon) {
 	*///?} else {
-	private void addEffect(ServerPlayer player, Holder<MobEffect> effect) {
+	private void addEffect(ServerPlayer player, Holder<MobEffect> effect, boolean showIcon) {
 	//?}
 		MobEffectInstance current = player.getEffect(effect);
 		if (current != null && (current.getAmplifier() > 0 || !current.endsWithin(invisibleFor - 1))) {
 			return;
 		}
-		player.addEffect(new MobEffectInstance(effect, invisibleFor, 0, false, false, false));
+		player.addEffect(new MobEffectInstance(effect, invisibleFor, 0, showIcon, false, showIcon));
 	}
 
 	//? if <= 1.20.3 {
@@ -142,6 +151,16 @@ public class InvisibilityAbility extends ChargeAbility {
 	private static void makeSmoke(ServerPlayer player) {
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
 		level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY() + 0.9, player.getZ(), 25, 0.3, 0.5, 0.3, 0.01d);
+	}
+
+	private static void makeHitParticles(Entity target) {
+		ServerLevel level = (ServerLevel) target.level();
+		double y = target.getY() + target.getBbHeight() / 2;
+		//? if = 1.20.3
+		//level.sendParticles(ParticleTypes.GUST_EMITTER, target.getX(), y, target.getZ(), 1, 0, 0, 0, 0);
+		//? if > 1.20.3
+		level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, target.getX(), y, target.getZ(), 1, 0, 0, 0, 0);
+		level.sendParticles(ParticleRegistry.POISON_CRIT, target.getX(), y, target.getZ(), 40, 0.2, 0.4, 0.2, 0.5);
 	}
 
 	@Override

@@ -3,8 +3,10 @@ package net.mat0u5.lifeseries.client.mixin;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.utils.interfaces.IClientEntity;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -40,6 +42,13 @@ public class EntityMixin implements IClientEntity {
     private void noParticles(CallbackInfoReturnable<Boolean> cir) {
         if (LifeSeries.isLogicalSide() || LifeSeries.modDisabled() || !LifeSeries.isSeason(Seasons.FINAL_LIFE)) return;
         if ((Object) this instanceof Player player && LifeSeriesClient.isInvisible(player.getUUID())) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "isInvisible", at = @At("HEAD"), cancellable = true)
+    private void overwriteInvis(CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof AbstractClientPlayer player && InvisibilityClient.isTranslucent(player)) {
             cir.setReturnValue(false);
         }
     }

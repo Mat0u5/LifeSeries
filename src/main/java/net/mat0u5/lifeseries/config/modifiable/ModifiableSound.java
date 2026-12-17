@@ -235,6 +235,7 @@ public enum ModifiableSound {
 	*///?} else {
 	,FINALLIFE_INVISIBILITY_START(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
 	//?}
+	,FINALLIFE_INVISIBILITY_WARNING(Seasons.FINAL_LIFE, SoundEvents.BEACON_POWER_SELECT)
 	//? if < 1.21 {
 	/*,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.ILLUSIONER_MIRROR_MOVE)
 	*///?} else {

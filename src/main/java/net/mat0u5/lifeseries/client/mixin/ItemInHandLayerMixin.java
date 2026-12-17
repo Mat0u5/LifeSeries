@@ -4,6 +4,7 @@ import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.gui.EmptySleepScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.NewQuizScreen;
@@ -28,8 +29,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 //? if <= 1.21.2
 //import net.minecraft.world.item.ItemStack;
 //? if <= 1.21.6 {
-/*import net.mat0u5.lifeseries.client.features.abilities.DashClient;
-import net.minecraft.client.renderer.MultiBufferSource;
+/*import net.minecraft.client.renderer.MultiBufferSource;
 *///?} else {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
@@ -99,11 +99,12 @@ public class ItemInHandLayerMixin {
         poseStack.popPose();
     }
 
-    // In SubmitNodeCollectionMixin for >= 1.21.9
     //? if <= 1.21.6 {
     /*@Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    *///?} else {
+    @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
+    //?}
     private void hideDashGhostItems(CallbackInfo ci) {
-        if (DashClient.isRenderingGhost()) ci.cancel();
+        if (DashClient.hidesItems()) ci.cancel();
     }
-    *///?}
 }

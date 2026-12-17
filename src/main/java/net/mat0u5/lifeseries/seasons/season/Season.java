@@ -13,6 +13,7 @@ import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.registries.EffectRegistry;
 import net.mat0u5.lifeseries.seasons.blacklist.Blacklist;
 import net.mat0u5.lifeseries.seasons.boogeyman.BoogeymanManager;
 import net.mat0u5.lifeseries.seasons.boogeyman.advanceddeaths.AdvancedDeathsManager;
@@ -749,6 +750,7 @@ public abstract class Season {
     }
 
     public void onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
+        EffectRegistry.poisonAttack(source.getEntity(), player);
         DatapackIntegration.EVENT_PLAYER_TAKE_DAMAGE.trigger(List.of(
                 new DatapackIntegration.Events.MacroEntry("Player", player.getScoreboardName()),
                 new DatapackIntegration.Events.MacroEntry("Amount", String.valueOf(amount))
@@ -937,6 +939,7 @@ public abstract class Season {
     }
 
     public void onAttackEntity(ServerPlayer player, Level level, Entity entity) {
+        EffectRegistry.poisonAttack(player, entity);
     }
 
     public void onUpdatedInventory(ServerPlayer player, Inventory inventory) {

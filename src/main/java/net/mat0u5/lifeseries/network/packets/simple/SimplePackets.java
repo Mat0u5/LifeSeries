@@ -36,6 +36,7 @@ public class SimplePackets {
     public static final SimpleStringListPacket SHIELD_BASH_COOLDOWN = new SimpleStringListPacket("SHIELD_BASH_COOLDOWN");
     public static final SimpleStringListPacket ABILITY_CHARGES = new SimpleStringListPacket("ABILITY_CHARGES");
     public static final SimpleStringListPacket SHOULDER_SNAILS_INFO = new SimpleStringListPacket("SHOULDER_SNAILS_INFO");
+    public static final SimpleStringListPacket SMOKE_SCREEN_MUFFLED = new SimpleStringListPacket("SMOKE_SCREEN_MUFFLED");
     public static final SimpleStringListPacket TRIDENT_LEADS = new SimpleStringListPacket("TRIDENT_LEADS");
     public static final SimpleStringListPacket TRIDENT_SPIN = new SimpleStringListPacket("TRIDENT_SPIN");
     public static final SimpleStringListPacket TRIDENT_COOLDOWN = new SimpleStringListPacket("TRIDENT_COOLDOWN");
@@ -70,7 +71,6 @@ public class SimplePackets {
     public static final SimpleBooleanPacket LIMITED_LIFE_ACTIONBAR_TIME = new SimpleBooleanPacket("LIMITED_LIFE_ACTIONBAR_TIME");
     public static final SimpleBooleanPacket NICELIFE_DISABLE_SNOW = new SimpleBooleanPacket("NICELIFE_DISABLE_SNOW");
     public static final SimpleBooleanPacket SERVER_MINIMAL_ARMOR = new SimpleBooleanPacket("SERVER_MINIMAL_ARMOR");
-    public static final SimpleBooleanPacket SMOKE_SCREEN_MUFFLED = new SimpleBooleanPacket("SMOKE_SCREEN_MUFFLED");
 
     public static final SimpleDoublePacket PLAYER_MIN_MSPT = new SimpleDoublePacket("PLAYER_MIN_MSPT");
     public static final SimpleDoublePacket SIZESHIFTING_CHANGE = new SimpleDoublePacket("SIZESHIFTING_CHANGE");

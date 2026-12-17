@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 //? if > 1.20.3
@@ -19,11 +20,14 @@ public class EffectRegistry {
 	public static final float STICKY_FEET_JUMP_SPEED_FACTOR = 0.4f;
 	public static final float STICKY_FEET_SPEED_FACTOR = 0.15f;
 	public static final float STICKY_FEET_JUMP_FACTOR = 0.4f;
+	private static final int POISON_ATTACK_TICKS = 60;
 
 	//? if <= 1.20.3 {
 	/*public static final MobEffect STICKY_FEET = Registry.register(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
+	public static final MobEffect POISON_ATTACK = Registry.register(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("poison_attack"), new MobEffect(MobEffectCategory.BENEFICIAL, 0x87A363) {});
 	*///?} else {
 	public static final Holder<MobEffect> STICKY_FEET = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
+	public static final Holder<MobEffect> POISON_ATTACK = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("poison_attack"), new MobEffect(MobEffectCategory.BENEFICIAL, 0x87A363) {});
 	//?}
 
 	public static void registerEffects() {
@@ -31,6 +35,12 @@ public class EffectRegistry {
 
 	public static boolean hasStickyFeet(LivingEntity entity) {
 		return entity.hasEffect(STICKY_FEET);
+	}
+
+	public static void poisonAttack(Entity attacker, Entity target) {
+		if (attacker instanceof LivingEntity livingAttacker && livingAttacker.hasEffect(POISON_ATTACK) && target instanceof LivingEntity livingTarget) {
+			livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_ATTACK_TICKS), attacker);
+		}
 	}
 
 	public static boolean preventPlayerInputMovement(LivingEntity entity) {

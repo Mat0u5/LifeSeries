@@ -23,5 +23,6 @@
   "entity.lifeseries.angrysnowman": "Angry Snowman",
   "entity.lifeseries.ride_ravager": "Ravager",
   "effect.lifeseries.sticky_feet": "Sticky Feet",
+  "effect.lifeseries.poison_attack": "Poison Attack",
   "generator.lifeseries.simple_life": "Simple Life"
 }

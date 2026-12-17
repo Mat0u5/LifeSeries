@@ -9,6 +9,7 @@ import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.abilities.SnailProtectClient;
 import net.mat0u5.lifeseries.client.utils.ClientSeasonChanger;
@@ -248,6 +249,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
             }
             else {
                 LifeSeriesClient.invisiblePlayers.put(uuid, number);
+                InvisibilityClient.onInvisible(uuid);
             }
         });
         SimplePackets.ACTIVE_WILDCARDS.setClientReceive(payload -> {

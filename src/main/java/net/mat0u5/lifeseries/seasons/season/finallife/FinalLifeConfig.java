@@ -448,7 +448,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.invisibility");
-	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_DURATION_TICKS = ConfigurableValue.register(this, "ability_invisibility_duration_ticks", 5 * 20)
+	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_DURATION_TICKS = ConfigurableValue.register(this, "ability_invisibility_duration_ticks", 7 * 20)
 			.bounded(1, null)
 			.name("Duration Ticks")
 			.description("How many ticks the invisiblity lasts.")

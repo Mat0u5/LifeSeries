@@ -1,6 +1,7 @@
 package net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,7 +15,8 @@ public class TunnelEffect {
 	private static final float LOW_PASS_HZ = 1600;
 	private static final float LOW_PASS_ALPHA = (float) (1 - Math.exp(-2 * Math.PI * LOW_PASS_HZ / SAMPLE_RATE));
 
-	public static volatile boolean enabled = false;
+	private static volatile boolean enabled = false;
+	private static volatile Set<UUID> invisiblePlayers = Set.of();
 	private static final Map<UUID, Tunnel> tunnels = new ConcurrentHashMap<>();
 
 	private static class Delay {
@@ -72,8 +74,12 @@ public class TunnelEffect {
 		}
 	}
 
+	public static boolean isActive(UUID sender) {
+		return enabled || invisiblePlayers.contains(sender);
+	}
+
 	public static short[] applyEffect(UUID sender, short[] audio) {
-		if (!enabled || audio == null || audio.length == 0) {
+		if (!isActive(sender) || audio == null || audio.length == 0) {
 			tunnels.remove(sender);
 			return audio;
 		}
@@ -93,8 +99,13 @@ public class TunnelEffect {
 		enabled = value;
 	}
 
+	public static void setInvisiblePlayers(Set<UUID> players) {
+		invisiblePlayers = players;
+	}
+
 	public static void reset() {
 		enabled = false;
+		invisiblePlayers = Set.of();
 		tunnels.clear();
 	}
 }

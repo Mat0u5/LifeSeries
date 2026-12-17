@@ -20,8 +20,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+//? if <= 1.21.5
+//import com.mojang.blaze3d.systems.RenderSystem;
+//? if >= 1.21.9 {
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.util.ARGB;
+//?}
+//? if >= 1.21.9 && <= 1.21.11
+//import net.minecraft.client.renderer.block.model.BakedQuad;
 //? if >= 1.21.11
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+//? if >= 26.1 {
+import com.mojang.blaze3d.vertex.QuadInstance;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+//?}
 
 public class DashClient {
 	private static final int DOUBLE_TAP_WINDOW_TICKS = 5;
@@ -60,6 +72,8 @@ public class DashClient {
 	private static float ghostAlpha = -1;
 	private static int ghostPass;
 	private static boolean creatingRenderType;
+	private static boolean ghostItems;
+	private static float shaderAlpha = 1; // Used in <= 1.21.6
 	private static final List<Runnable> delayedGhosts = new ArrayList<>();
 	private static final int MAX_DELAYED_GHOSTS = 256;
 
@@ -178,14 +192,7 @@ public class DashClient {
 			for (int pass = DEPTH_PASS; pass <= COLOR_PASS; pass++) {
 				ghostPass = pass;
 				for (Ghost ghost : visible) {
-					float alpha = GHOST_ALPHA * (1 - (float) (now - ghost.time) / GHOST_LIFETIME);
-					if (pass == DEPTH_PASS) {
-						ghostAlpha = Math.min(alpha, DEPTH_PASS_ALPHA);
-					}
-					else {
-						if (alpha <= DEPTH_PASS_ALPHA) continue;
-						ghostAlpha = 1 - (1 - alpha) / (1 - DEPTH_PASS_ALPHA);
-					}
+					if (!setGhostAlpha(GHOST_ALPHA * (1 - (float) (now - ghost.time) / GHOST_LIFETIME))) continue;
 					renderer.render(ghost.x - x, ghost.y - y, ghost.z - z);
 				}
 				ghostAlpha = -1;
@@ -196,6 +203,77 @@ public class DashClient {
 			ghostPass = 0;
 		}
 	}
+
+	private static boolean setGhostAlpha(float alpha) {
+		if (ghostPass == DEPTH_PASS) {
+			ghostAlpha = Math.min(alpha, DEPTH_PASS_ALPHA);
+			return true;
+		}
+		if (alpha <= DEPTH_PASS_ALPHA) return false;
+		ghostAlpha = 1 - (1 - alpha) / (1 - DEPTH_PASS_ALPHA);
+		return true;
+	}
+
+	public static void renderTranslucent(float alpha, Runnable render) {
+		ghostItems = true;
+		try {
+			for (int pass = DEPTH_PASS; pass <= COLOR_PASS; pass++) {
+				ghostPass = pass;
+				if (!setGhostAlpha(alpha)) continue;
+				//? if <= 1.21.6 {
+				/*shaderAlpha = ghostAlpha;
+				ghostAlpha = 1;
+				*///?}
+				//? if <= 1.21.5
+				//RenderSystem.setShaderColor(1, 1, 1, shaderAlpha);
+				render.run();
+			}
+		} finally {
+			ghostAlpha = -1;
+			ghostPass = 0;
+			ghostItems = false;
+			shaderAlpha = 1;
+			//? if <= 1.21.5
+			//RenderSystem.setShaderColor(1, 1, 1, 1);
+		}
+	}
+
+	public static float getShaderAlpha() {
+		return shaderAlpha;
+	}
+
+	public static boolean hidesItems() {
+		return isRenderingGhost() && !ghostItems;
+	}
+
+	public static boolean hasDelayedGhosts() {
+		return !delayedGhosts.isEmpty();
+	}
+
+	//? if >= 1.21.9 {
+	public static SubmitNodeCollector.CustomGeometryRenderer ghostItem(List<BakedQuad> quads, int[] tints, int light, int overlay) {
+		float alpha = ghostAlpha;
+		return (pose, consumer) -> {
+			for (BakedQuad quad : quads) {
+				//? if <= 1.21.11 {
+				/*int tint = quad.tintIndex();
+				*///?} else {
+				int tint = quad.materialInfo().tintIndex();
+				//?}
+				int color = tint >= 0 && tint < tints.length ? tints[tint] : -1;
+				//? if <= 1.21.11 {
+				/*consumer.putBulkData(pose, quad, ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), ARGB.alphaFloat(color) * alpha, light, overlay);
+				*///?} else {
+				QuadInstance instance = new QuadInstance();
+				instance.setColor(ARGB.multiplyAlpha(color, alpha));
+				instance.setLightCoords(light);
+				instance.setOverlayCoords(overlay);
+				consumer.putBakedQuad(pose, quad, instance);
+				//?}
+			}
+		};
+	}
+	//?}
 
 	public static boolean hasTrail(Entity entity) {
 		return !trails.isEmpty() && !isRenderingGhost() && trails.containsKey(entity.getId());

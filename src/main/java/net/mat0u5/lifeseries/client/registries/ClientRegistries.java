@@ -15,6 +15,7 @@ import net.mat0u5.lifeseries.client.network.LifeSeriesNetworkHandlerClient;
 import net.mat0u5.lifeseries.client.particle.InBetweenRingAccentParticle;
 import net.mat0u5.lifeseries.client.particle.InBetweenBackgroundParticle;
 import net.mat0u5.lifeseries.client.particle.InBetweenSquareParticle;
+import net.mat0u5.lifeseries.client.particle.PoisonCritProvider;
 import net.mat0u5.lifeseries.client.particle.TriviaSpiritParticle;
 import net.mat0u5.lifeseries.client.render.ClientRenderer;
 import net.mat0u5.lifeseries.client.utils.ClientSounds;
@@ -80,7 +81,8 @@ public class ClientRegistries {
 				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_BACKGROUND_TRIVIA, new InBetweenBackgroundParticle.Provider("in_between_background_trivia")),
 				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_RING_ACCENT, new InBetweenRingAccentParticle.Provider()),
 				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_PATH, new InBetweenSquareParticle.Provider(InBetweenSquareParticle.NORMAL_SIZE)),
-				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_PATH_SMALL, new InBetweenSquareParticle.Provider(InBetweenSquareParticle.SMALL_SIZE))
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_PATH_SMALL, new InBetweenSquareParticle.Provider(InBetweenSquareParticle.SMALL_SIZE)),
+				new ProvidedParticle<>(ParticleRegistry.POISON_CRIT, new PoisonCritProvider())
 		));
 		ClientRegistryEvents.ENTITY_MODEL_LAYER_DEFINITION.register(() -> List.of(
 				new LayerDefinitionModel(SnailModel.SNAIL, SnailModel.getTexturedModelData()),

@@ -14,6 +14,7 @@ public class ParticleRegistry {
     public static final SimpleParticleType IN_BETWEEN_RING_ACCENT = new SimpleParticleType(false) {};
     public static final SimpleParticleType IN_BETWEEN_PATH = new SimpleParticleType(false) {};
     public static final SimpleParticleType IN_BETWEEN_PATH_SMALL = new SimpleParticleType(false) {};
+    public static final SimpleParticleType POISON_CRIT = new SimpleParticleType(false) {};
 
     public static void registerParticles() {
         CommonRegistryEvents.PARTICLE.register(() -> List.of(
@@ -22,7 +23,8 @@ public class ParticleRegistry {
                 new IdentifiedParticle(IN_BETWEEN_BACKGROUND_TRIVIA, IdentifierHelper.lifeseries("in_between_background_trivia")),
                 new IdentifiedParticle(IN_BETWEEN_RING_ACCENT, IdentifierHelper.lifeseries("in_between_ring_accent")),
                 new IdentifiedParticle(IN_BETWEEN_PATH, IdentifierHelper.lifeseries("in_between_path")),
-                new IdentifiedParticle(IN_BETWEEN_PATH_SMALL, IdentifierHelper.lifeseries("in_between_path_small"))
+                new IdentifiedParticle(IN_BETWEEN_PATH_SMALL, IdentifierHelper.lifeseries("in_between_path_small")),
+                new IdentifiedParticle(POISON_CRIT, IdentifierHelper.lifeseries("poison_crit"))
         ));
     }
 }

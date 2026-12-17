@@ -116,10 +116,10 @@ public class SmokeScreenAbility extends ChargeAbility {
 				continue;
 			}
 			iterator.remove();
+			sendMuffledPlayers();
 			ServerPlayer player = PlayerUtils.getPlayer(entry.getKey());
 			if (player == null) continue;
 			removeSmokeEffects(player);
-			SimplePackets.SMOKE_SCREEN_MUFFLED.sendToClient(false, player);
 		}
 	}
 
@@ -135,8 +135,12 @@ public class SmokeScreenAbility extends ChargeAbility {
 		addEffect(player, owner, MobEffects.HUNGER, duration, false);
 		addEffect(player, owner, EffectRegistry.STICKY_FEET, duration, true);
 		if (previous == null) {
-			SimplePackets.SMOKE_SCREEN_MUFFLED.sendToClient(true, player); // SVC
+			sendMuffledPlayers();
 		}
+	}
+
+	private static void sendMuffledPlayers() {
+		SimplePackets.SMOKE_SCREEN_MUFFLED.sendToAllClients(affectedPlayers.keySet().stream().map(UUID::toString).toList()); // SVC effects
 	}
 
 	//? if <= 1.20.3 {

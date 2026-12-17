@@ -3,8 +3,15 @@ package net.mat0u5.lifeseries.client.features.abilities;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.MuffledEffect;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 //? if <= 1.21
 //import com.mojang.blaze3d.systems.RenderSystem;
@@ -24,8 +31,14 @@ public class SmokeScreenClient {
 	private static long startTime = -1;
 	private static long endTime = -1;
 
-	public static void onMuffledPayload(boolean affected) {
-		MuffledEffect.setEnabled(affected);
+	public static void onMuffledPayload(List<String> payload) {
+		Set<UUID> muffled = payload.stream().map(UUID::fromString).collect(Collectors.toSet());
+		LocalPlayer player = Minecraft.getInstance().player;
+		UUID self = player == null ? null : player.getUUID();
+		MuffledEffect.setPlayers(muffled, self);
+
+		boolean affected = muffled.contains(self);
+		if (affected == (startTime >= 0 && endTime < 0)) return;
 		long now = System.nanoTime();
 		if (affected) {
 			startTime = now;

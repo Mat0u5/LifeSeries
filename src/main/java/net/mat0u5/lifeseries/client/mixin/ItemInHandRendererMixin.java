@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.client.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
 import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
@@ -26,10 +27,41 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 @Mixin(value = ItemInHandRenderer.class)
 *///?} else {
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class)
 //?}
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public class ItemInHandRendererMixin {
+    //? if <= 26.1 {
+    /*@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
+    *///?} else {
+    @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
+    //?}
+    //? if <= 1.21.6 {
+    /*private void translucentHands(float partialTick, PoseStack poseStack, MultiBufferSource.BufferSource buffers, LocalPlayer player, int light, CallbackInfo ci) {
+    *///?} else if <= 26.2 {
+    /*private void translucentHands(float partialTick, PoseStack poseStack, SubmitNodeCollector buffers, LocalPlayer player, int light, CallbackInfo ci) {
+    *///?} else {
+    private void translucentHands(float partialTick, PoseStack poseStack, SubmitNodeCollector buffers, PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+    //?}
+        LocalPlayer self = Minecraft.getInstance().player;
+        if (DashClient.isRenderingGhost() || !InvisibilityClient.isTranslucent(self)) return;
+
+        ci.cancel();
+        DashClient.renderTranslucent(InvisibilityClient.getAlpha(self), () -> {
+            poseStack.pushPose();
+            //? if <= 26.1 {
+            /*((ItemInHandRenderer) (Object) this).renderHandsWithItems(partialTick, poseStack, buffers, player, light);
+            *///?} else if <= 26.2 {
+            /*((ItemInHandRenderer) (Object) this).submitHandsWithItems(partialTick, poseStack, buffers, player, light);
+            *///?} else {
+            ((FirstPersonHandsAndItemsRenderer) (Object) this).submitHandsWithItems(partialTick, poseStack, buffers, player, state);
+            //?}
+            poseStack.popPose();
+        });
+    }
+
     //? if <= 26.1 {
     /*@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER, ordinal = 0))
     *///?} else {
@@ -60,10 +92,6 @@ public class ItemInHandRendererMixin {
     *///?} else {
     private void armAdditions(CallbackInfo ci, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) InteractionHand hand, @Local(argsOnly = true) SubmitNodeCollector buffers, @Local(argsOnly = true) int light) {
     //?}
-        if (InvisibilityClient.isInvisible()) {
-            ci.cancel();
-            return;
-        }
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || !TridentClient.isSpinningWithHand(player, hand == InteractionHand.MAIN_HAND)) return;
 
