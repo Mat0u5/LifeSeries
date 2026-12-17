@@ -22,6 +22,9 @@ public class ClientConfig extends GuiConfig {
     public final ConfigurableValue<Boolean> COLORBLIND_SUPPORT = ConfigurableValue.register(this, "colorblind_support", false)
             .name("Colorblind Support")
             .description("Enables a feature that shows the team color name next to a players' usernames.");
+    public final ConfigurableValue<Boolean> DISABLE_CUSTOM_SHADERS = ConfigurableValue.register(this, "disable_custom_shaders", false)
+            .name("Disable Custom Shaders")
+            .description("Turns off all custom shaders added by the mod, like the In-Between clouds and light rays, and the ability screen effects.");
 
     public final ConfigurableValue<Boolean> COLORED_HEARTS = ConfigurableValue.register(this, "colored_hearts", false)
             .name("Colored Hearts Based on Lives")

@@ -15,7 +15,8 @@ import java.io.File;
 import java.util.*;
 
 public class PreBuiltSnailSkins {
-	public static final List<String> prebuiltSkins = List.of("BdoubleO100", "Bigbst4tz2", "Etho", "GeminiTay", "GoodTimeWithScar", "Grian", "impulseSV", "InTheLittleWood", "LDShadowLady", "Mumbo", "PearlescentMoon", "Renthedog", "Skizzleman", "Smajor1995", "Smallishbeans", "SolidarityGaming", "TangoTek", "ZombieCleo");
+	public static final String BOOGEYMAN_SKIN = "The_Boogeyman";
+	public static final List<String> prebuiltSkins = List.of("BdoubleO100", "Bigbst4tz2", "Etho", "GeminiTay", "GoodTimeWithScar", "Grian", "impulseSV", "InTheLittleWood", "LDShadowLady", "Mumbo", "PearlescentMoon", "Renthedog", "Skizzleman", "Smajor1995", "Smallishbeans", "SolidarityGaming", "TangoTek", "ZombieCleo", BOOGEYMAN_SKIN);
 	// Score >= 0: automatically assigned skin, -1: reset, <= -2: skin set with a command
 	public static final String SCOREBOARD_NAME = "PresetSnailSkins";
 	private static final Random rnd = new Random();

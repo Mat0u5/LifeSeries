@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.command.manager.CustomCommand;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.entity.snail.Snail;
+import net.mat0u5.lifeseries.entity.snail.server.SnailServerData;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
@@ -40,7 +41,6 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
 
 public class WildLifeCommands extends CustomCommand {
 
@@ -356,7 +356,7 @@ public class WildLifeCommands extends CustomCommand {
     public int snailTexturesPreset(CommandSourceStack source, Collection<ServerPlayer> targets, String name) {
         if (checkBannedTextures(source)) return -1;
 
-        if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(targets.iterator().next().getScoreboardName().toLowerCase(Locale.ROOT))) {
+        if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(SnailServerData.getSkinName(targets.iterator().next()))) {
             sendCommandFailure(source, ModifiableText.WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM.get());
             return -1;
         }
@@ -383,7 +383,7 @@ public class WildLifeCommands extends CustomCommand {
     public int snailTexturesPresetRandom(CommandSourceStack source, Collection<ServerPlayer> targets) {
         if (checkBannedTextures(source)) return -1;
 
-        if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(targets.iterator().next().getScoreboardName().toLowerCase(Locale.ROOT))) {
+        if (targets.size() == 1 && SnailSkins.getAllSkins(true).contains(SnailServerData.getSkinName(targets.iterator().next()))) {
             sendCommandFailure(source, ModifiableText.WILDLIFE_SNAIL_TEXTURES_PRESET_ERROR_CUSTOM.get());
             return -1;
         }

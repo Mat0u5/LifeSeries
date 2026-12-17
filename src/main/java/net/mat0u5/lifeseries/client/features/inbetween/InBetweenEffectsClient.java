@@ -234,8 +234,8 @@ public class InBetweenEffectsClient {
 	}
 
 	private static void buildGlow(InBetweenCameraView view, List<InBetweenMesh> meshes) {
-		if (glowingParticles.isEmpty() || !InBetweenShaders.glowAvailable()) return;
 		glowingParticles.removeIf(particle -> !particle.isStillGlowing());
+		if (glowingParticles.isEmpty() || !InBetweenShaders.glowAvailable()) return;
 
 		Map<Identifier, InBetweenMesh> meshPerTexture = new LinkedHashMap<>();
 		for (InBetweenBackgroundParticle particle : glowingParticles) {

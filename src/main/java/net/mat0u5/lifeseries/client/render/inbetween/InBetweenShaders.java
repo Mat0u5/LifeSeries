@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -198,7 +199,7 @@ public class InBetweenShaders {
 	}
 
 	private static boolean isAvailable(Shader shader) {
-		return shader.instance != null && !failedShaders.contains(shader);
+		return !LifeSeriesClient.DISABLE_CUSTOM_SHADERS && shader.instance != null && !failedShaders.contains(shader);
 	}
 
 	private static void setShader(Shader shader) {
@@ -219,7 +220,7 @@ public class InBetweenShaders {
 	}
 
 	private static boolean isAvailable(Shader shader) {
-		if (failedShaders.contains(shader)) return false;
+		if (LifeSeriesClient.DISABLE_CUSTOM_SHADERS || failedShaders.contains(shader)) return false;
 		try {
 			if (Minecraft.getInstance().getShaderManager().getProgram(shader.program()) != null) return true;
 		} catch (Exception e) {
@@ -359,7 +360,7 @@ public class InBetweenShaders {
 	}
 
 	private static boolean isAvailable(RenderPipeline pipeline) {
-		if (failedShaders.contains(pipeline)) return false;
+		if (LifeSeriesClient.DISABLE_CUSTOM_SHADERS || failedShaders.contains(pipeline)) return false;
 		try {
 			//? if <= 26.2 {
 			/*if (RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) return true;

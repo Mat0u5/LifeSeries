@@ -88,6 +88,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     //Config
     public static boolean COLORBLIND_SUPPORT = false;
     public static boolean SESSION_TIMER = false;
+    public static boolean DISABLE_CUSTOM_SHADERS = false;
     public static boolean TAB_LIST_SHOW_EXACT_LIVES = false;
     public static String RUN_COMMAND = "lifeseries config";
     public static boolean COLORED_HEARTS = false;
@@ -146,6 +147,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     public static void reloadConfig() {
         COLORBLIND_SUPPORT = clientConfig.COLORBLIND_SUPPORT.get();
         SESSION_TIMER = clientConfig.SESSION_TIMER.get();
+        DISABLE_CUSTOM_SHADERS = clientConfig.DISABLE_CUSTOM_SHADERS.get();
         RUN_COMMAND = clientConfig.RUN_COMMAND.get();
         if (RUN_COMMAND.startsWith("/")) {
             RUN_COMMAND = RUN_COMMAND.substring(1);

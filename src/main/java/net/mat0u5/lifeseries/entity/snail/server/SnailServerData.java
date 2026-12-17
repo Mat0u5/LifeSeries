@@ -5,7 +5,9 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.entity.PlayerBoundEntity;
 import net.mat0u5.lifeseries.entity.snail.Snail;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.Wildcard;
+import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.PreBuiltSnailSkins;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.Snails;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
@@ -315,6 +317,9 @@ public class SnailServerData implements PlayerBoundEntity {
     }
 
     public static String getSkinName(Player player) {
+        if (player instanceof ServerPlayer serverPlayer && FinalLifeBoogeymanManager.isFinalLifeBoogeyman(serverPlayer)) {
+            return PreBuiltSnailSkins.BOOGEYMAN_SKIN.toLowerCase(Locale.ROOT);
+        }
         if (SubInManager.isSubbingIn(player.getUUID())) {
             return OtherUtils.profileName(SubInManager.getSubstitutedPlayer(player.getUUID())).toLowerCase(Locale.ROOT);
         }
