@@ -20,7 +20,7 @@ public class DashAbility extends ChargeAbility {
 	// Triggered via packet sent from client, the client itself moves the player
 	public void dash(ServerPlayer player) {
 		if (!useCharge(player)) return;
-		playSound(player, ModifiableSound.FINALLIFE_DASH);
+		playSound(player, ModifiableSound.FINALLIFE_DASH, 0.25f, 1);
 		for (ServerPlayer other : PlayerUtils.getAllPlayers()) {
 			if (other == player || other.level() != player.level() || other.distanceToSqr(player) > GHOST_VIEW_DISTANCE * GHOST_VIEW_DISTANCE) continue;
 			SimplePackets.DASH_GHOSTS.sendToClient(player.getId(), other);

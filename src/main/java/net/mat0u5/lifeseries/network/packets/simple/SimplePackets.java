@@ -40,6 +40,7 @@ public class SimplePackets {
     public static final SimpleStringListPacket TRIDENT_LEADS = new SimpleStringListPacket("TRIDENT_LEADS");
     public static final SimpleStringListPacket TRIDENT_SPIN = new SimpleStringListPacket("TRIDENT_SPIN");
     public static final SimpleStringListPacket TRIDENT_COOLDOWN = new SimpleStringListPacket("TRIDENT_COOLDOWN");
+    public static final SimpleStringListPacket THROW_WEAPON_COOLDOWN = new SimpleStringListPacket("THROW_WEAPON_COOLDOWN");
 
     public static final SimpleStringPacket CURRENT_SEASON = new SimpleStringPacket("CURRENT_SEASON");
     public static final SimpleStringPacket SESSION_STATUS = new SimpleStringPacket("SESSION_STATUS");
@@ -113,6 +114,7 @@ public class SimplePackets {
     public static final SimpleEmptyPacket GRAPPLING_TRIGGER = new SimpleEmptyPacket("GRAPPLING_CLICK");
     public static final SimpleEmptyPacket TRIDENT_SPIN_TRIGGER = new SimpleEmptyPacket("TRIDENT_SPIN_TRIGGER");
     public static final SimpleEmptyPacket TRIDENT_PULL_TRIGGER = new SimpleEmptyPacket("TRIDENT_PULL_TRIGGER");
+    public static final SimpleEmptyPacket THROW_WEAPON = new SimpleEmptyPacket("THROW_WEAPON");
 
 
     //public static final SimpleLongPacket _______ = new SimpleLongPacket("_______");

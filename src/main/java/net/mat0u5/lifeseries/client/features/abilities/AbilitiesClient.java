@@ -228,6 +228,7 @@ public class AbilitiesClient {
 		InvisibilityClient.reset();
 		SmokeScreenClient.reset();
 		ThrowEndCrystalsClient.reset();
+		ThrowWeaponsClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none

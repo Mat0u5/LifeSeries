@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.*;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.matlib.config.entry.ConfigurableValue;
 import net.mat0u5.matlib.utils.other.TextUtils;
 import net.minecraft.ChatFormatting;
@@ -34,13 +35,13 @@ public enum Abilities {
 	//? if > 1.20.3 {
 	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", Abilities.BROWN_COLOR, "Your model and hitbox are slightly smaller and harder to hit. ", "")
 	//?}
-	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, "Unknown", "") //TODO description + color
+	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, "You have a pet snail, who acts as a temporary shield and will chase down anyone who attacks you.", "") //TODO description + color
 	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, "Permanent Speed {0}", "")
 	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", Abilities.BROWN_COLOR, "???", "§ePress [{}] to activate")
-	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, "Unknown", "") //TODO description + color
+	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, "Hold right-click with a sword to charge, then left-click to throw it.", "") //TODO description + color
 
 	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, "Turn fully invisible with Speed I for {0}.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
-	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, "Hold right-click with an axe to charge, then release to throw it.", "")
+	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, "Hold right-click with an axe to charge, then left-click to throw it.", "") // TODO description updates?
 	,THROW_END_CRYSTALS(ThrowEndCrystalsAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, "Summon an end crystal above your head, then throw it.", "• Press the powerup key once to hold the crystal, and again to throw it.\n\n§ePress [{}] to activate")
 	,SMOKE_SCREEN(SmokeScreenAbility::new, AbilityIcon.custom("smoke_screen"), "Smoke Screen", ChatFormatting.GRAY, "Throw a smoke bomb that blinds other players within {0} blocks.", "• The cloud lasts {1}.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, "Jump up and slam down. Levitate nearby players when you land.", "• Players within {0} blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")

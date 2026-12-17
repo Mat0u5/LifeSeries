@@ -8,6 +8,7 @@ import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
@@ -115,6 +116,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
         SimplePackets.TRIDENT_COOLDOWN.setClientReceive(payload -> TridentClient.onCooldownPayload(payload.value()));
         SimplePackets.TRIDENT_SPIN.setClientReceive(payload -> TridentClient.onSpinPayload(payload.value()));
         SimplePackets.TRIDENT_LEADS.setClientReceive(payload -> TridentClient.onLeadsPayload(payload.value()));
+        SimplePackets.THROW_WEAPON_COOLDOWN.setClientReceive(payload -> ThrowWeaponsClient.onCooldownPayload(payload.value()));
         SimplePackets.DASH_GHOSTS.setClientReceive(payload -> DashClient.onDashGhostsPayload(payload.number()));
         SimplePackets.SHOULDER_SNAILS_INFO.setClientReceive(payload -> SnailProtectClient.onShoulderSnailsPayload(payload.value()));
         SimplePackets.NICELIFE_LIVE_VOTING.setClientReceive(payload -> {

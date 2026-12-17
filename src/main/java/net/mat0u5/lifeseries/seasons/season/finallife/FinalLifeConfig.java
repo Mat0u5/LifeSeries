@@ -825,8 +825,15 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Double> ABILITY_THROW_AXES_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_axes_throw_charge_time", 0.5)
 			.bounded(0.0, null)
 			.name("Throw Charge Time")
-			.description("How many seconds you have to hold right click before releasing throws the weapon.")
+			.description("How many seconds you have to hold right click before you can throw the weapon with left click.")
 			.setNew(true)
+			.group("season.abilities.throwaxes");
+	public final ConfigurableValue<Integer> ABILITY_THROW_AXES_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_throw_axes_cooldown_ticks", 5 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the cooldown lasts after a thrown weapon comes back.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.throwaxes");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_ENABLED = ConfigurableValue.register(this, "ability_throw_end_crystals_enabled", true)
 			.name("Throw End Crystals Enabled")
@@ -880,8 +887,15 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Double> ABILITY_THROW_SWORDS_THROW_CHARGE_TIME = ConfigurableValue.register(this, "ability_throw_swords_throw_charge_time", 0.5)
 			.bounded(0.0, null)
 			.name("Throw Charge Time")
-			.description("How many seconds you have to hold right click before releasing throws the weapon.")
+			.description("How many seconds you have to hold right click before you can throw the weapon with left click.")
 			.setNew(true)
+			.group("season.abilities.throwswords");
+	public final ConfigurableValue<Integer> ABILITY_THROW_SWORDS_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_throw_swords_cooldown_ticks", 5 * 20)
+			.bounded(0, null)
+			.name("Cooldown Ticks")
+			.description("How many ticks the cooldown lasts after a thrown weapon comes back.")
+			.setNew(true)
+			.serverShared()
 			.group("season.abilities.throwswords");
 	public final ConfigurableValue<Boolean> ABILITY_TRIDENT_ENABLED = ConfigurableValue.register(this, "ability_trident_enabled", true)
 			.name("Trident Enabled")

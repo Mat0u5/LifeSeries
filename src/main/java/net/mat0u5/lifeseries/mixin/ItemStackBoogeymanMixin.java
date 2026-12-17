@@ -29,7 +29,7 @@ public class ItemStackBoogeymanMixin {
     private void ls$startChargingThrow(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
     //?}
         ItemStack stack = (ItemStack) (Object) this;
-        ThrownWeaponManager.UseResult result = ThrownWeaponManager.onUseItem(stack, level, player);
+        ThrownWeaponManager.UseResult result = ThrownWeaponManager.onUseItem(stack, level, player, hand);
         if (result == ThrownWeaponManager.UseResult.PASS) return;
         if (result == ThrownWeaponManager.UseResult.DENY) {
             //? if <= 1.21 {
@@ -66,10 +66,7 @@ public class ItemStackBoogeymanMixin {
     *///?}
 
     @Inject(method = "releaseUsing", at = @At("HEAD"), cancellable = true)
-    private void ls$releaseThrow(Level level, LivingEntity entity, int timeLeft, CallbackInfo ci) {
-        ItemStack stack = (ItemStack) (Object) this;
-        if (!ThrownWeaponManager.isThrowableWeapon(stack)) return;
-        ci.cancel();
-        ThrownWeaponManager.onStopUseItem(stack, level, entity, timeLeft);
+    private void ls$cancelRelease(Level level, LivingEntity entity, int timeLeft, CallbackInfo ci) {
+        if (ThrownWeaponManager.isThrowableWeapon((ItemStack) (Object) this)) ci.cancel();
     }
 }

@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowSwordsAbility;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.config.entry.ConfigRef;
@@ -27,13 +28,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
@@ -41,17 +41,21 @@ import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 //? if <= 1.20.3 {
 /*import net.minecraft.world.entity.MobType;
 *///?}
+//? if <= 1.21.4
+//import net.minecraft.world.item.ShieldItem;
 //? if >= 1.21.2 {
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.component.Consumable;
 //?}
 //? if >= 1.21.5 {
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.Weapon;
 //?}
+//? if >= 1.21.2 && <= 26.3 {
+/*import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvents;
+*///?}
 
 public class ThrownWeaponManager {
 	public static final String THROWABLE_WEAPON_NBT = "ThrowableWeapon";
@@ -61,8 +65,10 @@ public class ThrownWeaponManager {
 
 	public static final ConfigRef<Double> SWORD_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_RANGE);
 	public static final ConfigRef<Double> SWORD_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_THROW_CHARGE_TIME);
+	public static final ConfigRef<Integer> SWORD_COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_SWORDS_COOLDOWN_TICKS);
 	public static final ConfigRef<Double> AXE_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_THROW_RANGE);
 	public static final ConfigRef<Double> AXE_CHARGE_TIME = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_THROW_CHARGE_TIME);
+	public static final ConfigRef<Integer> AXE_COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_AXES_COOLDOWN_TICKS);
 
 	public static boolean isWeapon(ItemStack stack) {
 		return stack != null && !stack.isEmpty() && (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES));
@@ -76,13 +82,77 @@ public class ThrownWeaponManager {
 		return isWeapon(stack) && ItemStackUtils.hasCustomComponentEntry(stack, THROWABLE_WEAPON_NBT);
 	}
 
+	public static boolean isShield(ItemStack stack) {
+		//? if <= 1.21.4 {
+		/*return stack.getItem() instanceof ShieldItem;
+		*///?} else {
+		return stack.has(DataComponents.BLOCKS_ATTACKS);
+		//?}
+	}
+
+	public static int getSelectedSlot(Player player) {
+		//? if <= 1.21.4 {
+		/*return player.getInventory().selected;
+		*///?} else {
+		return player.getInventory().getSelectedSlot();
+		//?}
+	}
+
+	private static InteractionHand getOtherHand(InteractionHand hand) {
+		return hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+	}
+
+	private static boolean canCharge(ItemStack stack) {
+		return isThrowableWeapon(stack) && getSyncedChargeTicks(stack) != -1;
+	}
+
+	@Nullable
+	public static InteractionHand getChargingHand(LivingEntity entity) {
+		if (!entity.isUsingItem()) return null;
+		InteractionHand usedHand = entity.getUsedItemHand();
+		if (canCharge(entity.getItemInHand(usedHand))) return usedHand;
+		InteractionHand otherHand = getOtherHand(usedHand);
+		if (isShield(entity.getItemInHand(usedHand)) && canCharge(entity.getItemInHand(otherHand))) return otherHand;
+		return null;
+	}
+
+	public static boolean hasShieldInOtherHand(Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(getOtherHand(hand));
+		//? if <= 1.21 {
+		/*return isShield(stack) && !player.getCooldowns().isOnCooldown(stack.getItem());
+		*///?} else {
+		return isShield(stack) && !player.getCooldowns().isOnCooldown(stack);
+		//?}
+	}
+
 	public static boolean areWeaponsActive() {
 		return !LifeSeries.modDisabled() && currentSeason instanceof FinalLife;
 	}
 
 	private static boolean hasThrowAbility(ServerPlayer player, ItemStack stack) {
 		if (!isWeapon(stack)) return false;
-		return AbilityManager.hasAbility(player, isAxe(stack) ? Abilities.THROW_AXES : Abilities.THROW_SWORDS);
+		return getThrowAbility(player, stack) != null;
+	}
+
+	@Nullable
+	private static ThrowSwordsAbility getThrowAbility(ServerPlayer player, ItemStack stack) {
+		return AbilityManager.getAbility(player, isAxe(stack) ? Abilities.THROW_AXES : Abilities.THROW_SWORDS) instanceof ThrowSwordsAbility ability ? ability : null;
+	}
+
+	private static boolean isOnCooldown(ServerPlayer player, ItemStack stack) {
+		ThrowSwordsAbility ability = getThrowAbility(player, stack);
+		return ability != null && ability.isOnCooldown();
+	}
+
+	public static int getCooldownTicks(Abilities ability) {
+		return ability == Abilities.THROW_AXES ? AXE_COOLDOWN.get() : SWORD_COOLDOWN.get();
+	}
+
+	public static void startCooldown(ServerPlayer player, ItemStack stack) {
+		ThrowSwordsAbility ability = getThrowAbility(player, stack);
+		if (ability == null) return;
+		ability.startCooldown(player);
+		addThrowableWeaponNBT(player, stack);
 	}
 
 	public static boolean canThrowWeapon(ServerPlayer player, ItemStack stack) {
@@ -95,15 +165,44 @@ public class ThrownWeaponManager {
 		return !hasThrowAbility(player, stack);
 	}
 
-	private static final Map<UUID, ItemStack> currentCharging = new HashMap<>();
-	private static final Set<UUID> playedChargedSound = new HashSet<>();
+	private static final class WeaponCharge {
+		private final ItemStack stack;
+		private final InteractionHand hand;
+		private int ticks;
+		private int ticksSinceReleased;
 
-	private static void onFullyCharged(ServerPlayer player) {
-		if (playedChargedSound.contains(player.getUUID())) return;
-		ItemStack chargingStack = currentCharging.get(player.getUUID());
-		if (chargingStack == null || !player.isUsingItem() || player.getUseItem() != chargingStack) return;
-		if (player.getTicksUsingItem() < getChargeTicks(chargingStack)) return;
-		playedChargedSound.add(player.getUUID());
+		private WeaponCharge(ItemStack stack, InteractionHand hand) {
+			this.stack = stack;
+			this.hand = hand;
+		}
+	}
+
+	private static final Map<UUID, WeaponCharge> currentCharges = new HashMap<>();
+
+	private static void tickCharge(ServerPlayer player) {
+		WeaponCharge charge = currentCharges.get(player.getUUID());
+		InteractionHand hand = getChargingHand(player);
+		if (hand == null) {
+			if (charge != null && ++charge.ticksSinceReleased > 3) currentCharges.remove(player.getUUID());
+			return;
+		}
+		ItemStack stack = player.getItemInHand(hand);
+		if (charge != null && charge.stack == stack && charge.hand == hand && charge.ticksSinceReleased == 0) {
+			charge.ticks++;
+			return;
+		}
+		currentCharges.put(player.getUUID(), new WeaponCharge(stack, hand));
+		ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_CHARGING.playWithSource(getNearbyPlayers(player.level(), player.position(), SOUND_RANGE), player, SoundSource.PLAYERS, 1.0F, 1.0F);
+	}
+
+	// Triggered via packet sent from client
+	public static void onThrowPacket(ServerPlayer player) {
+		WeaponCharge charge = currentCharges.get(player.getUUID());
+		if (charge == null || player.getItemInHand(charge.hand) != charge.stack) return;
+		if (!player.isAlive() || !canThrowWeapon(player, charge.stack) || isOnCooldown(player, charge.stack)) return;
+		if (charge.ticks < getChargeTicks(charge.stack) - 3) return;
+		currentCharges.remove(player.getUUID());
+		throwWeapon(player, charge.stack, charge.hand);
 	}
 
 	public enum UseResult {
@@ -112,30 +211,15 @@ public class ThrownWeaponManager {
 		DENY
 	}
 
-	public static UseResult onUseItem(ItemStack stack, Level level, Player player) {
+	public static UseResult onUseItem(ItemStack stack, Level level, Player player, InteractionHand hand) {
 		if (LifeSeries.modDisabled() || !isThrowableWeapon(stack)) return UseResult.PASS;
-		if (level.isClientSide()) return UseResult.ACCEPT;
-		if (player instanceof ServerPlayer serverPlayer && canThrowWeapon(serverPlayer, stack)) {
-			currentCharging.put(serverPlayer.getUUID(), stack);
-			playedChargedSound.remove(serverPlayer.getUUID());
-			ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_CHARGING.playWithSource(getNearbyPlayers(level, player.position(), SOUND_RANGE), player, SoundSource.PLAYERS, 1.0F, 1.0F);
-			return UseResult.ACCEPT;
+		if (level.isClientSide() || (player instanceof ServerPlayer serverPlayer && canThrowWeapon(serverPlayer, stack))) {
+			return canCharge(stack) && !hasShieldInOtherHand(player, hand) ? UseResult.ACCEPT : UseResult.DENY;
 		}
 		if (!areWeaponsActive() || (player instanceof ServerPlayer serverPlayer && isBlacklistedFor(serverPlayer, stack))) {
 			removeThrowableWeaponNBT(stack);
 		}
 		return UseResult.DENY;
-	}
-
-	public static void onStopUseItem(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
-		if (level.isClientSide()) return;
-		if (!(entity instanceof ServerPlayer player)) return;
-		ItemStack chargingStack = currentCharging.remove(player.getUUID());
-		if (!canThrowWeapon(player, stack)) return;
-		if (chargingStack != stack || player.getItemInHand(player.getUsedItemHand()) != stack) return;
-		if (player.getTicksUsingItem() >= getChargeTicks(stack)) {
-			throwWeapon(player, stack, player.getUsedItemHand());
-		}
 	}
 
 	public static int getSyncedChargeTicks(ItemStack stack) {
@@ -152,11 +236,29 @@ public class ThrownWeaponManager {
 	public static void throwWeapon(ServerPlayer player, ItemStack stack, InteractionHand hand) {
 		if (stack == null || stack.isEmpty()) return;
 		ServerLevel level = ((IPlayer)player).ls$getServerLevel();
+		if (player.isUsingItem() && player.getUsedItemHand() == hand) player.stopUsingItem();
+		damageWeapon(player, stack, 1, level, player.getEyePosition());
+		if (stack.isEmpty()) return;
 		Vec3 speed = player.getLookAngle().normalize().scale(THROW_SPEED);
 		double range = isAxe(stack) ? AXE_RANGE.get() : SWORD_RANGE.get();
 		ThrownWeapon.spawn(new ThrownWeapon(player, stack.copy(), hand, range, speed));
 		player.setItemInHand(hand, ItemStack.EMPTY);
 		ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW.playWithSource(getNearbyPlayers(level, player.position(), SOUND_RANGE), player, SoundSource.PLAYERS, 0.5F, 1.0F);
+	}
+
+	public static void damageWeapon(ServerPlayer owner, ItemStack stack, int amount, ServerLevel level, Vec3 pos) {
+		//? if <= 1.20.3 {
+		/*stack.hurtAndBreak(amount, owner, player -> {});
+		*///?} else if <= 1.20.5 {
+		/*if (!owner.hasInfiniteMaterials()) {
+			stack.hurtAndBreak(amount, owner.getRandom(), owner, () -> stack.shrink(1));
+		}
+		*///?} else {
+		stack.hurtAndBreak(amount, level, owner, item -> {});
+		//?}
+		if (stack.isEmpty()) {
+			ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_BREAK.playFromWorld(level, pos.x, pos.y, pos.z, SoundSource.PLAYERS, 0.8F, 1.0F);
+		}
 	}
 
 	//? if >= 1.21.2 {
@@ -173,11 +275,7 @@ public class ThrownWeaponManager {
 	//?}
 
 	public static void onTick() {
-		currentCharging.keySet().removeIf(uuid -> {
-			ServerPlayer player = PlayerUtils.getPlayer(uuid);
-			return player == null || !player.isUsingItem();
-		});
-		playedChargedSound.removeIf(uuid -> !currentCharging.containsKey(uuid));
+		currentCharges.keySet().removeIf(uuid -> PlayerUtils.getPlayer(uuid) == null);
 		boolean removeWeapons = !areWeaponsActive();
 		for (ServerPlayer player : PlayerUtils.getAllPlayers()) {
 			if (removeWeapons) {
@@ -188,14 +286,14 @@ public class ThrownWeaponManager {
 			for (int i = 0; i < inventory.getContainerSize(); i++) {
 				ItemStack stack = inventory.getItem(i);
 				if (canThrowWeapon(player, stack)) {
-					addThrowableWeaponNBT(stack);
+					addThrowableWeaponNBT(player, stack);
 				}
 				else if (isBlacklistedFor(player, stack)) {
 					removeThrowableWeaponNBT(stack);
 				}
 			}
 			preventUseEnd(player);
-			onFullyCharged(player);
+			tickCharge(player);
 		}
 	}
 
@@ -212,9 +310,9 @@ public class ThrownWeaponManager {
 		}
 	}
 
-	public static void addThrowableWeaponNBT(ItemStack stack) {
+	public static void addThrowableWeaponNBT(ServerPlayer player, ItemStack stack) {
 		if (!isWeapon(stack)) return;
-		int chargeTicks = getChargeTicks(stack);
+		int chargeTicks = isOnCooldown(player, stack) ? -1 : getChargeTicks(stack);
 		if (!Integer.valueOf(chargeTicks).equals(ItemStackUtils.getCustomComponentInt(stack, THROWABLE_WEAPON_NBT))) {
 			ItemStackUtils.setCustomComponentInt(stack, THROWABLE_WEAPON_NBT, chargeTicks);
 		}

@@ -32,11 +32,13 @@ import net.minecraft.core.component.DataComponents;
 public class GrapplingCrossbowAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GRAPPLING_CROSSBOW_RECHARGE_TICKS);
 	public static final ConfigRef<Double> RANGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_GRAPPLING_CROSSBOW_RANGE);
+	public static final double HUNGER_PER_TICK = 0.05; // While swinging, 1 per second.
 	public static final String CROSSBOW_TAG = "GrapplingCrossbowAbility";
 
 	@Nullable
 	private GrapplingHook hook;
 	private boolean isSwinging; // The client moves the player while swinging
+	private double usedHunger;
 
 	public GrapplingCrossbowAbility() {
 		super(Abilities.GRAPPLING_CROSSBOW, RECHARGE_TICKS);
@@ -59,7 +61,15 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 		}
 		else if (isInUse()) {
 			player.resetFallDistance();
+			if (isSwinging) useFood(player);
 		}
+	}
+
+	private void useFood(ServerPlayer player) {
+		usedHunger += HUNGER_PER_TICK;
+		int take = (int) usedHunger;
+		usedHunger -= take;
+		takeHunger(player, take);
 	}
 
 	@Override
@@ -94,10 +104,12 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 	private static ItemStack createCrossbow() {
 		ItemStack crossbow = new ItemStack(Items.CROSSBOW);
 		//? if <= 1.20.5 {
-		/*crossbow.enchant(Enchantments.QUICK_CHARGE, 3);
+		/*crossbow.enchant(Enchantments.MULTISHOT, 1);
+		crossbow.enchant(Enchantments.QUICK_CHARGE, 2);
 		crossbow.enchant(Enchantments.UNBREAKING, 3);
 		*///?} else {
-		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.QUICK_CHARGE), 3);
+		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.MULTISHOT), 1);
+		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.QUICK_CHARGE), 2);
 		crossbow.enchant(ItemStackUtils.getEnchantmentEntry(Enchantments.UNBREAKING), 3);
 		//?}
 		//? if <= 1.20.3 {
@@ -123,6 +135,12 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 			return;
 		}
 		if (!hook.isHooked()) return;
+
+		if (!isSwinging && hook.getHookedIn() == null && !hasEnoughFood(player)) {
+			ModifiableSound.FINALLIFE_ABILITY_NO_FOOD.play(player);
+			removeHook();
+			return;
+		}
 
 		if (!isSwinging) {
 			playSound(player, ModifiableSound.FINALLIFE_GRAPPLING_CROSSBOW_PULL, 1);

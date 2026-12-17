@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abiliti
 
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.registries.ParticleRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
@@ -19,13 +20,14 @@ import java.util.List;
 public class SecondWindAbility extends Ability {
 	public static final ConfigRef<Integer> TRIGGER_HEALTH = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SECOND_WIND_TRIGGER_HEALTH); // Synced vlaue
 	public static final ConfigRef<Integer> TARGET_HEALTH = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SECOND_WIND_TARGET_HEALTH);
-	private static final float HEARTBEAT_HEAL = 2;
+	private static final float INSTANT_HEAL = 6;
 	private static final int HEARTBEAT_INTERVAL = 12; // 0.6 seconds
 	public static final ConfigRef<Integer> COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SECOND_WIND_COOLDOWN_TICKS);
 
 	private int cooldown;
 	private boolean healing;
 	private int heartbeatTimer;
+	private float remainingHeal;
 	private ServerPlayer heartbeatPlayer; // The heartbeats stop when this player dies or respawns
 
 	public SecondWindAbility() {
@@ -55,9 +57,12 @@ public class SecondWindAbility extends Ability {
 			else if (--heartbeatTimer <= 0) {
 				heartbeat(player);
 			}
+			else if (heartbeatTimer == HEARTBEAT_INTERVAL - 4) {
+				healHalfHeart(player);
+			}
 		}
 		float health = player.getHealth();
-		if (cooldown == 0 && player.isAlive() && health < TRIGGER_HEALTH.get()) {
+		if (cooldown == 0 && player.isAlive() && health <= TRIGGER_HEALTH.get() && health < player.getMaxHealth()) {
 			activate(player);
 		}
 	}
@@ -65,7 +70,7 @@ public class SecondWindAbility extends Ability {
 	@Override
 	public boolean preventHealthLoss(DamageSource source, float newHealth) {
 		ServerPlayer player = getPlayer();
-		if (player == null || cooldown > 0 || newHealth >= TRIGGER_HEALTH.get() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+		if (player == null || cooldown > 0 || newHealth > TRIGGER_HEALTH.get() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		activate(player);
 		return true;
 	}
@@ -82,7 +87,11 @@ public class SecondWindAbility extends Ability {
 	}
 
 	private void activate(ServerPlayer player) {
-		player.setHealth(Math.min(TRIGGER_HEALTH.get() + 2, player.getMaxHealth()));
+		float health = Math.min(player.getHealth(), TRIGGER_HEALTH.get());
+		float totalHeal = Math.max(0, Math.min(TARGET_HEALTH.get(), player.getMaxHealth()) - health);
+		float instantHeal = Math.min(INSTANT_HEAL, totalHeal);
+		remainingHeal = totalHeal - instantHeal;
+		player.setHealth(health + instantHeal);
 		PlayerUtils.damageTick(player);
 
 		cooldown = COOLDOWN.get();
@@ -95,12 +104,36 @@ public class SecondWindAbility extends Ability {
 
 	private void heartbeat(ServerPlayer player) {
 		heartbeatTimer = HEARTBEAT_INTERVAL;
-		float target = Math.min(TARGET_HEALTH.get(), player.getMaxHealth());
-		player.heal(Math.max(0, Math.min(HEARTBEAT_HEAL, target - player.getHealth())));
-		healing = player.getHealth() < target;
+		healHalfHeart(player);
+		boolean lastHeartbeat = remainingHeal <= 1;
 		ModifiableSound.FINALLIFE_SECOND_WIND_HEARTBEAT.playWithSource(player, SoundSource.PLAYERS, 1, 1);
-		SimplePackets.SECOND_WIND.sendToClient(List.of("heartbeat", healing ? "1" : "0"), player);
-		if (!healing) heartbeatPlayer = null;
+		SimplePackets.SECOND_WIND.sendToClient(List.of("heartbeat", lastHeartbeat ? "0" : "1"), player);
+	}
+
+	private void healHalfHeart(ServerPlayer player) {
+		float amount = Math.min(1, remainingHeal);
+		if (amount > 0) player.heal(amount);
+		remainingHeal -= amount;
+		if (remainingHeal <= 0) {
+			healing = false;
+			heartbeatPlayer = null;
+			spawnSteam(player);
+		}
+	}
+
+	private void spawnSteam(ServerPlayer player) {
+		ServerLevel level = (ServerLevel) player.level();
+		double startAngle = player.getRandom().nextDouble() * Math.PI * 2;
+		for (int i = 0; i < 15; i++) {
+			boolean moving = i % 2 == 0;
+			double angle = startAngle + Math.PI * 2 * (i + player.getRandom().nextDouble() * 0.6) / 5;
+			double x = Math.cos(angle);
+			double z = Math.sin(angle);
+			double spread = moving ? 0.8 + player.getRandom().nextDouble() * 0.8 : 0.15;
+			double fall = moving ? player.getBbHeight() + player.getRandom().nextDouble() * 0.4 : 0.15;
+			double y = moving ? fall + 0.2 : player.getBbHeight() * (0.4 + player.getRandom().nextDouble() * 0.6);
+			level.sendParticles(ParticleRegistry.SECOND_WIND_STEAM, player.getX() + x * 0.4, player.getY() + y, player.getZ() + z * 0.4, 0, x * spread, fall, z * spread, 1);
+		}
 	}
 
 	private void stopHeartbeats(ServerPlayer player) {

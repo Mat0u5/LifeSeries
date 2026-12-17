@@ -64,6 +64,7 @@ public class ThrownWeapon {
 	public static final double PICKUP_DISTANCE = 1.25;
 	public static final double RETURN_DRAG = 0.8;
 	public static final double RETURN_ACCELERATION = 0.2;
+	public static final double AXE_RETURN_ARC = 0.2; // Relative to the distance
 	public static final float HIT_DISTANCE = 0.3F;
 	public static final float SPIN_DEGREES_PER_TICK = 50.0F;
 	public static final int SOUND_INTERVAL = 4;
@@ -84,6 +85,9 @@ public class ThrownWeapon {
 	private Set<Integer> touchingEntityIds = new HashSet<>();
 	private double distanceTraveled = 0;
 	private boolean returning = false;
+	private Vec3 returnVelocity = Vec3.ZERO;
+	private double returnDistance = 0;
+	private double arcHeight = 0;
 	private boolean discarded = false;
 	private int age = 0;
 	private float yRot;
@@ -152,13 +156,18 @@ public class ThrownWeapon {
 
 		if (returning) {
 			Vec3 target = owner.position().add(0, owner.getBbHeight() * 0.6, 0);
-			Vec3 offset = target.subtract(position);
+			Vec3 offset = target.subtract(position.subtract(0, arcHeight, 0));
 			double distance = offset.length();
-			if (distance <= Math.max(PICKUP_DISTANCE, velocity.length())) {
+			if (distance <= Math.max(PICKUP_DISTANCE, returnVelocity.length())) {
 				returnItemToOwner(owner);
 				return;
 			}
-			velocity = velocity.scale(RETURN_DRAG).add(offset.normalize().scale(RETURN_ACCELERATION));
+			returnVelocity = returnVelocity.scale(RETURN_DRAG).add(offset.normalize().scale(RETURN_ACCELERATION));
+			double nextDistance = offset.subtract(returnVelocity).length();
+			returnDistance = Math.max(returnDistance, nextDistance);
+			double nextArcHeight = isAxe ? 4 * AXE_RETURN_ARC * nextDistance * (1 - nextDistance / returnDistance) : 0;
+			velocity = returnVelocity.add(0, nextArcHeight - arcHeight, 0);
+			arcHeight = nextArcHeight;
 		}
 
 		checkHits(owner);
@@ -274,12 +283,7 @@ public class ThrownWeapon {
 
 		// Temporarily put the weapon in the owner's hands, so that it is processed.
 		Inventory inventory = owner.getInventory();
-
-		//? if <= 1.21.4 {
-		/*int selectedSlot = inventory.selected;
-		 *///?} else {
-		int selectedSlot = inventory.getSelectedSlot();
-		//?}
+		int selectedSlot = ThrownWeaponManager.getSelectedSlot(owner);
 		ItemStack heldItem = inventory.getItem(selectedSlot);
 		ItemStack weapon = itemStack;
 		inventory.setItem(selectedSlot, weapon);
@@ -311,6 +315,11 @@ public class ThrownWeapon {
 		}
 
 		ModifiableSound.FINALLIFE_ABILITY_THROWABLE_WEAPON_HIT.playWithSource(display, SoundSource.PLAYERS, 1.0F, 1.0F);
+
+		if (!discarded && (hurt || blockedByShield)) {
+			ThrownWeaponManager.damageWeapon(owner, itemStack, isAxe ? 2 : 1, level, position);
+			if (itemStack.isEmpty()) discardWeapon();
+		}
 		if (blockedByShield) return HitOutcome.BLOCKED;
 		return hurt ? HitOutcome.HIT : HitOutcome.FAILED;
 	}
@@ -359,6 +368,7 @@ public class ThrownWeapon {
 	private void startReturning(double velocityScale) {
 		returning = true;
 		velocity = velocity.scale(velocityScale);
+		returnVelocity = velocity;
 	}
 
 	private void updateItemDisplay() {
@@ -400,6 +410,7 @@ public class ThrownWeapon {
 		if (!itemStack.isEmpty()) {
 			ItemStack returned = itemStack.copy();
 			itemStack = ItemStack.EMPTY;
+			ThrownWeaponManager.startCooldown(owner, returned);
 			if (owner.getItemInHand(hand).isEmpty()) {
 				owner.setItemInHand(hand, returned);
 			}

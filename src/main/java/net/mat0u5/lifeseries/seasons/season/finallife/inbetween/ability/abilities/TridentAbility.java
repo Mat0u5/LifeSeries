@@ -28,7 +28,6 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -204,11 +203,7 @@ public class TridentAbility extends Ability {
 		int take = (int) usedHunger - lastThrowTotalUsedHunger;
 		if (take <= 0) return;
 		lastThrowTotalUsedHunger += take;
-		if (!player.getAbilities().invulnerable) {
-			FoodData food = player.getFoodData();
-			food.setFoodLevel(Math.max(food.getFoodLevel() - take, 0));
-			food.setSaturation(Math.min(food.getSaturationLevel(), food.getFoodLevel()));
-		}
+		ChargeAbility.takeHunger(player, take);
 	}
 
 	private void snapLead(ServerPlayer player) {

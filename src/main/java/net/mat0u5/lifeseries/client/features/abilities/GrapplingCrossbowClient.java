@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.matlib.client.render.RenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -55,6 +56,7 @@ public class GrapplingCrossbowClient {
 			isSwinging = false;
 			return;
 		}
+		if (!ChargeAbility.hasEnoughFood(player)) return; // The server removes the hook
 		isSwinging = true;
 		ropeLength = ropeOrigin(player).distanceTo(hook.position());
 		player.setDeltaMovement(player.getDeltaMovement().add(player.getLookAngle().scale(START_BOOST)));

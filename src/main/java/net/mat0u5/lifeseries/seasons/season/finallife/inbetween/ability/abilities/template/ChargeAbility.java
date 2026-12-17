@@ -123,6 +123,13 @@ public abstract class ChargeAbility extends Ability {
 		food.setSaturation(Math.min(saturation - usedSaturation, food.getFoodLevel()));
 	}
 
+	public static void takeHunger(ServerPlayer player, int hunger) {
+		if (hunger <= 0 || player.getAbilities().invulnerable) return;
+		FoodData food = player.getFoodData();
+		food.setFoodLevel(Math.max(food.getFoodLevel() - hunger, 0));
+		food.setSaturation(Math.min(food.getSaturationLevel(), food.getFoodLevel()));
+	}
+
 	protected static void playSound(ServerPlayer player, ModifiableSound sound) {
 		sound.playFromWorld(player.level(), player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 1, 1);
 	}

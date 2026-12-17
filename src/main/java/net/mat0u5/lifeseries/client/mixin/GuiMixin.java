@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
@@ -162,6 +163,7 @@ public class GuiMixin {
     private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, Player player, ItemStack stack, int seed, CallbackInfo ci) {
     //?}
         AbilityChargesClient.renderCrossbowCharges(guiGraphics, x, y, player, stack);
+        ThrowWeaponsClient.renderCooldown(guiGraphics, x, y, player, stack);
     }
 
     //? if <= 1.20.5 {

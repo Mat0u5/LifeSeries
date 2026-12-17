@@ -40,7 +40,7 @@ public class AirJumpAbility extends ChargeAbility {
 	// Triggered via packet sent from client
 	public void airJump(ServerPlayer player) {
 		if (!useCharge(player)) return;
-		playSound(player, ModifiableSound.FINALLIFE_AIR_JUMP);
+		playSound(player, ModifiableSound.FINALLIFE_AIR_JUMP, 0.25f, 1);
 		player.resetFallDistance();
 		airJumped = true;
 		ticksOnGround = 0;
