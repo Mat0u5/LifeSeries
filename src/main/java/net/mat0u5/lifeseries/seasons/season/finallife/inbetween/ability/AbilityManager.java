@@ -378,6 +378,34 @@ public class AbilityManager {
 		return null;
 	}
 
+	public static SummonAbility.SummonType pickSummonType() {
+		List<SummonAbility.SummonType> types = Arrays.asList(SummonAbility.SummonType.values());
+		Collections.shuffle(types);
+
+		SummonAbility.SummonType leastUsed = null;
+		int leastUses = 0;
+		for (SummonAbility.SummonType type : types) {
+			int uses = countSummonType(type);
+			if (leastUsed == null || uses < leastUses) {
+				leastUsed = type;
+				leastUses = uses;
+			}
+		}
+		return leastUsed;
+	}
+
+	private static int countSummonType(SummonAbility.SummonType type) {
+		int count = 0;
+		for (List<Ability> list : abilities.values()) {
+			for (Ability ability : list) {
+				if (ability instanceof SummonAbility summonAbility && summonAbility.getType() == type) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
 	public static void resetPlayerMaxHealth(ServerPlayer player) {
 		UUID healthOwner = SubInManager.subOrSubout(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()));
 		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get() + permanentHearts.getOrDefault(healthOwner, 0) * 2;
@@ -407,7 +435,7 @@ public class AbilityManager {
 			for (Ability ability : getActiveAbilities(player)) {
 				String extraInfo = "";
 				if (ability instanceof SummonAbility summonAbility) {
-					extraInfo = summonAbility.getSoulmateInfoForPacket();
+					extraInfo = summonAbility.getInfoForPacket();
 				}
 				abilities.add(ability.ability().name() + ";" + ability.getHeartsChange() + ";" + ability.getTriggerSlot() + ";" + extraInfo);
 			}

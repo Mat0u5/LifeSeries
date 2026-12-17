@@ -25,7 +25,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
@@ -199,7 +198,7 @@ public class FinalLife extends Season {
 	public EventResult onPrePlayerDamage(ServerPlayer player, DamageSource source, float amount) {
 		EventResult res = InBetweenManager.onPrePlayerDamage(player, source);
 		if (!res.isPass()) return res;
-		if (player.hasPose(Pose.EMERGING) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return EventResult.DENY; //Disable damaging entities that are emerging from the ground
+		if (SummonAbility.isBeingSummoned(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return EventResult.DENY; //Disable damaging players that are being summoned
 		if (AbilityManager.preventDamage(player, source, amount)) return EventResult.DENY;
 		return super.onPrePlayerDamage(player, source, amount);
 	}

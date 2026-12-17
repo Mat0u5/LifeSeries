@@ -27,6 +27,8 @@ const float LS_LIGHT_STEP = 0.035;
 const int LS_GLASS_SAMPLES = 16;
 const float LS_GLASS_DISPERSION = 0.035;
 const float LS_GLASS_BLUR = 0.004;
+const int LS_SUN_SAMPLES = 32;
+const float LS_SUN_BLUR = 0.018;
 
 float lsHash(vec2 p) {
     uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
@@ -146,7 +148,30 @@ vec3 lsGlass(vec2 uv, vec3 clear, float strength, float time, float aspect) {
     return mix(clear, color, smoothstep(0.0, 0.2, mask));
 }
 
+vec3 lsSunEffect(vec2 uv, float white, float strength, float blur, float sunHeight, float aspect) {
+    vec2 centerd = lsCentered(uv, aspect);
+    float radius = lsRadius(centerd, aspect);
+    float spread = LS_SUN_BLUR * max(blur, strength * smoothstep(0.35, 1.0, radius));
+    vec3 color = vec3(0.0);
+    for (int i = 0; i < LS_SUN_SAMPLES; i++) {
+        float angle = float(i) * 2.3999632;
+        vec2 offset = vec2(cos(angle) / aspect, sin(angle)) * spread * sqrt(float(i) / float(LS_SUN_SAMPLES));
+        color += texture(Sampler0, clamp(uv + offset, vec2(0.001), vec2(0.999))).rgb;
+    }
+    color /= float(LS_SUN_SAMPLES);
+    float sky = smoothstep(0.55, 0.9, color.b);
+    float sunDistance = length(centerd - vec2(0.0, sunHeight));
+    float glow = 1.0 - smoothstep(0.5, 0.75, sunDistance) + 0.25 * (1.0 - smoothstep(0.6, 1.5, sunDistance));
+    color = mix(color, dot(color, vec3(0.299, 0.587, 0.114)) * vec3(1.54, 1.33, 0.93), 0.4 * strength);
+    color = mix(color, vec3(1.0), clamp(glow, 0.0, 1.0) * mix(0.15, 1.0, sky) * strength);
+    return mix(color, vec3(1.0 - 0.72 * smoothstep(0.42, 0.92, radius)), white);
+}
+
 void main() {
+    if (extra.y < 0.0) {
+        fragColor = vec4(lsSunEffect(screenUv, params.r, params.g, params.b, extra.x, -extra.y), 1.0);
+        return;
+    }
     float blur = params.g;
     float dashBlur = params.r;
     float swallow = params.b;

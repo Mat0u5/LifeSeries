@@ -211,6 +211,8 @@ public enum ModifiableSound {
 	,FINALLIFE_DASH(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
 	//~}
 	,FINALLIFE_ABILITY_SUMMON(Seasons.FINAL_LIFE, SoundEvents.WARDEN_EMERGE)
+	,FINALLIFE_ABILITY_SUMMON_SUN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_summon_sun"))
+	,FINALLIFE_ABILITY_SUMMON_CHERRY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_summon_cherry"))
 	,FINALLIFE_SNAIL_PROTECT_BLOCK(Seasons.FINAL_LIFE, SoundEvents.SHIELD_BLOCK)
 	,FINALLIFE_SNAIL_PROTECT_HIT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_ATTACK_KNOCKBACK)
 	,FINALLIFE_SNAIL_PROTECT_RETURN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)

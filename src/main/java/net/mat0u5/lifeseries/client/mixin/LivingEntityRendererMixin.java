@@ -20,7 +20,7 @@ public abstract class LivingEntityRendererMixin {
 	//? if <= 1.21 {
 	/*@Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("RETURN"), cancellable = true)
 	private void healthVisionHiddenName(LivingEntity entity, CallbackInfoReturnable<Boolean> cir) {
-		if (SummonClient.isEmergingPlayer(entity)) {
+		if (SummonClient.isBeingSummoned(entity)) {
 			cir.setReturnValue(false);
 			return;
 		}

@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
 import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
 import com.mojang.blaze3d.platform.Window;
@@ -68,10 +69,14 @@ public class ClientRenderer {
     private static void renderAbilityScreenEffects(GuiGraphicsExtractor graphics) {
         float dashBlur = DashClient.currentBlur();
         float glass = InvisibilityClient.getGlassEffectStrength();
-        if (dashBlur <= 0 && glass <= 0) return;
+        if (dashBlur <= 0 && glass <= 0 && !SummonClient.isSunEffectActive()) return;
         if (!InBetweenShaders.screenAvailable()) return;
         Window currentWindow = Minecraft.getInstance().getWindow();
         float aspect = (float) currentWindow.getWidth() /Math.max(1, currentWindow.getHeight());
+        if (SummonClient.isSunEffectActive()) {
+            InBetweenShaders.drawScreen(graphics, SummonClient.getSunEffectColor(), SummonClient.getSunHeight(), -aspect);
+            return;
+        }
         int alpha = 255 - Math.round(glass*254);
         InBetweenShaders.drawScreen(graphics, (alpha << 24) | (Math.round(dashBlur * 255) << 16), InvisibilityClient.getGlassTime(), aspect);
     }

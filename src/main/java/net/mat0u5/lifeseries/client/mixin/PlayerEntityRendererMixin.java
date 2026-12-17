@@ -210,7 +210,7 @@ public abstract class PlayerEntityRendererMixin {
     private void healthVision(Avatar entity, AvatarRenderState state, float partialTick, CallbackInfo ci) {
     //?}
     //? if >= 1.21.2 {
-        if (SummonClient.isEmergingPlayer(entity)) {
+        if (SummonClient.isBeingSummoned(entity)) {
             state.nameTag = null;
             state.scoreText = null;
             return;

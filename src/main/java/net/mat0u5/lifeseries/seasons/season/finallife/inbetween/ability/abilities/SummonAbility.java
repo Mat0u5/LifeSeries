@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.events.Events;
+import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
@@ -18,15 +19,20 @@ import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -41,6 +47,29 @@ public class SummonAbility extends Ability {
 	private static final int EMERGE_TICKS = 134; //Same as warden
 	private static final int DIGGING_PARTICLES_TICKS = 90;
 
+	private static final int SUN_MIDDAY = 6000;
+	private static final int SUN_TIME_WINDOW = 500; // ticks before and after middday
+	private static final int SUN_FALL_HEIGHT = 246;
+	private static final double SUN_SOUND_TRIGGER_HEIGHT = 211;
+	private static final int SUN_MAX_FALL_TICKS = 200;
+	private static final int SUN_WATCH_DISTANCE = 10;
+
+	private static final int CHERRY_TICKS = 420;
+
+	public enum SummonType {
+		WARDEN(Pose.EMERGING),
+		SUN(Pose.ROARING),
+		CHERRY(Pose.DIGGING);
+
+		public final Pose pose;
+
+		SummonType(Pose pose) {
+			this.pose = pose;
+		}
+	}
+
+	@Nullable
+	private SummonType type;
 	@Nullable
 	private UUID soulmateUUID;
 	private boolean summoned;
@@ -55,6 +84,9 @@ public class SummonAbility extends Ability {
 
 	@Override
 	public void saveExtraData(JsonObject json) {
+		if (type != null) {
+			json.addProperty("summon_type", type.name());
+		}
 		if (soulmateUUID != null) {
 			json.addProperty("soulmate", soulmateUUID.toString());
 			json.addProperty("summoned", summoned);
@@ -63,6 +95,9 @@ public class SummonAbility extends Ability {
 
 	@Override
 	public void loadExtraData(JsonObject json) {
+		if (json.has("summon_type")) {
+			type = SummonType.valueOf(json.get("summon_type").getAsString());
+		}
 		if (json.has("soulmate")) {
 			soulmateUUID = UUID.fromString(json.get("soulmate").getAsString());
 			summoned = !json.has("summoned") || json.get("summoned").getAsBoolean();
@@ -119,6 +154,15 @@ public class SummonAbility extends Ability {
 	}
 
 	@Override
+	public void onStart() {
+		super.onStart();
+		if (type == null) {
+			type = AbilityManager.pickSummonType();
+			AbilityManager.saveStoredAbilities();
+		}
+	}
+
+	@Override
 	public void onEnd() {
 		super.onEnd();
 		lastHealth = -1;
@@ -148,6 +192,11 @@ public class SummonAbility extends Ability {
 			PlayerUtils.displayMessageToPlayer(player, message, 80);
 			return;
 		}
+		ModifiableText sunError = type == SummonType.SUN ? getPossibleSunError(player) : null;
+		if (sunError != null) {
+			PlayerUtils.displayMessageToPlayer(player, sunError.get(), 80);
+			return;
+		}
 
 		soulmateUUID = SubInManager.subOrSubout(soulmate.getUUID());
 		summoned = true;
@@ -171,26 +220,95 @@ public class SummonAbility extends Ability {
 		InBetweenFileSync.checkPlayerMemories(soulmate);
 
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
-		LevelUtils.teleport(soulmate, level, LevelUtils.getCloseBlockPos(level, player.blockPosition(), 3, 2, true));
+		int height = type == SummonType.SUN ? SUN_FALL_HEIGHT : 0;
+		int distance = type == SummonType.SUN ? 2 : 3;
+		LevelUtils.teleport(soulmate, level, LevelUtils.getCloseBlockPos(level, player.blockPosition(), distance, 2, true).above(height));
 		soulmate.setGameMode(GameType.SURVIVAL);
-		soulmate.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition());
-		emergeFromGround(soulmate, level);
+		soulmate.lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition().add(0, height, 0));
+		soulmate.setPose(type.pose);
+		switch (type) {
+			case WARDEN -> emergeFromGround(soulmate, level);
+			case SUN -> fallFromSun(soulmate, player, level);
+			case CHERRY -> appearInPetals(soulmate, level);
+		}
+	}
+
+	@Nullable
+	private static ModifiableText getPossibleSunError(ServerPlayer player) {
+		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
+		if (level.dimension() != Level.OVERWORLD) return ModifiableText.FINALLIFE_ABILITIES_SUMMON_SUN_PLACE;
+		BlockPos center = player.blockPosition();
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-2, 0, -2), center.offset(2, 0, 2))) {
+			if (Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - center.getY()) > 1) {
+				return ModifiableText.FINALLIFE_ABILITIES_SUMMON_SUN_PLACE;
+			}
+		}
+		//? if <= 1.21.11 {
+		/*long dayTime = level.getDayTime() % 24000L;
+		*///?} else {
+		long dayTime = level.getOverworldClockTime() % 24000L;
+		//?}
+		if (dayTime < SUN_MIDDAY - SUN_TIME_WINDOW) return ModifiableText.FINALLIFE_ABILITIES_SUMMON_SUN_EARLY;
+		if (dayTime > SUN_MIDDAY + SUN_TIME_WINDOW) return ModifiableText.FINALLIFE_ABILITIES_SUMMON_SUN_LATE;
+		return null;
+	}
+
+	private static void fallFromSun(ServerPlayer player, ServerPlayer summoner, ServerLevel level) {
+		List<ServerPlayer> watching = level.players().stream().filter(other -> other == player || other.distanceTo(summoner) <= SUN_WATCH_DISTANCE).toList();
+		SimplePackets.SUMMON_SUN.sendToClient(player.getId(), watching);
+		waitForSunSound(PlayerReference.of(player), watching, player.getY() - SUN_FALL_HEIGHT + SUN_SOUND_TRIGGER_HEIGHT, SUN_MAX_FALL_TICKS);
+	}
+
+	private static void waitForSunSound(PlayerReference ref, List<ServerPlayer> watching, double soundY, int ticksLeft) {
+		ServerPlayer player = ref.get();
+		if (!isBeingSummoned(player)) return;
+		if (player.getY() <= soundY || ticksLeft <= 0) {
+			SimplePackets.SUMMON_SUN.sendToClient(player.getId(), watching);
+			ModifiableSound.FINALLIFE_ABILITY_SUMMON_SUN.play(watching);
+			checkLanding(ref, SUN_MAX_FALL_TICKS);
+			return;
+		}
+		TaskScheduler.scheduleTask(1, () -> waitForSunSound(ref, watching, soundY, ticksLeft - 1));
+	}
+
+	private static void checkLanding(PlayerReference ref, int ticksLeft) {
+		ServerPlayer player = ref.get();
+		if (!isBeingSummoned(player)) return;
+		if (player.onGround() || player.isInWater() || ticksLeft <= 0) {
+			finishSummon(ref);
+			return;
+		}
+		TaskScheduler.scheduleTask(1, () -> checkLanding(ref, ticksLeft - 1));
+	}
+
+	private static void appearInPetals(ServerPlayer player, ServerLevel level) {
+		ModifiableSound.FINALLIFE_ABILITY_SUMMON_CHERRY.playFromWorld(level, player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 5, 1);
+		PlayerReference ref = PlayerReference.of(player);
+		TaskScheduler.scheduleTask(CHERRY_TICKS, () -> finishSummon(ref));
 	}
 
 	private static void emergeFromGround(ServerPlayer player, ServerLevel level) {
-		player.setPose(Pose.EMERGING);
 		ModifiableSound.FINALLIFE_ABILITY_SUMMON.playFromWorld(level, player.getX(), player.getY(), player.getZ(), SoundSource.PLAYERS, 5, 1);
 		PlayerReference ref = PlayerReference.of(player);
 		for (int i = 0; i < DIGGING_PARTICLES_TICKS; i++) {
 			TaskScheduler.scheduleTask(i, () -> spawnDiggingParticles(ref.get()));
 		}
-		TaskScheduler.scheduleTask(EMERGE_TICKS, () -> {
-			ServerPlayer emerged = ref.get();
-			if (emerged != null && emerged.hasPose(Pose.EMERGING)) {
-				emerged.setPose(Pose.STANDING);
-				PlayerUtils.broadcastMessage(ModifiableText.FINALLIFE_ABILITIES_SUMMON_MESSAGE_JOIN.get(emerged.getDisplayName()));
-			}
-		});
+		TaskScheduler.scheduleTask(EMERGE_TICKS, () -> finishSummon(ref));
+	}
+
+	private static void finishSummon(PlayerReference ref) {
+		ServerPlayer player = ref.get();
+		if (!isBeingSummoned(player)) return;
+		player.setPose(Pose.STANDING);
+		PlayerUtils.broadcastMessage(ModifiableText.FINALLIFE_ABILITIES_SUMMON_MESSAGE_JOIN.get(player.getDisplayName()));
+	}
+
+	public static boolean isBeingSummoned(@Nullable Entity entity) {
+		if (!(entity instanceof Player)) return false;
+		for (SummonType type : SummonType.values()) {
+			if (entity.hasPose(type.pose)) return true;
+		}
+		return false;
 	}
 
 	private static void spawnDiggingParticles(ServerPlayer player) {
@@ -203,10 +321,15 @@ public class SummonAbility extends Ability {
 		return player != null && player.isAlive() && !player.isSpectator();
 	}
 
-	// uuid;username
-	public String getSoulmateInfoForPacket() {
-		if (soulmateUUID == null) return "";
-		return getSoulmateUUID() + ";" + SubInManager.getNameFromUUID(soulmateUUID);
+	// type;uuid;username
+	public String getInfoForPacket() {
+		if (soulmateUUID == null) return String.valueOf(type);
+		return type + ";" + getSoulmateUUID() + ";" + SubInManager.getNameFromUUID(soulmateUUID);
+	}
+
+	@Nullable
+	public SummonType getType() {
+		return type;
 	}
 
 	@Nullable

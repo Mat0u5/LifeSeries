@@ -10,6 +10,7 @@ import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.matlib.client.render.RenderUtils;
 import net.minecraft.ChatFormatting;
@@ -113,6 +114,9 @@ public class AbilitiesClient {
 		else if (ability == Abilities.SUMMON) {
 			showMoreDetailsText = false;
 			infoText.append("§7Press ").append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon ???.");
+			if (activeAbilities.stream().anyMatch(active -> active.extraInfo().startsWith(SummonAbility.SummonType.SUN.name()))) {
+				infoText.append("§7 Make sure it's midday and you are in open air.");
+			}
 		}
 		else if (ability == Abilities.SMOKE_SCREEN) {
 			showMoreDetailsText = false;
@@ -153,7 +157,7 @@ public class AbilitiesClient {
 
 	public static void onPressTriggerAbility(int slot) {
 		Player player = Minecraft.getInstance().player;
-		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE) || player == null || InBetweenManager.isInInBetween(player)) return;
+		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE) || player == null || InBetweenManager.isInInBetween(player) || SummonClient.isMovementLocked()) return;
 		for (ActiveAbility activeAbility : activeAbilities) {
 			if (activeAbility.triggerSlot() == slot) {
 				SimplePackets.TRIGGER_ABILITY.sendToServer(slot);
@@ -229,6 +233,7 @@ public class AbilitiesClient {
 		SmokeScreenClient.reset();
 		ThrowEndCrystalsClient.reset();
 		ThrowWeaponsClient.reset();
+		SummonClient.reset();
 	}
 
 	// textures/gui/menu/heart_texture/hearts_<hearts>.png, null when theres none

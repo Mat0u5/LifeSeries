@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.features;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.seasons.season.wildlife.morph.MorphComponent;
 import net.mat0u5.lifeseries.seasons.season.wildlife.morph.MorphManager;
@@ -21,7 +22,7 @@ public class EntityRenderModifier {
 		ClientEntityRenderEvents.SHOULD_RENDER.register((entity, frustum, camX, camY, camZ) -> {
 			if (LifeSeries.modFullyDisabled()) return EventResult.PASS;
 			if (entity instanceof Player playerEntity) {
-				if (InvisibilityClient.getAlpha(playerEntity) <= 0) {
+				if (InvisibilityClient.getAlpha(playerEntity) <= 0 || SummonClient.getMaterializeProgress(playerEntity) <= 0) {
 					return EventResult.DENY;
 				}
 

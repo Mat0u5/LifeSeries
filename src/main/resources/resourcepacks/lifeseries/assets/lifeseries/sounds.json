@@ -424,6 +424,22 @@
             "lifeseries:finallife/ravager_normal"
         ]
     },
+    "finallife_summon_sun": {
+        "sounds": [
+            {
+                "name": "lifeseries:finallife/summon/sky_intro",
+                "stream": true
+            }
+        ]
+    },
+    "finallife_summon_cherry": {
+        "sounds": [
+            {
+                "name": "lifeseries:finallife/summon/petals_intro",
+                "stream": true
+            }
+        ]
+    },
     "finallife_inbetween_enter": {
         "sounds": [
             "lifeseries:finallife/inbetween/inbetween_enter"

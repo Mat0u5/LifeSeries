@@ -135,13 +135,18 @@ public abstract class PlayerMixin implements IPlayerUsername {
     *///?}
 
     @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
-    private void keepEmergingPose(CallbackInfo ci) {
-        if (((Player) (Object) this).hasPose(Pose.EMERGING)) ci.cancel();
+    private void keepPose(CallbackInfo ci) {
+        if (SummonAbility.isBeingSummoned((Player) (Object) this)) ci.cancel();
+    }
+
+    @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
+    private void noDamageLanding(CallbackInfoReturnable<Boolean> cir) {
+        if (SummonAbility.isBeingSummoned((Player) (Object) this)) cir.setReturnValue(false);
     }
 
     @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
-    private void immobileWhileEmerging(CallbackInfoReturnable<Boolean> cir) {
-        if (((Player) (Object) this).hasPose(Pose.EMERGING)) cir.setReturnValue(true);
+    private void makeImmpbile(CallbackInfoReturnable<Boolean> cir) {
+        if (SummonAbility.isBeingSummoned((Player) (Object) this)) cir.setReturnValue(true);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

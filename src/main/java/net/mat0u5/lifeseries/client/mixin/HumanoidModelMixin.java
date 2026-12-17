@@ -35,7 +35,7 @@ public class HumanoidModelMixin {
 		if (ls$wasEmerging) {
 			List.of(model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg).forEach(ModelPart::resetPose);
 		}
-		ls$wasEmerging = SummonClient.isEmergingPlayer(entity);
+		ls$wasEmerging = SummonClient.isBeingSummoned(entity);
 	}
 
 	@Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
@@ -43,8 +43,9 @@ public class HumanoidModelMixin {
 		TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
 		ThrowEndCrystalsClient.poseHoldingArms((HumanoidModel<?>) (Object) this, entity);
 		ThrowWeaponsClient.posePullingArm((HumanoidModel<?>) (Object) this, entity);
+		SummonClient.modelProgress = SummonClient.getMaterializeProgress(entity);
 		if (age == 0) return;
-		if (SummonClient.isEmergingPlayer(entity)) {
+		if (SummonClient.isBeingSummoned(entity)) {
 			SummonClient.animateEntity((HumanoidModel<?>) (Object) this, entity);
 		}
 	}
@@ -52,12 +53,13 @@ public class HumanoidModelMixin {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
 	private void emergeAnimation(HumanoidRenderState state, CallbackInfo ci) {
 		if (!(state instanceof IEntityRenderState accessor)) return;
+		SummonClient.modelProgress = SummonClient.getMaterializeProgress(accessor.ml$getEntity());
 		if (accessor.ml$getEntity() instanceof LivingEntity entity) {
 			TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
 			ThrowEndCrystalsClient.poseHoldingArms((HumanoidModel<?>) (Object) this, entity);
 			ThrowWeaponsClient.posePullingArm((HumanoidModel<?>) (Object) this, entity);
 		}
-		if (!SummonClient.isEmergingPlayer(accessor.ml$getEntity())) return;
+		if (!SummonClient.isBeingSummoned(accessor.ml$getEntity())) return;
 		SummonClient.animateEntity((HumanoidModel<?>) (Object) this, accessor.ml$getEntity());
 	}
 	//?}

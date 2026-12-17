@@ -316,12 +316,12 @@ public class AbilitiesScreen extends Screen {
 			if (additionalDescription.contains("{}")) { // TODO might need to be changed
 				additionalDescription = TextUtils.formatString(additionalDescription, AbilitiesClient.getTriggerKeyName(ability).getString());
 			}
-			String[] summoned = activeAbility.extraInfo().split(";", 2);
-			if (summoned.length == 2) {
-				title = "Summon " + summoned[1];
-				descriptionText = "Summon " + summoned[1] + "! Your health bars are soulbound together.";
+			String[] summoned = activeAbility.extraInfo().split(";", 3);
+			if (summoned.length == 3) {
+				title = "Summon " + summoned[2];
+				descriptionText = "Summon " + summoned[2] + "! Your health bars are soulbound together.";
 				additionalDescription = "• Can only be used once.\n\n" + additionalDescription;
-				summonedPlayer = minecraft.getConnection().getPlayerInfo(UUID.fromString(summoned[0]));
+				summonedPlayer = minecraft.getConnection().getPlayerInfo(UUID.fromString(summoned[1]));
 			}
 			icon = ability.icon();
 			item = icon.itemStack();

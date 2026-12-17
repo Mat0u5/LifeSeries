@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.gui.EmptySleepScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.NewQuizScreen;
@@ -83,6 +84,10 @@ public class ItemInHandLayerMixin {
     //?}
         //? if >= 1.21.2
         if (!(state instanceof IEntityRenderState accessor) || !(accessor.ml$getEntity() instanceof LivingEntity entity)) return;
+        if (SummonClient.hidesItems(entity)) {
+            ci.cancel();
+            return;
+        }
         if (!TridentClient.isSpinningWithHand(entity, arm == entity.getMainArm())) return;
 
         ci.cancel();

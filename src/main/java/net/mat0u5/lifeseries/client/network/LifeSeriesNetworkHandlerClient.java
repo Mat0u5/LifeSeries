@@ -13,6 +13,7 @@ import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.abilities.SnailProtectClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.utils.ClientSeasonChanger;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
@@ -118,6 +119,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
         SimplePackets.TRIDENT_LEADS.setClientReceive(payload -> TridentClient.onLeadsPayload(payload.value()));
         SimplePackets.THROW_WEAPON_COOLDOWN.setClientReceive(payload -> ThrowWeaponsClient.onCooldownPayload(payload.value()));
         SimplePackets.DASH_GHOSTS.setClientReceive(payload -> DashClient.onDashGhostsPayload(payload.number()));
+        SimplePackets.SUMMON_SUN.setClientReceive(payload -> SummonClient.onSunPayload(payload.number()));
         SimplePackets.SHOULDER_SNAILS_INFO.setClientReceive(payload -> SnailProtectClient.onShoulderSnailsPayload(payload.value()));
         SimplePackets.NICELIFE_LIVE_VOTING.setClientReceive(payload -> {
             LifeSeriesClient.liveVoting.clear();
