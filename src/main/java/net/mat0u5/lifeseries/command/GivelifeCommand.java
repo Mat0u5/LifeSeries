@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLife;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
@@ -81,6 +82,11 @@ public class GivelifeCommand extends CustomCommand {
         }
         if (target == self) {
             sendCommandFailure(source, ModifiableText.GIVELIFE_ERROR_SELF.get());
+            return -1;
+        }
+
+        if (SummonAbility.shouldShareLives(self, target)) {
+            sendCommandFailure(source, ModifiableText.GIVELIFE_ERROR_SOULMATE.get());
             return -1;
         }
 

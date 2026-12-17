@@ -12,6 +12,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
+import net.mat0u5.lifeseries.seasons.subin.SubInManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.other.TextUtils;
 import net.minecraft.commands.CommandSourceStack;
@@ -114,7 +115,7 @@ public class FinalLifeCommands extends CustomCommand {
 										)
 										.then(literal("remove")
 												.then(argument("player", stringArg())
-														.suggests(suggestList(() -> SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw).toList()))
+														.suggests(suggestList(() -> SummonAbility.waitingPlayers.stream().map(SubInManager::getNameFromUUID).toList()))
 														.executes(context -> removeWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
 												)
 										)
@@ -308,7 +309,7 @@ public class FinalLifeCommands extends CustomCommand {
 
 	@Nullable
 	private static UUID parsePlayer(CommandSourceStack source, String name) {
-		UUID uuid = PlayerUtils.getUUIDFromNameOrUUID(name);
+		UUID uuid = SubInManager.getUUIDFromNameOrUUID(name);
 		if (uuid == null) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_UNKNOWN.get(name));
 		}
@@ -320,7 +321,7 @@ public class FinalLifeCommands extends CustomCommand {
 		UUID uuid = parsePlayer(source, name);
 		if (uuid == null) return -1;
 
-		if (SummonAbility.waitingPlayers.contains(uuid) || SummonAbility.isSummoned(uuid)) {
+		if (SummonAbility.waitingPlayers.contains(uuid) || SummonAbility.isSummoned(SubInManager.subOrSubout(uuid))) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD_ALREADY.get(name));
 			return -1;
 		}
@@ -350,7 +351,7 @@ public class FinalLifeCommands extends CustomCommand {
 			return -1;
 		}
 
-		List<String> names = SummonAbility.waitingPlayers.stream().map(PlayerUtils::getNameFromUUIDOrRaw).toList();
+		List<String> names = SummonAbility.waitingPlayers.stream().map(SubInManager::getNameFromUUID).toList();
 		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_LIST.get(String.join(", ", names)));
 		return 1;
 	}

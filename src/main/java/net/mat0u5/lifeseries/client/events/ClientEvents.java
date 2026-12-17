@@ -128,6 +128,7 @@ public class ClientEvents {
     public static void onClientTickStart(LocalPlayer player) {
         if (LifeSeries.modDisabled()) return;
         if (player != null) {
+            clearGroundJumpBoost(player);
             sendPackets(player);
             DashClient.applyMotion(player);
             GrapplingCrossbowClient.onTickHookMotion(player);
@@ -300,6 +301,12 @@ public class ClientEvents {
         player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.MASTER, 0.25f, 1f, false);
         //?}
         SimplePackets.TRIPLE_JUMP.sendToServer(true);
+    }
+
+    private static void clearGroundJumpBoost(LocalPlayer player) {
+        if (LifeSeriesClient.tripleJumpActive && player.onGround() && hasTripleJumpEffect(player)) {
+            player.removeEffectNoUpdate(MobEffects.JUMP_BOOST);
+        }
     }
 
     private static boolean hasTripleJumpEffect(LocalPlayer player) {

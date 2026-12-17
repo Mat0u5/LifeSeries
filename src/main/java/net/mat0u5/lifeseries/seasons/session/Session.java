@@ -17,10 +17,13 @@ import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.utils.other.Time;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
@@ -440,10 +443,12 @@ public class Session {
         activeActions = remaining;
     }
 
-    private Map<UUID, Vec3> lastNonBorderPositions = new HashMap<>();
+    private record DimensionPosition(ResourceKey<Level> dimension, Vec3 pos) {}
+    private Map<UUID, DimensionPosition> lastNonBorderPositions = new HashMap<>();
     public boolean checkPlayerPosition(ServerPlayer player) {
         if (!WORLDBORDER_OUTSIDE_TELEPORT.get()) return false;
-        WorldBorder border = ((IPlayer) player).ls$getServerLevel().getWorldBorder();
+        ServerLevel level = ((IPlayer) player).ls$getServerLevel();
+        WorldBorder border = level.getWorldBorder();
         double playerSize = player.getBoundingBox().getXsize()/2;
         double minX = Math.floor(border.getMinX()) + playerSize;
         double maxX = Math.ceil(border.getMaxX()) - playerSize;
@@ -456,8 +461,9 @@ public class Session {
         UUID uuid = player.getUUID();
 
         if (playerX < minX || playerX > maxX || playerZ < minZ || playerZ > maxZ) {
-            if (lastNonBorderPositions.containsKey(uuid)) {
-                Vec3 pos = lastNonBorderPositions.get(uuid);
+            DimensionPosition last = lastNonBorderPositions.get(uuid);
+            if (last != null && last.dimension() == level.dimension()) {
+                Vec3 pos = last.pos();
                 if (!(pos.x < minX || pos.x > maxX || pos.z < minZ || pos.z > maxZ)) {
                     PlayerUtils.teleport(player, pos);
                     return true;
@@ -472,7 +478,7 @@ public class Session {
             PlayerUtils.teleport(player, clampedX, player.getY(), clampedZ);
             return true;
         }
-        lastNonBorderPositions.put(uuid, player.position());
+        lastNonBorderPositions.put(uuid, new DimensionPosition(level.dimension(), player.position()));
         return false;
     }
 

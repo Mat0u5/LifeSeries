@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
 import com.google.gson.JsonObject;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
+import net.mat0u5.lifeseries.seasons.subin.SubInManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.utils.other.IntegerRange;
 import net.minecraft.ChatFormatting;
@@ -13,7 +14,7 @@ import java.util.UUID;
 
 public abstract class Ability {
 	public static final int TRIGGER_KEYBIND_SLOTS = 5;
-	private UUID playerUUID;
+	private UUID ownerUUID;
 	private final Abilities ability;
 	private int heartsChange;
 	private boolean forced; // Given by default, e.g. boogeyman
@@ -56,12 +57,8 @@ public abstract class Ability {
 		this.heartsChange = this.ability.getHearts();
 	}
 
-	public void bindPlayer(ServerPlayer player) {
-		bindPlayer(player.getUUID());
-	}
-
-	public void bindPlayer(UUID playerUUID) {
-		this.playerUUID = playerUUID;
+	public void bindOwner(UUID ownerUUID) {
+		this.ownerUUID = ownerUUID;
 	}
 
 	public void saveExtraData(JsonObject json) {
@@ -71,11 +68,11 @@ public abstract class Ability {
 	}
 
 	public UUID getPlayerUUID() {
-		return playerUUID;
+		return SubInManager.subOrSubout(ownerUUID);
 	}
 
 	public ServerPlayer getPlayer() {
-		return PlayerUtils.getPlayer(playerUUID);
+		return PlayerUtils.getPlayer(getPlayerUUID());
 	}
 
 	public Abilities ability() {

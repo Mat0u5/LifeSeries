@@ -593,6 +593,7 @@ public class DoubleLife extends Season {
                 .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SOULMATE_DAMAGE));
         soulmate.setLastHurtByMob(player);
         soulmate.setLastHurtByPlayer(player);
+        boolean invulnerable = soulmate.isInvulnerableTo(damageSource);
         soulmate.hurt(damageSource, 1000);
          *///?} else {
         DamageSource damageSource = new DamageSource( ((IPlayer) soulmate).ls$getServerLevel().registryAccess()
@@ -603,8 +604,14 @@ public class DoubleLife extends Season {
         *///?} else {
         soulmate.setLastHurtByPlayer(player, 100);
         //?}
+        boolean invulnerable = soulmate.isInvulnerableTo(((IPlayer) soulmate).ls$getServerLevel(), damageSource);
         soulmate.hurtServer(((IPlayer) soulmate).ls$getServerLevel(), damageSource, 1000);
         //?}
+        if (invulnerable && soulmate.isAlive()) {
+            soulmate.getCombatTracker().recordDamage(damageSource, soulmate.getHealth());
+            soulmate.setHealth(0);
+            soulmate.die(damageSource);
+        }
     }
 
     public void syncAllPlayers() {

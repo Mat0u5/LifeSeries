@@ -949,6 +949,12 @@ public abstract class Season {
 
     }
 
+    public void preSubIn(ServerPlayer player) {
+    }
+
+    public void postSubIn(ServerPlayer player) {
+    }
+
     public void mutedPlayersChat(ServerPlayer sender, PlayerChatMessage message) {
         OutgoingChatMessage outgoingChatMessage = OutgoingChatMessage.create(message);
         Component prefixedName = Component.literal("§7[MUTED] ").append(sender.getDisplayName());

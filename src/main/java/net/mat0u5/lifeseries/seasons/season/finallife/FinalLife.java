@@ -135,6 +135,18 @@ public class FinalLife extends Season {
 	}
 
 	@Override
+	public void preSubIn(ServerPlayer player) {
+		super.preSubIn(player);
+		AbilityManager.preSubIn(player);
+	}
+
+	@Override
+	public void postSubIn(ServerPlayer player) {
+		super.postSubIn(player);
+		AbilityManager.postSubIn(player);
+	}
+
+	@Override
 	public void switchOutOfSeason(Seasons changedTo) {
 		super.switchOutOfSeason(changedTo);
 		ScoreboardUtils.removeObjective(DEATHS_SCOREBOARD);

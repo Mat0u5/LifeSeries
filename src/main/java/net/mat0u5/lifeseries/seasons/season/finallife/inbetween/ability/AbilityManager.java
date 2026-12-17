@@ -12,6 +12,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
+import net.mat0u5.lifeseries.seasons.subin.SubInManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
@@ -30,6 +31,11 @@ public class AbilityManager {
 	public static final Map<UUID, Integer> permanentHearts = new HashMap<>();
 	private static final Map<UUID, List<Abilities>> pendingMessages = new HashMap<>();
 
+	// Sub-ins use the abilities of the player they are substituting
+	private static UUID getOwner(ServerPlayer player) {
+		return SubInManager.subOrSubout(player.getUUID());
+	}
+
 	public static void saveStoredAbilities() {
 		AbilityStorage.save(abilities);
 	}
@@ -43,8 +49,8 @@ public class AbilityManager {
 		}
 		abilities.forEach((uuid, list) -> list.forEach(ability -> {
 			assignTriggerSlot(uuid, ability); // Older saves have no slots
-			ability.bindPlayer(uuid);
-			if (PlayerUtils.getPlayer(uuid) != null && ability.ability().isEnabled()) ability.onStart();
+			ability.bindOwner(uuid);
+			if (ability.getPlayer() != null && ability.ability().isEnabled()) ability.onStart();
 		}));
 		sendUpdatePacket(PlayerUtils.getAllPlayers());
 	}
@@ -128,6 +134,17 @@ public class AbilityManager {
 		getActiveAbilities(player).forEach(Ability::onEnd);
 	}
 
+	public static void preSubIn(ServerPlayer player) {
+		getActiveAbilities(player).forEach(Ability::onEnd);
+	}
+
+	public static void postSubIn(ServerPlayer player) {
+		resetPlayerMaxHealth(player);
+		getActiveAbilities(player).forEach(Ability::onStart);
+		sendUpdatePacket(PlayerUtils.getAllPlayers());
+		Events.updatePlayerListsNextTick = true;
+	}
+
 	public static float modifyDamage(ServerPlayer player, DamageSource source, float amount) {
 		amount = ThrowEndCrystalsAbility.modifyCrystalDamage(source, amount);
 		for (Ability ability : getActiveAbilities(player)) {
@@ -176,22 +193,22 @@ public class AbilityManager {
 		if (!abilityInstance.ability().isEnabled() || hasStoredAbility(player, abilityInstance.ability())) return;
 		abilityInstance.reloadHeartsChange();
 
-		UUID uuid = player.getUUID();
-		if (!abilities.containsKey(uuid)) {
-			abilities.put(uuid, new ArrayList<>());
+		UUID owner = getOwner(player);
+		if (!abilities.containsKey(owner)) {
+			abilities.put(owner, new ArrayList<>());
 		}
-		assignTriggerSlot(uuid, abilityInstance);
-		abilities.get(uuid).add(abilityInstance);
+		assignTriggerSlot(owner, abilityInstance);
+		abilities.get(owner).add(abilityInstance);
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
 		player.heal(abilityInstance.getHeartsChange()*2);
-		abilityInstance.bindPlayer(player);
+		abilityInstance.bindOwner(owner);
 		abilityInstance.onStart();
 		sendUpdatePacket(player);
 
 		Abilities ability = abilityInstance.ability();
 		if (delayedMessage) {
-			pendingMessages.computeIfAbsent(uuid, key -> new ArrayList<>()).add(ability);
+			pendingMessages.computeIfAbsent(player.getUUID(), key -> new ArrayList<>()).add(ability);
 			schedulePendingMessages(PlayerReference.of(player), 100);
 		}
 		else {
@@ -200,18 +217,19 @@ public class AbilityManager {
 	}
 
 	public static void setForcedAbility(ServerPlayer player, Abilities ability, boolean shouldHave) {
+		UUID owner = getOwner(player);
 		Ability current = getStoredAbility(player, ability);
 		if (shouldHave && current == null) {
 			Ability abilityInstance = ability.createAbility().setForced();
-			assignTriggerSlot(player.getUUID(), abilityInstance);
-			abilities.computeIfAbsent(player.getUUID(), uuid -> new ArrayList<>()).add(abilityInstance);
-			abilityInstance.bindPlayer(player);
+			assignTriggerSlot(owner, abilityInstance);
+			abilities.computeIfAbsent(owner, uuid -> new ArrayList<>()).add(abilityInstance);
+			abilityInstance.bindOwner(owner);
 			if (ability.isEnabled()) abilityInstance.onStart();
 			sendUpdatePacket(player);
 		}
 		else if (!shouldHave && current != null && current.isForced()) {
 			if (ability.isEnabled()) current.onEnd();
-			abilities.get(player.getUUID()).remove(current);
+			abilities.get(owner).remove(current);
 			sendUpdatePacket(player);
 		}
 	}
@@ -219,8 +237,8 @@ public class AbilityManager {
 	public static void clearAbilities(ServerPlayer player) {
 		boolean hadAbilities = !getPlayerAbilities(player).isEmpty();
 		getActiveAbilities(player).forEach(Ability::onEnd);
-		abilities.put(player.getUUID(), new ArrayList<>());
-		permanentHearts.remove(player.getUUID());
+		abilities.put(getOwner(player), new ArrayList<>());
+		permanentHearts.remove(getOwner(player));
 		pendingMessages.remove(player.getUUID());
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
@@ -229,11 +247,12 @@ public class AbilityManager {
 	}
 
 	public static void removeAbilitiesKeepHearts(UUID uuid) {
-		List<Ability> currentAbilities = abilities.get(uuid);
+		UUID owner = PlayerUtils.getPlayer(uuid) == null ? uuid : SubInManager.subOrSubout(uuid);
+		List<Ability> currentAbilities = abilities.get(owner);
 		if (currentAbilities == null || currentAbilities.isEmpty()) return;
-		ServerPlayer player = PlayerUtils.getPlayer(uuid);
+		ServerPlayer player = PlayerUtils.getPlayer(SubInManager.subOrSubout(owner));
 		int hearts = 0;
-		for (Ability ability : getActiveAbilities(uuid)) {
+		for (Ability ability : getActiveAbilities(owner)) {
 			if (ability.isForced()) continue;
 			hearts += ability.getHeartsChange();
 			if (player != null) {
@@ -244,7 +263,7 @@ public class AbilityManager {
 		pendingMessages.remove(uuid);
 
 		if (hearts != 0) {
-			permanentHearts.merge(uuid, hearts, Integer::sum);
+			permanentHearts.merge(owner, hearts, Integer::sum);
 		}
 		saveStoredAbilities();
 		if (player != null) {
@@ -257,7 +276,7 @@ public class AbilityManager {
 		Ability abilityInstance = getStoredAbility(player, ability);
 		if (abilityInstance == null) return; // Does not have this ability
 		if (ability.isEnabled()) abilityInstance.onEnd();
-		abilities.get(player.getUUID()).remove(abilityInstance);
+		abilities.get(getOwner(player)).remove(abilityInstance);
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
 		sendUpdatePacket(player);
@@ -265,10 +284,10 @@ public class AbilityManager {
 	}
 
 	// Gives the ability the first free trigger keybind
-	private static void assignTriggerSlot(UUID uuid, Ability abilityInstance) {
+	private static void assignTriggerSlot(UUID owner, Ability abilityInstance) {
 		if (!abilityInstance.hasKeyTrigger() || abilityInstance.getTriggerSlot() >= 0) return;
 		Set<Integer> used = new HashSet<>();
-		for (Ability other : abilities.getOrDefault(uuid, List.of())) {
+		for (Ability other : abilities.getOrDefault(owner, List.of())) {
 			if (other != abilityInstance) used.add(other.getTriggerSlot());
 		}
 		for (int slot = 0; slot < Ability.TRIGGER_KEYBIND_SLOTS; slot++) {
@@ -303,16 +322,16 @@ public class AbilityManager {
 
 	// Includes disabled abilities
 	public static List<Ability> getPlayerAbilities(ServerPlayer player) {
-		return abilities.getOrDefault(player.getUUID(), List.of());
+		return abilities.getOrDefault(getOwner(player), List.of());
 	}
 
 	public static List<Ability> getActiveAbilities(ServerPlayer player) {
-		return getActiveAbilities(player.getUUID());
+		return getActiveAbilities(getOwner(player));
 	}
 
-	private static List<Ability> getActiveAbilities(UUID uuid) {
+	private static List<Ability> getActiveAbilities(UUID owner) {
 		List<Ability> active = new ArrayList<>();
-		for (Ability ability : abilities.getOrDefault(uuid, List.of())) {
+		for (Ability ability : abilities.getOrDefault(owner, List.of())) {
 			if (ability.ability().isEnabled()) {
 				active.add(ability);
 			}
@@ -347,11 +366,11 @@ public class AbilityManager {
 	// Gets the summon ability, uuid can be both the summoner and summoned player.
 	@Nullable
 	public static SummonAbility getSummonAbility(UUID uuid) {
-		for (UUID main : abilities.keySet()) {
-			for (Ability ability : getActiveAbilities(main)) {
+		for (UUID owner : abilities.keySet()) {
+			for (Ability ability : getActiveAbilities(owner)) {
 				if (!(ability instanceof SummonAbility summonAbility)) continue;
 				if (summonAbility.getSoulmateUUID() == null) continue;
-				if (main.equals(uuid) || summonAbility.getSoulmateUUID().equals(uuid)) {
+				if (summonAbility.getPlayerUUID().equals(uuid) || summonAbility.getSoulmateUUID().equals(uuid)) {
 					return summonAbility;
 				}
 			}
@@ -360,7 +379,7 @@ public class AbilityManager {
 	}
 
 	public static void resetPlayerMaxHealth(ServerPlayer player) {
-		UUID healthOwner = SummonAbility.getUUIDOrSummonerUUID(player.getUUID());
+		UUID healthOwner = SubInManager.subOrSubout(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()));
 		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get() + permanentHearts.getOrDefault(healthOwner, 0) * 2;
 		for (Ability ability : getActiveAbilities(healthOwner)) {
 			health += ability.getHeartsChange()*2;

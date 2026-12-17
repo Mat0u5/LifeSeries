@@ -66,7 +66,7 @@ public class TriviaBotPathfinding {
         if (bot.level().isClientSide()) return null;
         if (bot.inBetweenBot()) {
             teleportOnPathToPlayer();
-            return;
+            return null;
         }
         ServerPlayer boundPlayer = bot.serverData.getBoundPlayer();
         Entity boundEntity = bot.serverData.getBoundEntity();

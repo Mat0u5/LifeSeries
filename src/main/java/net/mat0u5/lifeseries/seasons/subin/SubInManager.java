@@ -62,9 +62,11 @@ public class SubInManager {
             }
         }
 
+        currentSeason.preSubIn(player);
         savePlayer(player);
         subIns.add(new SubIn(playerProfile, targetProfile, startingLives));
         loadPlayer(player);
+        currentSeason.postSubIn(player);
 
         PlayerUtils.updatePlayerInventory(player);
         player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
@@ -134,10 +136,14 @@ public class SubInManager {
                 ((IPlayer) player2).ls$message(ModifiableText.SUBIN_END_OTHER.get(getName(subIn.substituter())));
             }
 
+            if (player1 != null) currentSeason.preSubIn(player1);
+            if (player2 != null) currentSeason.preSubIn(player2);
             savePlayer(player1);
             subIns.remove(subIn);
             loadPlayer(player1);
             loadPlayer(player2);
+            if (player1 != null) currentSeason.postSubIn(player1);
+            if (player2 != null) currentSeason.postSubIn(player2);
             if (player1 != null) {
                 Integer startingLives = subIn.startingLives();
                 livesManager.setPlayerLives(player1, startingLives, true);
@@ -257,6 +263,8 @@ public class SubInManager {
         }
         return player.getUUID();
     }
+
+    //
     public static UUID subOrSubout(UUID uuid) {
         GameProfile subinProfile = getSubstitutingPlayer(uuid);
         if (subinProfile != null)  {
