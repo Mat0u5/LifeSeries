@@ -14,6 +14,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetween
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.PreBuiltSnailSkins;
+import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.Snails;
 import net.mat0u5.lifeseries.seasons.util.LivesManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
@@ -54,6 +55,8 @@ public class FinalLife extends Season {
 		InBetweenTriviaHandler.initializeItemSpawners();
 		InBetweenTriviaManager.initialize();
 		AbilityManager.loadStoredAbilities();
+		Snails.loadConfig();
+		Snails.loadSnailNames();
 	}
 
 	@Override
@@ -63,6 +66,8 @@ public class FinalLife extends Season {
 		if (InBetweenManager.ENABLED.get()) InBetweenFileSync.onReload();
 		TriviaHandler.guiType = FinalLifeConfig.get().TRIVIA_GUI_TYPE.get();
 		AbilityManager.onReload();
+		Snails.loadConfig();
+		Snails.loadSnailNames();
 	}
 
 	@Override

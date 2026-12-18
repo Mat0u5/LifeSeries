@@ -24,6 +24,8 @@ import java.util.List;
 public class SnailProtectAbility extends Ability {
 	public static final ConfigRef<Integer> HEAL_SECONDS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_HEAL_SECONDS);
 	public static final ConfigRef<Double> DAMAGE_BACK_MULTIPLIER = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_DAMAGE_BACK_MULTIPLIER);
+	public static final ConfigRef<Integer> PICKUP_COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_PICKUP_COOLDOWN);
+	public static final int MAX_DAMAGE = 15;
 	private static List<String> shoulderSnailsInfo = List.of();
 
 	@Nullable
@@ -58,9 +60,12 @@ public class SnailProtectAbility extends Ability {
 			removeSnail();
 			playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_TELEPORT, 1, 1);
 		}
-		else if (snailEntity.tickProtect(player)) {
-			removeSnail();
-			playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_RETURN, 0.2F, 2 + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 1.4F);
+		else {
+			boolean reachedTarget = snailEntity.tickProtect(player);
+			if (reachedTarget && snailEntity.tickCount >= PICKUP_COOLDOWN.get()) {
+				removeSnail();
+				playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_RETURN, 0.2F, 2 + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 1.4F);
+			}
 		}
 	}
 
@@ -86,7 +91,7 @@ public class SnailProtectAbility extends Ability {
 		if (attacker == player || source.is(DamageTypes.THORNS)) return false;
 		if (!player.isAlive() || player.getAbilities().invulnerable || ThrownWeaponManager.isBlockedByShield(player, source, amount)) return false;
 
-		snailEntity = new SnailProtectEntity(player, attacker, amount * DAMAGE_BACK_MULTIPLIER.get().floatValue());
+		snailEntity = new SnailProtectEntity(player, attacker, Math.min(MAX_DAMAGE, amount * DAMAGE_BACK_MULTIPLIER.get().floatValue()));
 		player.level().addFreshEntity(snailEntity);
 		playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_BLOCK, 1, 0.8F + player.getRandom().nextFloat() * 0.4F);
 		return true;

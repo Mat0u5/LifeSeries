@@ -5,9 +5,12 @@ import net.mat0u5.lifeseries.entity.snail.goal.SnailJumpAttackPlayerGoal;
 import net.mat0u5.lifeseries.entity.snail.server.SnailServerData;
 import net.mat0u5.lifeseries.entity.snail.server.SnailSounds;
 import net.mat0u5.lifeseries.registries.MobRegistry;
+import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.Snails;
+import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.AnimationUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -50,6 +53,7 @@ public class SnailProtectEntity extends Snail {
 		sounds = new ProtectSounds();
 		serverData.setBoundPlayerUUID(target.getUUID());
 		serverData.updateSkin(owner);
+		serverData.updateSnailName();
 		//? if <= 26.2 {
 		/*setInvulnerable(false);
 		*///?} else {
@@ -94,6 +98,11 @@ public class SnailProtectEntity extends Snail {
 			}
 			chunkLoading();
 			sounds.playSounds();
+		}
+
+		@Override
+		public void updateSnailName() {
+			snailName = Component.nullToEmpty(Snails.getSnailName(PlayerUtils.getPlayer(ownerUUID)));
 		}
 
 		@Override

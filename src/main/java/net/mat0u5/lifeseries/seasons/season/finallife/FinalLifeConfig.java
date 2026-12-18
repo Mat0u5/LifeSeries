@@ -761,6 +761,12 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("The snail deals back the damage dealt multiplied by this number.")
 			.setNew(true)
 			.group("season.abilities.snailprotect");
+	public final ConfigurableValue<Integer> ABILITY_SNAIL_PROTECT_PICKUP_COOLDOWN = ConfigurableValue.register(this, "ability_snail_protect_pickup_cooldown", 20)
+			.bounded(0, null)
+			.name("Pickup Cooldown")
+			.description("How long a snail needs to be in the world before they can be picked up by the owner, in ticks.")
+			.setNew(true)
+			.group("season.abilities.snailprotect");
 	public final ConfigurableValue<Boolean> ABILITY_SPEED_ENABLED = ConfigurableValue.register(this, "ability_speed_enabled", true)
 			.name("Speed Enabled")
 			.description("Controls whether this ability is enabled.")
