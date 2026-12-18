@@ -71,6 +71,10 @@ public class NiceLifeTriviaManager {
         return usedQuestions;
     }
 
+    public static void clearUsedQuestionConfig() {
+        usedQuestions = null;
+    }
+
     public static void resetUsedQuestions() {
         getUsedQuestions().save(List.of());
     }

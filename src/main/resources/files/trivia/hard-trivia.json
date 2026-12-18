@@ -15,7 +15,7 @@
 		"correct_answer_index": 4
 	},
 	{
-		"question": "Which Lyrics of \"All Star\" by Smash Mouth did Joel NOT say as part of a Secret Life task? ",
+		"question": "Which Lyrics of \"All Star\" by Smash Mouth did Joel NOT say as part of a Secret Life task?",
 		"answers": ["\"I could use a little fuel myself\"", "\"So much to do, so much to see\"", "\"I need to get myself away from this place\"", "\"I ain’t the sharpest tool in the shed\"", "\"My world’s on fire, how about yours?\""],
 		"correct_answer_index": 2
 	},
@@ -30,12 +30,12 @@
 		"correct_answer_index": 4
 	},
 	{
-		"question": "In Secret Life, who was the only player to show up to Lizzie's slumber party? ",
+		"question": "In Secret Life, who was the only player to show up to Lizzie's slumber party?",
 		"answers": ["Pearl", "Cleo", "No one showed up", "Joel", "Gem"],
 		"correct_answer_index": 3
 	},
 	{
-		"question": "Who was Grian's \"Secret Soulmate\" in Double Life? ",
+		"question": "Who was Grian's \"Secret Soulmate\" in Double Life?",
 		"answers": ["Ren", "Martyn", "Pearl", "BigB", "Etho"],
 		"correct_answer_index": 3
 	},
@@ -60,7 +60,7 @@
 		"correct_answer_index": 0
 	},
 	{
-		"question": "Who killed Lizzie while she was invisible on a skeleton horse in Secret Life? ",
+		"question": "Who killed Lizzie while she was invisible on a skeleton horse in Secret Life?",
 		"answers": ["Jimmy", "A mob killed her", "She killed herself", "Joel", "Martyn"],
 		"correct_answer_index": 0
 	},
@@ -70,7 +70,7 @@
 		"correct_answer_index": 4
 	},
 	{
-		"question": "Which player started the first ever Raid in the Life Series? ",
+		"question": "Which player started the first ever Raid in the Life Series?",
 		"answers": ["Martyn", "Grian", "Impulse", "Tango", "Scar"],
 		"correct_answer_index": 0
 	},
@@ -100,7 +100,7 @@
 		"correct_answer_index": 0
 	},
 	{
-		"question": "Which player makes it their goal to go to the Nether in the first session of every season? ",
+		"question": "Which player makes it their goal to go to the Nether in the first session of every season?",
 		"answers": ["Scott", "Martyn", "Pearl", "Etho", "Bdubs' horse"],
 		"correct_answer_index": 1
 	},
@@ -165,7 +165,7 @@
 		"correct_answer_index": 0
 	},
 	{
-		"question": "What was the name of Skizz's dog in Last Life? ",
+		"question": "What was the name of Skizz's dog in Last Life?",
 		"answers": ["Kevin Mad-Eye Malone Jimmy Refrigerator Bubbles Dugan", "Kevin Malone Jimmy Bubbles Refrigerator Mad-Eye Dugan", "Kevin Bubbles Malone Refrigerator Jimmy Mad-Eye Dugan", "Kevin Refrigerator Malone Bubbles Mad-Eye Jimmy Dugan", "I ain't reading all that"],
 		"correct_answer_index": 2
 	},
