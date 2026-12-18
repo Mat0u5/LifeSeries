@@ -65,6 +65,11 @@ public class WildLife extends Season {
     }
 
     @Override
+    public void onConfigFilesReset() {
+        TriviaWildcard.clearUsedQuestionConfigs();
+    }
+
+    @Override
     public LivesManager createLivesManager() {
         return new WildLifeLivesManager();
     }

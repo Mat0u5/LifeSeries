@@ -378,6 +378,12 @@ public class TriviaWildcard extends Wildcard {
         return usedHardQuestions;
     }
 
+    public static void clearUsedQuestionConfigs() {
+        usedEasyQuestions = null;
+        usedNormalQuestions = null;
+        usedHardQuestions = null;
+    }
+
     public static void resetUsedQuestions() {
         getUsedEasyQuestions().save(List.of());
         getUsedNormalQuestions().save(List.of());

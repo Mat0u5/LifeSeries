@@ -58,10 +58,14 @@ public class SeasonChanger {
 		}
 
 		livesManager = currentSeason.livesManager;
+		recreateConfig();
+		blacklist = currentSeason.createBlacklist();
+	}
+
+	public static void recreateConfig() {
 		seasonConfig = currentSeason.createConfig();
 		ConfigManager.unregisterConfig(SeasonConfig.CONFIG_ID);
 		ConfigManager.registerConfig(seasonConfig);
-		blacklist = currentSeason.createBlacklist();
 	}
 
 	public static void reloadConfig() {

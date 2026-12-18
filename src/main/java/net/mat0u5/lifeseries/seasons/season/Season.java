@@ -175,6 +175,9 @@ public abstract class Season {
     public abstract Seasons getSeason();
     public abstract SeasonConfig createConfig();
 
+    public void onConfigFilesReset() {
+    }
+
     public Blacklist createBlacklist() {
         return new Blacklist();
     }

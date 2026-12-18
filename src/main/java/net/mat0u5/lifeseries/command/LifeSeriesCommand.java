@@ -24,9 +24,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 import static net.mat0u5.lifeseries.LifeSeries.seasonConfig;
@@ -110,6 +117,16 @@ public class LifeSeriesCommand extends CustomCommand {
                                 .then(argument("key", stringArg())
                                         .suggests(suggestList(() -> seasonConfig.getAvailableConfigKeys()))
                                         .executes(context -> configGet(context.getSource(), StringArgumentType.getString(context, "key")))
+                                )
+                        )
+                        .then(literal("reset")
+                                .requires(requireAdmin())
+                                .then(argument("season", stringArg())
+                                        .suggests(suggestList(ALLOWED_SEASON_NAMES))
+                                        .executes(context -> configReset(context.getSource(), StringArgumentType.getString(context, "season"), false))
+                                        .then(literal("confirm")
+                                                .executes(context -> configReset(context.getSource(), StringArgumentType.getString(context, "season"), true))
+                                        )
                                 )
                         )
                 )
@@ -333,6 +350,76 @@ public class LifeSeriesCommand extends CustomCommand {
 
         LifeSeriesNetworkHandlerServer.updatedConfigThisTickFromCommand = true;
         LifeSeriesNetworkHandlerServer.updatedConfigThisTick = true;
+        return 1;
+    }
+
+    public int configReset(CommandSourceStack source, String seasonId, boolean confirmed) {
+        if (checkBanned(source)) return -1;
+        if (!ALLOWED_SEASON_NAMES.contains(seasonId)) {
+            sendCommandFailure(source, ModifiableText.SEASON_INVALID.get());
+            sendCommandFailure(source, ModifiableText.SEASON_INVALID_HELP.get(ALLOWED_SEASON_NAMES));
+            return -1;
+        }
+
+        Seasons season = Seasons.getSeasonFromStringName(seasonId);
+        if (!confirmed) {
+            sendCommandFeedbackQuiet(source, ModifiableText.CONFIG_RESET_WARNING.get(season.getName(), seasonId));
+            return 1;
+        }
+
+        // The april fools seasons keep their configs in a subfolder
+        Path configFolder = Path.of("./config/lifeseries" + (season.isSpecial() ? "/aprilfools" : ""));
+        Path mainFolder = Path.of("./config/lifeseries/main");
+        List<Path> toMove = new ArrayList<>();
+        for (Path path : List.of(configFolder.resolve(seasonId + ".properties"), configFolder.resolve(seasonId))) {
+            if (Files.exists(path)) toMove.add(path);
+        }
+
+        if (Files.isDirectory(mainFolder)) {
+            try (Stream<Path> files = Files.list(mainFolder)) {
+                files.filter(path -> path.getFileName().toString().startsWith("DO_NOT_MODIFY_" + seasonId + "_")).forEach(toMove::add);
+            }
+            catch (IOException e) {
+                LifeSeries.LOGGER.error("Failed to list {}", mainFolder, e);
+            }
+        }
+
+        if (toMove.isEmpty()) {
+            sendCommandFailure(source, ModifiableText.CONFIG_RESET_NONE.get(season.getName()));
+            return -1;
+        }
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+        Path backupFolder = Path.of("./config/lifeseries/_deleted", timestamp);
+        for (int i = 2; Files.exists(backupFolder); i++) {
+            backupFolder = Path.of("./config/lifeseries/_deleted", timestamp + "_" + i);
+        }
+
+        try {
+            for (Path path : toMove) {
+                Path target = path.getParent().equals(mainFolder) ? backupFolder.resolve("main") : backupFolder;
+                Files.createDirectories(target);
+                Files.move(path, target.resolve(path.getFileName()));
+            }
+        }
+        catch (IOException e) {
+            LifeSeries.LOGGER.error("Failed to reset the {} config", seasonId, e);
+            sendCommandFailure(source, ModifiableText.CONFIG_RESET_FAILED.get(season.getName()));
+            return -1;
+        }
+
+        if (LifeSeries.isSeason(season)) {
+            // Recreate the files
+            currentSeason.onConfigFilesReset();
+            SeasonChanger.recreateConfig();
+            OtherUtils.reloadServer();
+        }
+        else {
+            season.getSeasonInstance().onConfigFilesReset();
+        }
+
+        sendCommandFeedback(source, ModifiableText.CONFIG_RESET.get(season.getName()));
+        sendCommandFeedbackQuiet(source, ModifiableText.CONFIG_RESET_BACKUP.get(backupFolder.normalize().toString().replace('\\', '/')));
         return 1;
     }
 

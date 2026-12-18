@@ -94,6 +94,11 @@ public class DoubleLife extends Season {
     }
 
     @Override
+    public void onConfigFilesReset() {
+        soulmateConfig = getSoulmateConfig();
+    }
+
+    @Override
     public BoogeymanManager createBoogeymanManager() {
         return new DoubleLifeBoogeymanManager();
     }

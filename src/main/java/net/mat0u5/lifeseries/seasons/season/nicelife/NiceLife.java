@@ -102,6 +102,11 @@ public class NiceLife extends Season {
     }
 
     @Override
+    public void onConfigFilesReset() {
+        NiceLifeTriviaManager.clearUsedQuestionConfig();
+    }
+
+    @Override
     public void switchOutOfSeason(Seasons changedTo) {
         super.switchOutOfSeason(changedTo);
         if (server == null) return;
