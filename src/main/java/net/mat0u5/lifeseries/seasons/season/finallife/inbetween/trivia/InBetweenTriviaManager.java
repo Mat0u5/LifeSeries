@@ -203,6 +203,11 @@ public class InBetweenTriviaManager {
 		return usedQuestions;
 	}
 
+	public static void reloadQuestionConfigs() {
+		usedQuestions = null;
+		if (triviaQuestions != null) triviaQuestions = new TriviaQuestionManager("./config/lifeseries/finallife","trivia.json");
+	}
+
 	public static void resetUsedQuestions() {
 		getUsedQuestions().save(List.of());
 	}

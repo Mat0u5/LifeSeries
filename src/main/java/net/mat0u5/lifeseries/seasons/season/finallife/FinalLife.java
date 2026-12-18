@@ -45,6 +45,11 @@ public class FinalLife extends Season {
 	}
 
 	@Override
+	public void onConfigFilesReset() {
+		InBetweenTriviaManager.reloadQuestionConfigs();
+	}
+
+	@Override
 	public LivesManager createLivesManager() {
 		return new FinalLifeLivesManager();
 	}
