@@ -31,7 +31,7 @@ import net.minecraft.client.gui.GuiPipeline;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
-	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND, Abilities.THROW_END_CRYSTALS, Abilities.SMOKE_SCREEN, Abilities.RIDE_RAVAGER, Abilities.PARRY);
+	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND, Abilities.THROW_END_CRYSTALS, Abilities.SMOKE_SCREEN, Abilities.RIDE_RAVAGER, Abilities.PARRY, Abilities.SUMMON_VEXES);
 	private static final int HOTBAR_ICON_SIZE = 16;
 	private static final int HOTBAR_ICON_BOTTOM = 37; // above experience number
 	private static final Identifier RAVAGER_MINING_TEXTURE = IdentifierHelper.lifeseries("textures/gui/ability_charges/ride_ravager/mining_charge.png");

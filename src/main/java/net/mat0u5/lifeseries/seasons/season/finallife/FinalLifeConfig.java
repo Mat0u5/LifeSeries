@@ -834,6 +834,28 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.summon");
+	public final ConfigurableValue<Boolean> ABILITY_SUMMON_VEXES_ENABLED = ConfigurableValue.register(this, "ability_summon_vexes_enabled", true)
+			.name("Summon Vexes Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.summonvexes").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_SUMMON_VEXES_HEARTS = ConfigurableValue.register(this, "ability_summon_vexes_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.summonvexes");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_SUMMON_VEXES_TYPE = ConfigurableValue.register(this, "ability_summon_vexes_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.summonvexes");
+	public final ConfigurableValue<Integer> ABILITY_SUMMON_VEXES_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_summon_vexes_recharge_ticks", 40 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.summonvexes");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_AXES_ENABLED = ConfigurableValue.register(this, "ability_throw_axes_enabled", true)
 			.name("Throw Axes Enabled")
 			.description("Controls whether this ability is enabled.")

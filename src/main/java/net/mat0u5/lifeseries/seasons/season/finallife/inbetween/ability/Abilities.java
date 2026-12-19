@@ -50,6 +50,7 @@ public enum Abilities {
 
 	,RIDE_RAVAGER(RideRavagerAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, "Summon a ravager and ride it.", "• Press the key while riding the ravager to switch between normal mode and mining mode.\n• Hold jump to charge. The faster the ravager gets, the more damage it does and the further it knocks back players and mobs.\n• When in mining mode, charging will additionally break all blocks in the way.\n\n§ePress [{}] to activate")
 	,PARRY(ParryAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, "Press the powerup key whilst holding your weapon to counter an attacker.", "• The attacker takes damage, is knocked back and stunned\n\n§ePress [{}] to activate")
+	,SUMMON_VEXES(SummonVexesAbility::new, AbilityIcon.custom("summon_vexes"), "Summon Vexes", ChatFormatting.GRAY, "Summon vexes to help you.", "• Attacking another player makes the vexes go after them.\n\n§ePress [{}] to activate")
 
 	;
 
@@ -120,6 +121,7 @@ public enum Abilities {
 			case SNAIL_PROTECT -> config.ABILITY_SNAIL_PROTECT_ENABLED;
 			case SPEED -> config.ABILITY_SPEED_ENABLED;
 			case SUMMON -> config.ABILITY_SUMMON_ENABLED;
+			case SUMMON_VEXES -> config.ABILITY_SUMMON_VEXES_ENABLED;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_ENABLED;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_ENABLED;
 			case THROW_END_CRYSTALS -> config.ABILITY_THROW_END_CRYSTALS_ENABLED;
@@ -161,6 +163,7 @@ public enum Abilities {
 			case SNAIL_PROTECT -> config.ABILITY_SNAIL_PROTECT_HEARTS;
 			case SPEED -> config.ABILITY_SPEED_HEARTS;
 			case SUMMON -> config.ABILITY_SUMMON_HEARTS;
+			case SUMMON_VEXES -> config.ABILITY_SUMMON_VEXES_HEARTS;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_HEARTS;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_HEARTS;
 			case THROW_END_CRYSTALS -> config.ABILITY_THROW_END_CRYSTALS_HEARTS;
@@ -214,6 +217,7 @@ public enum Abilities {
 			case SNAIL_PROTECT -> config.ABILITY_SNAIL_PROTECT_TYPE;
 			case SPEED -> config.ABILITY_SPEED_TYPE;
 			case SUMMON -> config.ABILITY_SUMMON_TYPE;
+			case SUMMON_VEXES -> config.ABILITY_SUMMON_VEXES_TYPE;
 			case THROW_SWORDS -> config.ABILITY_THROW_SWORDS_TYPE;
 			case THROW_AXES -> config.ABILITY_THROW_AXES_TYPE;
 			case THROW_END_CRYSTALS -> config.ABILITY_THROW_END_CRYSTALS_TYPE;
