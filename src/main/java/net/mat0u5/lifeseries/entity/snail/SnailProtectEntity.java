@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.entity.snail.goal.SnailJumpAttackPlayerGoal;
 import net.mat0u5.lifeseries.entity.snail.server.SnailServerData;
 import net.mat0u5.lifeseries.entity.snail.server.SnailSounds;
 import net.mat0u5.lifeseries.registries.MobRegistry;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.Snails;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.AnimationUtils;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 public class SnailProtectEntity extends Snail {
-	private static final double SPEED = 0.15;
+	private static final double SPEED = 0.25;
 	private static final double HEALTH = 20;
 	private static final double KNOCKBACK = 0.5;
 	private static final double HIT_DISTANCE = 0.05;
@@ -36,7 +37,6 @@ public class SnailProtectEntity extends Snail {
 	private static final int PROTECT_STATIONARY_TP_COOLDOWN = 200;
 
 	private final UUID ownerUUID;
-	private final float blockedDamage;
 	private final Goal jumpGoal = new SnailJumpAttackPlayerGoal(this);
 	private boolean landed; // Only starts moving once it touches the ground
 	private boolean returningToOwner;
@@ -45,10 +45,9 @@ public class SnailProtectEntity extends Snail {
 	private int withoutOwnerTicks;
 	private BlockPos lastBlockPos = BlockPos.ZERO;
 
-	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target, float blockedDamage) {
+	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target) {
 		super(MobRegistry.SNAIL, owner.level());
 		ownerUUID = owner.getUUID();
-		this.blockedDamage = blockedDamage;
 		serverData = new SnailProtectServerData();
 		sounds = new ProtectSounds();
 		serverData.setBoundPlayerUUID(target.getUUID());
@@ -179,10 +178,11 @@ public class SnailProtectEntity extends Snail {
 
 	private void attackPlayer(ServerPlayer player) {
 		Vec3 movement = player.getDeltaMovement();
+		float damage = SnailProtectAbility.DAMAGE.get().floatValue() * 2;
 		//? if <= 1.21 {
-		/*player.hurt(damageSources().mobAttack(this), blockedDamage);
+		/*player.hurt(damageSources().mobAttack(this), damage);
 		*///?} else {
-		player.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), blockedDamage);
+		player.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), damage);
 		//?}
 		player.setDeltaMovement(movement);
 		Vec3 away = player.position().subtract(position());

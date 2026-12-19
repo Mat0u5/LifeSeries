@@ -755,10 +755,10 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.snailprotect");
-	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE_BACK_MULTIPLIER = ConfigurableValue.register(this, "ability_snail_protect_damage_back_multiplier", 0.5)
+	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE = ConfigurableValue.register(this, "ability_snail_protect_damage", 3.0)
 			.bounded(0.0, null)
-			.name("Damage Back Multiplier")
-			.description("The snail deals back the damage dealt multiplied by this number.")
+			.name("Damage")
+			.description("How much damage the snail deals to the attacker, in hearts.")
 			.setNew(true)
 			.group("season.abilities.snailprotect");
 	public final ConfigurableValue<Integer> ABILITY_SNAIL_PROTECT_PICKUP_COOLDOWN = ConfigurableValue.register(this, "ability_snail_protect_pickup_cooldown", 20)
@@ -866,6 +866,12 @@ public class FinalLifeConfig extends SeasonConfig {
 	public final ConfigurableValue<Boolean> ABILITY_THROW_END_CRYSTALS_REQUIRE_EMPTY_HAND = ConfigurableValue.register(this, "ability_throw_end_crystals_require_empty_hand", false)
 			.name("Require Empty Hand")
 			.description("Controls whether you need an empty hand to throw the crystals.")
+			.setNew(true)
+			.group("season.abilities.throwendcrystals");
+	public final ConfigurableValue<Double> ABILITY_THROW_END_CRYSTALS_MAX_PLAYER_DAMAGE = ConfigurableValue.register(this, "ability_throw_end_crystals_max_player_damage", 6.0)
+			.bounded(0.0, null)
+			.name("Max Player Damage")
+			.description("The most damage a thrown crystal can deal to a player, in hearts.")
 			.setNew(true)
 			.group("season.abilities.throwendcrystals");
 	public final ConfigurableValue<Boolean> ABILITY_THROW_SWORDS_ENABLED = ConfigurableValue.register(this, "ability_throw_swords_enabled", true)

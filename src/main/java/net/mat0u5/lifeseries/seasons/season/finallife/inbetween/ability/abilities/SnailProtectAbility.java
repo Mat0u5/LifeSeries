@@ -23,9 +23,8 @@ import java.util.List;
 
 public class SnailProtectAbility extends Ability {
 	public static final ConfigRef<Integer> HEAL_SECONDS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_HEAL_SECONDS);
-	public static final ConfigRef<Double> DAMAGE_BACK_MULTIPLIER = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_DAMAGE_BACK_MULTIPLIER);
+	public static final ConfigRef<Double> DAMAGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_DAMAGE);
 	public static final ConfigRef<Integer> PICKUP_COOLDOWN = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SNAIL_PROTECT_PICKUP_COOLDOWN);
-	public static final int MAX_DAMAGE = 15;
 	private static List<String> shoulderSnailsInfo = List.of();
 
 	@Nullable
@@ -91,10 +90,14 @@ public class SnailProtectAbility extends Ability {
 		if (attacker == player || source.is(DamageTypes.THORNS)) return false;
 		if (!player.isAlive() || player.getAbilities().invulnerable || ThrownWeaponManager.isBlockedByShield(player, source, amount)) return false;
 
-		snailEntity = new SnailProtectEntity(player, attacker, Math.min(MAX_DAMAGE, amount * DAMAGE_BACK_MULTIPLIER.get().floatValue()));
+		snailEntity = new SnailProtectEntity(player, attacker);
 		player.level().addFreshEntity(snailEntity);
 		playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_BLOCK, 1, 0.8F + player.getRandom().nextFloat() * 0.4F);
 		return true;
+	}
+
+	public static boolean ignoresArmor(DamageSource source) {
+		return source.getEntity() instanceof SnailProtectEntity;
 	}
 
 	private static void playSound(ServerPlayer player, ModifiableSound sound, float volume, float pitch) {

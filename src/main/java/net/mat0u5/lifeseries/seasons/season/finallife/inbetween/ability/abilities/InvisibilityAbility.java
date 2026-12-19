@@ -41,13 +41,22 @@ public class InvisibilityAbility extends ChargeAbility {
 	}
 
 	@Override
+	public boolean isOnCooldown() {
+		return !isInUse() && super.isOnCooldown();
+	}
+
+	@Override
 	public boolean hasKeyTrigger() {
 		return true;
 	}
 
 	@Override
 	public void trigger(ServerPlayer player) {
-		if (isInUse() || InBetweenManager.isInInBetween(player) || !canUseCharge(player)) return;
+		if (isInUse()) {
+			endInvisibility(player, true);
+			return;
+		}
+		if (InBetweenManager.isInInBetween(player) || !canUseCharge(player)) return;
 		invisDuration = INVIS_DURATION_TICKS.get();
 		invisibleFor = invisDuration;
 		playSound(player, ModifiableSound.FINALLIFE_INVISIBILITY_START);

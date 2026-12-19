@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities;
 
+import com.google.gson.JsonObject;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.entity.rideravager.RideRavager;
 import net.mat0u5.lifeseries.registries.MobRegistry;
@@ -10,6 +11,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -21,9 +23,25 @@ public class RideRavagerAbility extends ChargeAbility {
 
 	@Nullable
 	private RideRavager ravager;
+	@Nullable
+	private String ravagerName;
 
 	public RideRavagerAbility() {
 		super(Abilities.RIDE_RAVAGER, RECHARGE_TICKS, 1);
+	}
+
+	@Override
+	public void saveExtraData(JsonObject json) {
+		if (ravagerName != null) {
+			json.addProperty("ravager_name", ravagerName);
+		}
+	}
+
+	@Override
+	public void loadExtraData(JsonObject json) {
+		if (json.has("ravager_name")) {
+			ravagerName = json.get("ravager_name").getAsString();
+		}
 	}
 
 	@Override
@@ -61,6 +79,9 @@ public class RideRavagerAbility extends ChargeAbility {
 		ravager.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
 		//?}
 		ravager.setOwner(player);
+		if (ravagerName != null) {
+			ravager.setCustomName(Component.literal(ravagerName));
+		}
 		level.addFreshEntity(ravager);
 		player.startRiding(ravager);
 		smokeParticles(level, ravager);
@@ -70,6 +91,9 @@ public class RideRavagerAbility extends ChargeAbility {
 	public void tick() {
 		if (ravager != null) {
 			ServerPlayer player = getPlayer();
+			if (ravager.getCustomName() != null) {
+				ravagerName = ravager.getCustomName().getString();
+			}
 			if (!ravager.isAlive()) {
 				ravager = null;
 			}

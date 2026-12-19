@@ -2,7 +2,7 @@ package net.mat0u5.lifeseries.client.features.abilities;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
-import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.TunnelEffect;
+import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.ReverbEffect;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
@@ -39,8 +39,8 @@ public class InvisibilityClient {
 				endTime = now;
 			}
 		}
-		TunnelEffect.setEnabled(invisible);
-		TunnelEffect.setInvisiblePlayers(LifeSeries.isSeason(Seasons.FINAL_LIFE) ? Set.copyOf(LifeSeriesClient.invisiblePlayers.keySet()) : Set.of());
+		ReverbEffect.setEnabled(invisible);
+		ReverbEffect.setInvisiblePlayers(LifeSeries.isSeason(Seasons.FINAL_LIFE) ? Set.copyOf(LifeSeriesClient.invisiblePlayers.keySet()) : Set.of());
 	}
 
 	public static void onInvisible(UUID uuid) {
@@ -86,6 +86,6 @@ public class InvisibilityClient {
 		fadeStarts.clear();
 		endTime = -1;
 		startTime = -1;
-		TunnelEffect.reset();
+		ReverbEffect.reset();
 	}
 }

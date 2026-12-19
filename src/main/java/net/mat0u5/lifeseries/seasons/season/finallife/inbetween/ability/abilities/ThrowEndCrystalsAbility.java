@@ -26,7 +26,7 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 	public static final ConfigRef<Boolean> REQUIRE_EMPTY_HAND = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_END_CRYSTALS_REQUIRE_EMPTY_HAND);
 	public static final String HELD_CRYSTAL_TAG = "lifeseries_held_end_crystal";
 	public static final String THROWN_CRYSTAL_TAG = "lifeseries_thrown_end_crystal";
-	public static final float PLAYER_DAMAGE_MULTIPLIER = 0.23f; // Reduced damage to players
+	public static final ConfigRef<Double> MAX_PLAYER_DAMAGE = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_THROW_END_CRYSTALS_MAX_PLAYER_DAMAGE);
 	private static final double THROW_SPEED = 1.6;
 	private static final double MAX_SPEED = 2.5;
 	private static final double GRAVITY = 0.05;
@@ -265,8 +265,8 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 		push(entity, new Vec3(offset.x * 0.1, offset.y * 0.1 + Math.sqrt(offset.length()) * 0.08, offset.z * 0.1));
 	}
 
-	public static float modifyCrystalDamage(DamageSource source, float amount) {
-		return isThrownCrystal(source.getDirectEntity()) ? amount * PLAYER_DAMAGE_MULTIPLIER : amount;
+	public static float capCrystalDamage(DamageSource source, float amount) {
+		return isThrownCrystal(source.getDirectEntity()) ? Math.min(amount, MAX_PLAYER_DAMAGE.get().floatValue() * 2) : amount;
 	}
 
 	public static boolean shouldBeDiscarded(Entity entity) {

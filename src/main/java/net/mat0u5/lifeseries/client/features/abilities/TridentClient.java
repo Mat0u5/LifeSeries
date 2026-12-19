@@ -149,7 +149,7 @@ public class TridentClient {
 			if (trident == null || !client.options.keyUse.consumeClick()) return;
 			while (client.options.keyUse.consumeClick()) {}
 			SimplePackets.TRIDENT_PULL_TRIGGER.sendToServer();
-			if (EffectRegistry.hasStickyFeet(player) || !ChargeAbility.hasEnoughFood(player)) {
+			if (EffectRegistry.hasStickyFeet(player) || player.isPassenger() || !ChargeAbility.hasEnoughFood(player)) {
 				return;
 			}
 			pullTicks = 0;

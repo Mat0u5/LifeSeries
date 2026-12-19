@@ -54,7 +54,7 @@ public class TridentAbility extends Ability {
 	public static final int STUCK_TICKS = 5; // Before snapping
 	public static final int MAX_HUNGER_TAKE = 6;
 	public static final double HUNGER_PER_BLOCK = 0.35;
-	public static final double SPIN_RANGE = 5;
+	public static final double SPIN_RANGE = 4.5;
 	public static final double SPIN_PUSH_POWER = 0.1;
 	public static final double SPIN_MAX_PUSH_SPEED = 0.6;
 	public static final double SPIN_HIT_DISTANCE = 1;
@@ -190,7 +190,7 @@ public class TridentAbility extends Ability {
 		stuckTicks = distance > pullDistance - 0.1 ? stuckTicks + 1 : 0;
 		useFood(player, Math.max(pullDistance - distance, 0) * HUNGER_PER_BLOCK);
 		pullDistance = Math.min(pullDistance, distance);
-		if (stuckTicks >= STUCK_TICKS) {
+		if (stuckTicks >= STUCK_TICKS || player.isPassenger()) {
 			snapLead(player);
 		}
 		else if (distance <= 2.5 || pullingInTicks > 40) {
@@ -222,7 +222,7 @@ public class TridentAbility extends Ability {
 	public void onPullPacket(ServerPlayer player) {
 		if (thrownTrident == null || !isLinkedToPlayer || !hasLanded || pullingInTicks >= 0) return;
 		if (!player.getMainHandItem().isEmpty() || player.isSpectator() || InBetweenManager.isInInBetween(player)) return;
-		if (EffectRegistry.hasStickyFeet(player)) {
+		if (EffectRegistry.hasStickyFeet(player) || player.isPassenger()) {
 			snapLead(player);
 			return;
 		}

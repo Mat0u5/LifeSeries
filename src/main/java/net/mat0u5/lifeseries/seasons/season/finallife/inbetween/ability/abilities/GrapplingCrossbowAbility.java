@@ -59,6 +59,9 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 		if (hook != null && (hook.isRemoved() || player == null)) {
 			removeHook();
 		}
+		else if (isSwinging && player.isPassenger()) {
+			removeHook();
+		}
 		else if (isInUse()) {
 			player.resetFallDistance();
 			if (isSwinging) useFood(player);
@@ -135,6 +138,11 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 			return;
 		}
 		if (!hook.isHooked()) return;
+
+		if (player.isPassenger()) {
+			removeHook();
+			return;
+		}
 
 		if (!isSwinging && hook.getHookedIn() == null && !hasEnoughFood(player)) {
 			ModifiableSound.FINALLIFE_ABILITY_NO_FOOD.play(player);

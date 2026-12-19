@@ -4,8 +4,10 @@ import com.google.common.collect.Lists;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.MoreDropsAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -34,8 +36,10 @@ import net.minecraft.core.Holder;
 import java.util.ArrayList;
 import java.util.stream.Stream;
 //?}
-//? if > 1.20.5
+//? if > 1.20.5 {
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+//?}
 //? if >= 26.1
 import net.minecraft.world.item.ItemInstance;
 //? if > 1.20 && <= 1.20.5 {
@@ -267,6 +271,17 @@ public class EnchantmentHelperMixin {
     private static void modifyFortune(Holder<Enchantment> enchantment, ItemInstance stack, CallbackInfoReturnable<Integer> cir) {
     //?}
         if (enchantment.is(Enchantments.FORTUNE) && MoreDropsAbility.hasMoreDrops(MoreDropsAbility.capturedEntity)) cir.setReturnValue(cir.getReturnValue() + MoreDropsAbility.getFortuneLevelAdd());
+    }
+    //?}
+
+    @Inject(method = "getDamageProtection", at = @At("HEAD"), cancellable = true)
+    //? if <= 1.20.5 {
+    /*private static void ignoreProtection(Iterable<ItemStack> armor, DamageSource source, CallbackInfoReturnable<Integer> cir) {
+        if (!LifeSeries.isClientOrDisabled() && SnailProtectAbility.ignoresArmor(source)) cir.setReturnValue(0);
+    }
+    *///?} else {
+    private static void ignoreProtection(ServerLevel level, LivingEntity entity, DamageSource source, CallbackInfoReturnable<Float> cir) {
+        if (!LifeSeries.isClientOrDisabled() && SnailProtectAbility.ignoresArmor(source)) cir.setReturnValue(0F);
     }
     //?}
 }

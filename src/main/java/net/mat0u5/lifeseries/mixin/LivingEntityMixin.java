@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.entity.snail.Snail;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.registries.EffectRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.superpower.SuperPunch;
@@ -118,6 +119,18 @@ public abstract class LivingEntityMixin {
         if (LifeSeries.isClientOrDisabled()) return amount;
         if (!((Object) this instanceof ServerPlayer player)) return amount;
         return AbilityManager.modifyDamage(player, source, amount);
+    }
+
+    @Inject(method = "getDamageAfterArmorAbsorb", at = @At("HEAD"), cancellable = true)
+    private void ignoreArmor(DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
+        if (LifeSeries.isClientOrDisabled() || !((Object) this instanceof ServerPlayer)) return;
+        if (SnailProtectAbility.ignoresArmor(source)) cir.setReturnValue(amount);
+    }
+
+    @Inject(method = "getDamageAfterMagicAbsorb", at = @At("RETURN"), cancellable = true)
+    private void capDamage(DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
+        if (LifeSeries.isClientOrDisabled() || !((Object) this instanceof ServerPlayer)) return;
+        cir.setReturnValue(AbilityManager.capDamageAfterArmor(source, cir.getReturnValue()));
     }
 
     //? if = 1.21.2 {

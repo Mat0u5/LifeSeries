@@ -20,7 +20,6 @@ public class EffectRegistry {
 	public static final float STICKY_FEET_JUMP_SPEED_FACTOR = 0.4f;
 	public static final float STICKY_FEET_SPEED_FACTOR = 0.15f;
 	public static final float STICKY_FEET_JUMP_FACTOR = 0.4f;
-	private static final int POISON_ATTACK_TICKS = 60;
 
 	//? if <= 1.20.3 {
 	/*public static final MobEffect STICKY_FEET = Registry.register(BuiltInRegistries.MOB_EFFECT, IdentifierHelper.lifeseries("sticky_feet"), new MobEffect(MobEffectCategory.HARMFUL, 0xA9656A) {});
@@ -39,7 +38,8 @@ public class EffectRegistry {
 
 	public static void poisonAttack(Entity attacker, Entity target) {
 		if (attacker instanceof LivingEntity livingAttacker && livingAttacker.hasEffect(POISON_ATTACK) && target instanceof LivingEntity livingTarget) {
-			livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_ATTACK_TICKS), attacker);
+			livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 60), attacker);
+			livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60), attacker);
 		}
 	}
 

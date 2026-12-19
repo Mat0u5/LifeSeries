@@ -146,11 +146,14 @@ public class AbilityManager {
 	}
 
 	public static float modifyDamage(ServerPlayer player, DamageSource source, float amount) {
-		amount = ThrowEndCrystalsAbility.modifyCrystalDamage(source, amount);
 		for (Ability ability : getActiveAbilities(player)) {
 			amount = ability.modifyDamage(source, amount);
 		}
 		return amount;
+	}
+
+	public static float capDamageAfterArmor(DamageSource source, float amount) {
+		return ThrowEndCrystalsAbility.capCrystalDamage(source, amount);
 	}
 
 	public static boolean preventDamage(ServerPlayer player, DamageSource source, float amount) {

@@ -50,7 +50,7 @@ public class GrapplingCrossbowClient {
 		swingHand(player);
 		if (hook == null) delayTicks = HOOK_DELAY;
 		if (hook == null || !hook.isHooked()) return;
-		if (isSwinging || hook.getHookedIn() != null) {
+		if (isSwinging || hook.getHookedIn() != null || player.isPassenger()) {
 			hook.discard();
 			hook = null;
 			isSwinging = false;
