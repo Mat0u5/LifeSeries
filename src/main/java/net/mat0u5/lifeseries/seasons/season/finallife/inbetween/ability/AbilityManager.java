@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ParryAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SmokeScreenAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
@@ -63,6 +64,7 @@ public class AbilityManager {
 		}
 		SnailProtectAbility.updateShoulderSnails();
 		SmokeScreenAbility.tickClouds();
+		ParryAbility.tickDiscombobulated();
 	}
 
 	private static void checkDisabledAbilities() {
@@ -153,7 +155,9 @@ public class AbilityManager {
 	}
 
 	public static float capDamageAfterArmor(DamageSource source, float amount) {
-		return ThrowEndCrystalsAbility.capCrystalDamage(source, amount);
+		float cap1 = ThrowEndCrystalsAbility.capCrystalDamage(source, amount);
+		float cap2 = ParryAbility.capCounterDamage(source, cap1);
+		return cap2;
 	}
 
 	public static boolean preventDamage(ServerPlayer player, DamageSource source, float amount) {

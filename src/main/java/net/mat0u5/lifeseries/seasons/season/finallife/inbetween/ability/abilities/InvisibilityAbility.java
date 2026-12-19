@@ -25,7 +25,7 @@ import net.minecraft.core.Holder;
 
 public class InvisibilityAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> INVIS_DURATION_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_DURATION_TICKS);
-	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_RECHARGE_TICKS); // 9.2s? TODO check further
+	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_INVISIBILITY_RECHARGE_TICKS);
 
 	private static final int WARNING_TICKS_BEFORE_END = 40;
 	private int invisibleFor;

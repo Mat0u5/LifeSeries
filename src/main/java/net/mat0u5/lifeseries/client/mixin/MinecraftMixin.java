@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.client.mixin;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.GrapplingCrossbowClient;
+import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
 import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
 import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
@@ -31,11 +32,12 @@ public abstract class MinecraftMixin {
         ShieldBashClient.onKeyPress();
         GrapplingCrossbowClient.onKeyPress();
         TridentClient.onKeyPress();
+        ParryClient.onKeyPress();
     }
 
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void cancelAttack(boolean down, CallbackInfo ci) {
-        if (GrapplingCrossbowClient.shouldCancelClick() || TridentClient.shouldCancelAttack() || ThrowWeaponsClient.shouldCancelAttack()) ci.cancel();
+        if (GrapplingCrossbowClient.shouldCancelClick() || TridentClient.shouldCancelAttack() || ThrowWeaponsClient.shouldCancelAttack() || ParryClient.shouldCancelAttack()) ci.cancel();
     }
 
     @Inject(method = "doWorldLoad", at = @At("HEAD"))

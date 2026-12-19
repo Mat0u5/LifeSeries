@@ -1,6 +1,8 @@
 package net.mat0u5.lifeseries.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.entity.rideravager.RideRavager;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -29,5 +31,14 @@ public abstract class LocalPlayerMixin {
             jumpRidingScale = Math.min((float) jumpRidingTicks / RideRavager.CHARGE_TICKS, 1);
         }
         ravager.setClientCharge(jumpRidingTicks > 0 ? jumpRidingScale : 0);
+    }
+
+    //? if <= 1.21.4 {
+    /*@ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+    *///?} else {
+    @ModifyExpressionValue(method = "modifyInput", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+    //?}
+    private boolean simulateSlowDown(boolean original) {
+        return original || ParryClient.isParrying();
     }
 }

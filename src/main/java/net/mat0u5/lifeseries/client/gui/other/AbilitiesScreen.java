@@ -313,7 +313,7 @@ public class AbilitiesScreen extends Screen {
 			String title = ability.title();
 			String descriptionText = ability.description().trim();
 			String additionalDescription = ability.additionalDescription().trim();
-			if (additionalDescription.contains("{}")) { // TODO might need to be changed
+			if (additionalDescription.contains("{}")) {
 				additionalDescription = TextUtils.formatString(additionalDescription, AbilitiesClient.getTriggerKeyName(ability).getString());
 			}
 			String[] summoned = activeAbility.extraInfo().split(";", 3);

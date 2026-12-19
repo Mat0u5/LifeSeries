@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.client.render;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
+import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
@@ -69,7 +70,8 @@ public class ClientRenderer {
     private static void renderAbilityScreenEffects(GuiGraphicsExtractor graphics) {
         float dashBlur = DashClient.currentBlur();
         float glass = InvisibilityClient.getGlassEffectStrength();
-        if (dashBlur <= 0 && glass <= 0 && !SummonClient.isSunEffectActive()) return;
+        float discombobulated = ParryClient.getEffectStrength();
+        if (dashBlur <= 0 && glass <= 0 && discombobulated <= 0 && !SummonClient.isSunEffectActive()) return;
         if (!InBetweenShaders.screenAvailable()) return;
         Window currentWindow = Minecraft.getInstance().getWindow();
         float aspect = (float) currentWindow.getWidth() /Math.max(1, currentWindow.getHeight());
@@ -78,7 +80,8 @@ public class ClientRenderer {
             return;
         }
         int alpha = 255 - Math.round(glass*254);
-        InBetweenShaders.drawScreen(graphics, (alpha << 24) | (Math.round(dashBlur * 255) << 16), InvisibilityClient.getGlassTime(), aspect);
+        int shake = Math.round((ParryClient.getShake() * 0.5F + 0.5F) * 255);
+        InBetweenShaders.drawScreen(graphics, (alpha << 24) | (Math.round(dashBlur * 255) << 16) | (Math.round(discombobulated * 255) << 8) | shake, InvisibilityClient.getGlassTime(), aspect + ParryClient.SHADER_MODE);
     }
 
     public static void postRender(GuiGraphicsExtractor graphics) {

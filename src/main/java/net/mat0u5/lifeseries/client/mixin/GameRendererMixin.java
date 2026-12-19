@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = GameRenderer.class)
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public class GameRendererMixin {
-    //TODO check clampFov
 //? if >= 1.21.6 {
 	//? if <= 26.1 {
 	/*@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"))

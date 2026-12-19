@@ -79,7 +79,7 @@ public class ThrowEndCrystalsAbility extends ChargeAbility {
 		EndCrystal crystal = new EndCrystal(player.level(), player.getX(), player.getY() + player.getBbHeight(), player.getZ());
 		crystal.addTag(HELD_CRYSTAL_TAG);
 		crystal.setShowBottom(false);
-		setCrystalInvulnerable(crystal, true); //TODO it is unknown whether this is true.
+		setCrystalInvulnerable(crystal, true);
 
 		((IPlayer) player).ls$getServerLevel().addFreshEntity(crystal);
 		mountCrystalOnPlayer(crystal, player);

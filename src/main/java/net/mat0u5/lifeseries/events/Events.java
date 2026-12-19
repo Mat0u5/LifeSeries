@@ -10,6 +10,7 @@ import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeapon;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ParryAbility;
 import net.mat0u5.lifeseries.seasons.season.secretlife.SecretKeeper;
 import net.mat0u5.lifeseries.seasons.season.secretlife.SecretLife;
 import net.mat0u5.lifeseries.seasons.season.wildlife.morph.MorphManager;
@@ -282,6 +283,7 @@ public class Events {
         try {
             if (!LifeSeries.isLogicalSide()) return InteractionResult.PASS;
             if (InBetweenManager.shouldBlockInteractions(player)) return InteractionResult.FAIL;
+            if (ParryAbility.isDiscombobulated(player) || ParryAbility.isParrying(player)) return InteractionResult.FAIL;
             if (player instanceof ServerPlayer serverPlayer) {
                 currentSeason.onAttackEntity(serverPlayer, serverPlayer.level(), entity);
             }

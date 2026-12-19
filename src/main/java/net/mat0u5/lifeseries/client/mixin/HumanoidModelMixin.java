@@ -1,6 +1,7 @@
 package net.mat0u5.lifeseries.client.mixin;
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
+import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.abilities.ThrowEndCrystalsClient;
 import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
@@ -43,6 +44,7 @@ public class HumanoidModelMixin {
 		TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
 		ThrowEndCrystalsClient.poseHoldingArms((HumanoidModel<?>) (Object) this, entity);
 		ThrowWeaponsClient.posePullingArm((HumanoidModel<?>) (Object) this, entity);
+		ParryClient.poseArm((HumanoidModel<?>) (Object) this, entity);
 		SummonClient.modelProgress = SummonClient.getMaterializeProgress(entity);
 		if (age == 0) return;
 		if (SummonClient.isBeingSummoned(entity)) {
@@ -58,6 +60,7 @@ public class HumanoidModelMixin {
 			TridentClient.poseSpinningArm((HumanoidModel<?>) (Object) this, entity);
 			ThrowEndCrystalsClient.poseHoldingArms((HumanoidModel<?>) (Object) this, entity);
 			ThrowWeaponsClient.posePullingArm((HumanoidModel<?>) (Object) this, entity);
+			ParryClient.poseArm((HumanoidModel<?>) (Object) this, entity);
 		}
 		if (!SummonClient.isBeingSummoned(accessor.ml$getEntity())) return;
 		SummonClient.animateEntity((HumanoidModel<?>) (Object) this, accessor.ml$getEntity());

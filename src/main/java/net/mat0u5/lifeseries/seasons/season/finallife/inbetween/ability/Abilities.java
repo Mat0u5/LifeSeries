@@ -29,19 +29,19 @@ public enum Abilities {
 	,MORE_DROPS(MoreDropsAbility::new, AbilityIcon.effect("luck"), "More Drops", ChatFormatting.GREEN, "Permanent Luck {0}, for more mob and block drops.", "")
 	,PROJECTILE_PROTECTION(ProjectileProtectionAbility::new, AbilityIcon.item(Items.BOW), "Projectile Protection", Abilities.BROWN_COLOR, "Take {0} less projectile damage.", "• This is in addition to your armour enchantments.")
 	,RESISTANCE(ResistanceAbility::new, AbilityIcon.effect("resistance"), "Resistance", ChatFormatting.GRAY, "Permanent Resistance {0}.", "• This is in addition to your armour enchantments.")
-	,SATURATION(SaturationAbility::new, AbilityIcon.effect("saturation"), "Saturation", ChatFormatting.GOLD, "Regenerate health twice as fast when your hunger bar is nearly full.", "") //TODO extended description
+	,SATURATION(SaturationAbility::new, AbilityIcon.effect("saturation"), "Saturation", ChatFormatting.GOLD, "Regenerate health twice as fast when your hunger bar is nearly full.", "")
 	,SECOND_WIND(SecondWindAbility::new, AbilityIcon.custom("second_wind"), "Second Wind", ChatFormatting.YELLOW, "When you drop below {0} hearts, quickly heal back up to {1}.", "")
 	,SHIELD_BASH(ShieldBashAbility::new, AbilityIcon.custom("shield_bash"), "Shield Bash", Abilities.BROWN_COLOR, "Launch back nearby players with a shield attack. ", "• Attack while blocking with a shield to activate.")
 	//? if > 1.20.3 {
 	,SMALLER(SmallerAbility::new, AbilityIcon.item(Items.CAKE), "Smaller", Abilities.BROWN_COLOR, "Your model and hitbox are slightly smaller and harder to hit. ", "")
 	//?}
-	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, "You have a pet snail, who acts as a temporary shield and will chase down anyone who attacks you.", "") //TODO description + color
+	,SNAIL_PROTECT(SnailProtectAbility::new, AbilityIcon.custom("snail_protect"), "Snail Protect", Abilities.BROWN_COLOR, "A snail on your shoulder protects you from attacks", "• Upon hit the snail will dismount and target your attacker.")
 	,SPEED(SpeedAbility::new, AbilityIcon.effect("speed"), "Speed", ChatFormatting.AQUA, "Permanent Speed {0}", "")
 	,SUMMON(SummonAbility::new, AbilityIcon.custom("summon"), "???", Abilities.BROWN_COLOR, "???", "§ePress [{}] to activate")
-	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, "Hold right-click with a sword to charge, then left-click to throw it.", "") //TODO description + color
+	,THROW_SWORDS(ThrowSwordsAbility::new, AbilityIcon.item(Items.DIAMOND_SWORD), "Throw Swords", ChatFormatting.AQUA, "Hold right-click with a sword to charge, then left-click to throw it.", "")
 
 	,INVISIBILITY(InvisibilityAbility::new, AbilityIcon.effect("invisibility"), "Invisibility", ChatFormatting.WHITE, "Turn fully invisible with Speed I for {0}.", "• Hitting a player or getting hit ends it early.\n\n§ePress [{}] to activate")
-	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, "Hold right-click with an axe to charge, then left-click to throw it.", "") // TODO description updates?
+	,THROW_AXES(ThrowAxesAbility::new, AbilityIcon.item(Items.DIAMOND_AXE), "Throw Axes", ChatFormatting.AQUA, "Hold right-click with an axe to charge, then left-click to throw it.", "")
 	,THROW_END_CRYSTALS(ThrowEndCrystalsAbility::new, AbilityIcon.custom("throw_end_crystals"), "Throw End Crystals", ChatFormatting.LIGHT_PURPLE, "Summon an end crystal above your head, then throw it.", "• Press the powerup key once to hold the crystal, and again to throw it.\n\n§ePress [{}] to activate")
 	,SMOKE_SCREEN(SmokeScreenAbility::new, AbilityIcon.custom("smoke_screen"), "Smoke Screen", ChatFormatting.GRAY, "Throw a smoke bomb that blinds other players within {0} blocks.", "• The cloud lasts {1}.\n• Also gives nausea and hunger. You aren't affected.\n\n§ePress [{}] to activate")
 	,GROUND_POUND(GroundPoundAbility::new, AbilityIcon.custom("ground_pound"), "Ground Pound", Abilities.BROWN_COLOR, "Jump up and slam down. Levitate nearby players when you land.", "• Players within {0} blocks levitate for 3 seconds.\n• Slamming from 5 blocks or above deals damage to affected players.\n• No fall damage from the slam.\n\n§ePress [{}] to activate")
@@ -49,7 +49,7 @@ public enum Abilities {
 	,TRIDENT(TridentAbility::new, AbilityIcon.custom("trident"), "Trident", ChatFormatting.AQUA, "A trident to block attacks and pull yourself around.", "• Right-click after throwing to pull yourself to it.\n• Left-click to spin and block arrows or push back players in front of you.")
 
 	,RIDE_RAVAGER(RideRavagerAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, "Summon a ravager and ride it.", "• Press the key while riding the ravager to switch between normal mode and mining mode.\n• Hold jump to charge. The faster the ravager gets, the more damage it does and the further it knocks back players and mobs.\n• When in mining mode, charging will additionally break all blocks in the way.\n\n§ePress [{}] to activate")
-	//,PARRY(EmptyAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, "Unknown", "")// TODO description + color + behavior
+	,PARRY(ParryAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, "Press the powerup key whilst holding your weapon to counter an attacker.", "• The attacker takes damage, is knocked back and stunned\n\n§ePress [{}] to activate")
 
 	;
 
@@ -106,6 +106,7 @@ public enum Abilities {
 			case INVISIBILITY -> config.ABILITY_INVISIBILITY_ENABLED;
 			case KNOCKBACK_RESISTANCE -> config.ABILITY_KNOCKBACK_RESISTANCE_ENABLED;
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_ENABLED;
+			case PARRY -> config.ABILITY_PARRY_ENABLED;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_ENABLED;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_ENABLED;
 			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_ENABLED;
@@ -146,6 +147,7 @@ public enum Abilities {
 			case INVISIBILITY -> config.ABILITY_INVISIBILITY_HEARTS;
 			case KNOCKBACK_RESISTANCE -> config.ABILITY_KNOCKBACK_RESISTANCE_HEARTS;
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_HEARTS;
+			case PARRY -> config.ABILITY_PARRY_HEARTS;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_HEARTS;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_HEARTS;
 			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_HEARTS;
@@ -198,6 +200,7 @@ public enum Abilities {
 			case INVISIBILITY -> config.ABILITY_INVISIBILITY_TYPE;
 			case KNOCKBACK_RESISTANCE -> config.ABILITY_KNOCKBACK_RESISTANCE_TYPE;
 			case MORE_DROPS -> config.ABILITY_MORE_DROPS_TYPE;
+			case PARRY -> config.ABILITY_PARRY_TYPE;
 			case PROJECTILE_PROTECTION -> config.ABILITY_PROJECTILE_PROTECTION_TYPE;
 			case RESISTANCE -> config.ABILITY_RESISTANCE_TYPE;
 			case RIDE_RAVAGER -> config.ABILITY_RIDE_RAVAGER_TYPE;

@@ -164,9 +164,6 @@ public class LivesManager {
     }
 
     public int defaultTeamGainLife(String teamName) {
-        if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
-            //TODO - unknown
-        }
         if (LifeSeries.isSeason(Seasons.WILD_LIFE)) {
             if (teamName.equals("lives_1") || teamName.equals("lives_2")) {
                 return 4;

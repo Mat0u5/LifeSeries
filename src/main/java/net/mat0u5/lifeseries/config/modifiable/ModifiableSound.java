@@ -250,6 +250,8 @@ public enum ModifiableSound {
 	//?}
 	,FINALLIFE_THROW_END_CRYSTALS(Seasons.FINAL_LIFE, SoundEvents.END_PORTAL_FRAME_FILL)
 	,FINALLIFE_SMOKE_SCREEN(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXTINGUISH_FIRE)
+	,FINALLIFE_PARRY_START(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_parry"))
+	,FINALLIFE_PARRY_HIT(Seasons.FINAL_LIFE, SoundEvents.SHIELD_BLOCK)
 	,FINALLIFE_RIDE_RAVAGER_MOUNT(Seasons.FINAL_LIFE, SoundEvents.HORSE_SADDLE)
 	,FINALLIFE_RIDE_RAVAGER_DESPAWN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)
 	,FINALLIFE_RIDE_RAVAGER_MINING_MODE(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_ravager_mine"))

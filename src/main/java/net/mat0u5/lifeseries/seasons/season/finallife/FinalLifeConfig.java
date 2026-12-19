@@ -513,6 +513,34 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.moredrops");
+	public final ConfigurableValue<Boolean> ABILITY_PARRY_ENABLED = ConfigurableValue.register(this, "ability_parry_enabled", true)
+			.name("Parry Enabled")
+			.description("Controls whether this ability is enabled.")
+			.setNew(true)
+			.group("season.abilities.parry").groupHeader(true);
+	public final ConfigurableValue<Integer> ABILITY_PARRY_HEARTS = ConfigurableValue.register(this, "ability_parry_hearts", 2, ConfigTypes.PLAYER_HEARTS)
+			.bounded(-10, 10)
+			.name("Ability Hearts")
+			.description("Controls how many hearts this ability will add/subtract.")
+			.group("season.abilities.parry");
+	public final ConfigurableValue<Ability.AbilityType> ABILITY_PARRY_TYPE = ConfigurableValue.register(this, "ability_parry_type", Ability.AbilityType.RED)
+			.name("Ability Type")
+			.description("Controls the type of this ability, which decides on which deaths it can show up.")
+			.setNew(true)
+			.serverShared()
+			.group("season.abilities.parry");
+	public final ConfigurableValue<Integer> ABILITY_PARRY_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_parry_recharge_ticks", 9 * 20)
+			.bounded(0, null)
+			.name("Recharge Ticks")
+			.description("How many ticks the ability takes to recharge.")
+			.setNew(true)
+			.group("season.abilities.parry");
+	public final ConfigurableValue<Integer> ABILITY_PARRY_STUNNED_TICKS = ConfigurableValue.register(this, "ability_parry_stunned_ticks", 2 * 20)
+			.bounded(0, null)
+			.name("Stunned Ticks")
+			.description("How long the attacker is stunned for.")
+			.setNew(true)
+			.group("season.abilities.parry");
 	public final ConfigurableValue<Boolean> ABILITY_PROJECTILE_PROTECTION_ENABLED = ConfigurableValue.register(this, "ability_projectile_protection_enabled", true)
 			.name("Projectile Protection Enabled")
 			.description("Controls whether this ability is enabled.")

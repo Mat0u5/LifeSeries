@@ -126,7 +126,7 @@ public class ThrowWeaponsClient {
 		attackHeldSinceThrow = false;
 	}
 
-	private static boolean isRightArm(LivingEntity entity, InteractionHand hand) {
+	public static boolean isRightArm(LivingEntity entity, InteractionHand hand) {
 		return (hand == InteractionHand.MAIN_HAND) == (entity.getMainArm() == HumanoidArm.RIGHT);
 	}
 
@@ -155,6 +155,10 @@ public class ThrowWeaponsClient {
 		float progress = getPullProgress(entity);
 		InteractionHand hand = ThrownWeaponManager.getChargingHand(entity);
 		if (progress <= 0 || hand == null) return;
+		poseArm(model, entity, hand, progress);
+	}
+
+	public static void poseArm(HumanoidModel<?> model, LivingEntity entity, InteractionHand hand, float progress) {
 		boolean right = isRightArm(entity, hand);
 		ModelPart arm = right ? model.rightArm : model.leftArm;
 		int invert = right ? 1 : -1;

@@ -424,6 +424,11 @@
             "lifeseries:finallife/ravager_normal"
         ]
     },
+    "finallife_parry": {
+        "sounds": [
+            "lifeseries:finallife/parry"
+        ]
+    },
     "finallife_summon_sun": {
         "sounds": [
             {

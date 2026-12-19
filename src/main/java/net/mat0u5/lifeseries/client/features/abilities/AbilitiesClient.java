@@ -103,6 +103,9 @@ public class AbilitiesClient {
 		if (ability == Abilities.RESISTANCE || ability == Abilities.FIRE_RESISTANCE || ability == Abilities.KNOCKBACK_RESISTANCE || ability == Abilities.PROJECTILE_PROTECTION || ability == Abilities.BLAST_RESISTANCE) {
 			infoText.append("§7You have gained ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
 		}
+		else if (ability == Abilities.GRAPPLING_CROSSBOW) {
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
+		}
 		//? if > 1.20.3 {
 		else if (ability == Abilities.SMALLER) {
 			infoText.append("§7You are now ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append("§7!");
@@ -128,7 +131,12 @@ public class AbilitiesClient {
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
 					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to hold one, and again to throw it.");
 		}
-		else if (ability.additionalDescription().contains("{}")) { // TODO might need to be changed
+		else if (ability == Abilities.PARRY) {
+			showMoreDetailsText = false;
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
+					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 whilst holding a weapon to activate it.");
+		}
+		else if (ability.additionalDescription().contains("{}")) {
 			showMoreDetailsText = false;
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
 					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to activate it.");
@@ -233,6 +241,7 @@ public class AbilitiesClient {
 		SmokeScreenClient.reset();
 		ThrowEndCrystalsClient.reset();
 		ThrowWeaponsClient.reset();
+		ParryClient.reset();
 		SummonClient.reset();
 	}
 

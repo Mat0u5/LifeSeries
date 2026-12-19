@@ -29,6 +29,9 @@ const float LS_GLASS_DISPERSION = 0.035;
 const float LS_GLASS_BLUR = 0.004;
 const int LS_SUN_SAMPLES = 32;
 const float LS_SUN_BLUR = 0.018;
+const float LS_ABILITY_MODE = 100.0;
+const int LS_SHAKE_SAMPLES = 10;
+const float LS_SHAKE_SHIFT = 0.03;
 
 float lsHash(vec2 p) {
     uvec2 q = uvec2(ivec2(p)) * uvec2(1597334673u, 3812015801u);
@@ -167,24 +170,37 @@ vec3 lsSunEffect(vec2 uv, float white, float strength, float blur, float sunHeig
     return mix(color, vec3(1.0 - 0.72 * smoothstep(0.42, 0.92, radius)), white);
 }
 
+vec3 lsShake(vec2 uv, float shake) {
+    float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    vec3 sum = vec3(0.0);
+    for (int i = 0; i < LS_SHAKE_SAMPLES; i++) {
+        float t = (float(i) + jitter) / float(LS_SHAKE_SAMPLES);
+        sum += texture(Sampler0, clamp(uv + vec2(shake * LS_SHAKE_SHIFT * mix(0.3, 1.0, t), 0.0), vec2(0.001), vec2(0.999))).rgb;
+    }
+    return sum / float(LS_SHAKE_SAMPLES);
+}
+
 void main() {
     if (extra.y < 0.0) {
         fragColor = vec4(lsSunEffect(screenUv, params.r, params.g, params.b, extra.x, -extra.y), 1.0);
         return;
     }
-    float blur = params.g;
+    bool ability = extra.y >= LS_ABILITY_MODE;
+    float blur = ability ? 0.0 : params.g;
     float dashBlur = params.r;
-    float swallow = params.b;
+    float swallow = ability ? 0.0 : params.b;
     float glass = 1.0 - params.a;
+    float discombobulated = ability ? params.g : 0.0;
     float time = extra.x;
-    float aspect = max(extra.y, 0.01);
+    float aspect = max(extra.y - (ability ? LS_ABILITY_MODE : 0.0), 0.01);
 
-    vec3 color = lsScene(swallow > 0.0 ? lsRipple(screenUv, swallow, time, aspect) : screenUv, max(blur, dashBlur), blur);
+    vec3 color = discombobulated > 0.0 && dashBlur <= 0.001 ? lsShake(screenUv, (params.b * 2.0 - 1.0) * discombobulated) : lsScene(swallow > 0.0 ? lsRipple(screenUv, swallow, time, aspect) : screenUv, max(blur, dashBlur), blur);
     if (swallow > 0.0) {
         color = lsSwallowSmoke(color, screenUv, swallow, time, aspect);
     }
     else if (glass > 0.002) {
         color = lsGlass(screenUv, color, glass, time, aspect);
     }
+    color = mix(color, vec3(dot(color, vec3(0.299, 0.587, 0.114))), 0.5 * discombobulated);
     fragColor = vec4(color, 1.0);
 }
