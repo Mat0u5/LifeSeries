@@ -581,7 +581,7 @@ public class BoogeymanCommand extends CustomCommand {
             return -1;
         }
 
-        if (spawn ? !bm.isDeadBoogeyman(target) : bm.isDespawnedBoogeyman(target)) {
+        if (bm.isDeadBoogeyman(target) != spawn) {
             sendCommandFailure(source, spawn ? ModifiableText.FINALLIFE_BOOGEYMAN_COMMAND_ALREADY_SPAWNED.get() : ModifiableText.FINALLIFE_BOOGEYMAN_COMMAND_ALREADY_DESPAWNED.get());
             return -1;
         }

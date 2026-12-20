@@ -20,15 +20,12 @@ public class InBetweenWindowManager {
 	private List<InBetweenMemory> memories;
 	private final List<PlacedWindow> windows = new ArrayList<>();
 
-	private final boolean disabled;
-
-	public InBetweenWindowManager(ServerPlayer player, int deathNumber, boolean disabled) {
-		this.disabled = disabled;
-		this.memories = disabled ? List.of() : InBetweenFileSync.getLoadedMemories(player, deathNumber);
+	public InBetweenWindowManager(ServerPlayer player, int deathNumber) {
+		this.memories = InBetweenFileSync.getLoadedMemories(player, deathNumber);
 	}
 
 	public void onMemoriesLoaded(ServerPlayer player, List<InBetweenMemory> loaded) {
-		if (disabled || loaded.equals(memories)) return;
+		if (loaded.equals(memories)) return;
 		memories = loaded;
 		createWindows();
 		if (InBetweenManager.isInInBetween(player)) {

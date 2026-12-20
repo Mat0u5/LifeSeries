@@ -114,16 +114,10 @@ public class FinalLife extends Season {
 
 	@Override
 	public boolean sessionStart() {
-		finalLifeBoogeymanManager.onSessionStart();
 		super.sessionStart();
 		InBetweenTriviaManager.killAllBots();
 		AbilityManager.onSessionStart();
 		return true;
-	}
-	@Override
-	public void addSessionActions() {
-		super.addSessionActions();
-		finalLifeBoogeymanManager.addSessionActions();
 	}
 
 	@Override

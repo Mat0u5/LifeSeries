@@ -7,8 +7,6 @@ import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
-import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
-import net.mat0u5.lifeseries.seasons.session.SessionAction;
 import net.mat0u5.lifeseries.seasons.session.SessionTranscript;
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
@@ -64,21 +62,16 @@ import net.minecraft.core.Holder;
 
 public class FinalLifeBoogeymanManager {
 	public static final String SCOREBOARD_NAME = "finallife_boogeyman";
-	public static final String INBETWEEN_ENTERS_SCOREBOARD_NAME = "finallife_boogeyman_inbetween_enters";
 	public static final String TEAM_NAME = "finallife_boogeyman";
 	public static final String DEFAULT_USERNAME = "The_Boogeyman";
 	private static final int SCOREBOARD_STATUS_ALIVE = 1;
 	private static final int SCOREBOARD_STATUS_DEAD = 2;
-	private static final int SCOREBOARD_STATUS_SPAWNING = 3; // Goes through the In-Between before spawning in
-	private static final int SCOREBOARD_STATUS_DYING = 4; // Goes through the In-Between after death
 	private static final int HEARTBEAT_DELAY_FAR = 40;
 	private static final int HEARTBEAT_DELAY_CLOSE = 10;
 	private static final float HEARTBEAT_VOLUME_FAR = 0.2f;
 	private static final float HEARTBEAT_VOLUME_CLOSE = 1;
 	private static final double HEARTBEAT_MAX_DISTANCE = 5;
 	public static boolean hideAdvancementMessage = false;
-	public final ConfigRef<Integer> IN_BETWEEN_SPAWN_VISITS = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_INBETWEEN_SPAWN_VISITS);
-	public final ConfigRef<Boolean> IN_BETWEEN_ON_DEATH = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH);
 	public final ConfigRef<Double> SPAWN_MINUTE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE);
 	public final ConfigRef<Boolean> BOOGEYMAN_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN);
 	public final ConfigRef<List<String>> BOOGEYMAN_LIST = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_LIST);
@@ -127,18 +120,16 @@ public class FinalLifeBoogeymanManager {
 
 	public void createScoreboardsIfNecessary() {
 		ScoreboardUtils.createObjective(SCOREBOARD_NAME);
-		ScoreboardUtils.createObjective(INBETWEEN_ENTERS_SCOREBOARD_NAME);
 	}
 
 	public void resetScoreboard() {
 		ScoreboardUtils.removeObjective(SCOREBOARD_NAME);
-		ScoreboardUtils.removeObjective(INBETWEEN_ENTERS_SCOREBOARD_NAME);
 		createScoreboardsIfNecessary();
 	}
 
 	public void onPlayerJoin(ServerPlayer player) {
 		PlayerReference ref = PlayerReference.of(player);
-		if (isBoogeyman(player) && !player.isSpectator() && !InBetweenManager.isInInBetween(player)) {
+		if (isBoogeyman(player) && !player.isSpectator()) {
 			// To hide them before their profile is finished loading
 			hiddenGameModes.put(player.getUUID(), player.gameMode.getGameModeForPlayer());
 			player.setGameMode(GameType.SPECTATOR);
@@ -157,25 +148,14 @@ public class FinalLifeBoogeymanManager {
 		if (!isBoogeyman(player)) return EventResult.PASS;
 		if (isStoredAlive(player.getUUID())) {
 			announceLeave(player);
-			if (!InBetweenManager.isInInBetween(player)) onBoogeymanDeath(player, source);
+			onBoogeymanDeath(player, source);
 		}
 		// The death is cancelled, so the player would otherwise stay at 0 health
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.removeAllEffects();
-		if (!IN_BETWEEN_ON_DEATH.get() || InBetweenManager.isInInBetween(player) || isOutOfLives(player)) {
-			setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DEAD);
-			checkBoogeymanGameMode(player);
-			return EventResult.DENY;
-		}
-		setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DYING);
-		hiddenGameModes.remove(player.getUUID());
-		player.setGameMode(GameType.SPECTATOR);
-		PlayerReference ref = PlayerReference.of(player);
-		TaskScheduler.scheduleTask(1, () -> {
-			ServerPlayer dying = ref.get();
-			if (dying != null && isBoogeyman(dying)) checkBoogeymanGameMode(dying);
-		});
+		setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DEAD);
+		checkBoogeymanGameMode(player);
 		return EventResult.DENY;
 	}
 
@@ -195,45 +175,8 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	public void onLivesChanged(ServerPlayer player) {
-		if (isOutOfLives(player) && !isDespawnedBoogeyman(player.getUUID())) {
+		if (isOutOfLives(player) && !isDeadBoogeyman(player)) {
 			despawnBoogeyman(player.getUUID());
-		}
-	}
-
-	public void onSessionStart() {
-		if (SPAWN_MINUTE.get() <= 0) spawnDeadBoogeymen();
-	}
-
-	public void addSessionActions() {
-		if (!isEnabled() || SPAWN_MINUTE.get() <= 0) return; // If = 0, session start already spawned them in.
-		currentSession.addSessionAction(new SessionAction(Time.minutes(SPAWN_MINUTE.get()), ModifiableText.SESSION_ACTION_FINALLIFE_BOOGEYMAN_SPAWN.getString()) {
-			@Override
-			public void trigger() {
-				spawnDeadBoogeymen();
-			}
-		});
-	}
-
-	public void spawnDeadBoogeymen() {
-		//? if <= 1.20.2 {
-        /*for (Score entry : ScoreboardUtils.getScores(SCOREBOARD_NAME)) {
-            String uuid = entry.getOwner();
-            int score = entry.getScore();
-        *///?} else {
-		for (PlayerScoreEntry entry : ScoreboardUtils.getScores(SCOREBOARD_NAME)) {
-			String uuid = entry.owner();
-			int score = entry.value();
-			//?}
-			if (score == SCOREBOARD_STATUS_DEAD || score == SCOREBOARD_STATUS_DYING) {
-				try {
-					UUID uuidReal = UUID.fromString(uuid);
-					setStoredSpawning(uuidReal);
-					ServerPlayer player = PlayerUtils.getPlayer(uuidReal);
-					if (player != null && isBoogeyman(player)) {
-						checkBoogeymanGameMode(player);
-					}
-				} catch (Exception ignored) {}
-			}
 		}
 	}
 
@@ -247,14 +190,14 @@ public class FinalLifeBoogeymanManager {
 			String uuid = entry.owner();
 			int score = entry.value();
 			//?}
-			if (score == SCOREBOARD_STATUS_ALIVE || score == SCOREBOARD_STATUS_SPAWNING || score == SCOREBOARD_STATUS_DYING) {
+			if (score == SCOREBOARD_STATUS_ALIVE) {
 				ScoreboardUtils.setScore(uuid, SCOREBOARD_NAME, SCOREBOARD_STATUS_DEAD);
 				try {
 					UUID uuidReal = UUID.fromString(uuid);
 					ServerPlayer player = PlayerUtils.getPlayer(uuidReal);
 					if (player != null && isBoogeyman(player)) {
 						checkBoogeymanGameMode(player);
-						if (score == SCOREBOARD_STATUS_ALIVE) announceLeave(player);
+						announceLeave(player);
 					}
 				} catch (Exception ignored) {}
 			}
@@ -273,9 +216,58 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	public void tick() {
-		if (isEnabled() && HEARTBEAT.get()) {
+		if (!isEnabled()) return;
+
+		if (HEARTBEAT.get()) {
 			tickHeartbeats();
 		}
+		if (server.getTickCount() % 20 == 0) {
+			showSpawnHints();
+		}
+	}
+
+	private void showSpawnHints() {
+		Component hint = getSpawnHint();
+		if (hint == null) return;
+		for (ServerPlayer player : PlayerUtils.getAllPlayers()) {
+			if (isWaitingToSpawn(player)) {
+				((IPlayer) player).ls$message(hint, true);
+			}
+		}
+	}
+
+	@Nullable
+	private Component getSpawnHint() {
+		if (!currentSession.statusStarted()) {
+			return ModifiableText.FINALLIFE_BOOGEYMAN_SPAWN_WAITING.get();
+		}
+		Time remaining = getSpawnTime().diff(currentSession.getPassedTime());
+		if (remaining.getMicros() > 0) {
+			return ModifiableText.FINALLIFE_BOOGEYMAN_SPAWN_COUNTDOWN.get(remaining.format());
+		}
+
+		return ModifiableText.FINALLIFE_BOOGEYMAN_SPAWN_HINT.get(Component.keybind("key.lifeseries.triggerability"));
+	}
+
+	private Time getSpawnTime() {
+		return Time.minutes(SPAWN_MINUTE.get());
+	}
+
+	private boolean isWaitingToSpawn(ServerPlayer player) {
+		return isDeadBoogeyman(player) && player.isSpectator() && disguised.contains(player.getUUID()) && !isOutOfLives(player) && !InBetweenManager.isInInBetween(player);
+	}
+
+	private boolean canSpawnThemselves(ServerPlayer player) {
+		return currentSession.statusStarted() && currentSession.getPassedTime().isLargerThan(getSpawnTime()) && isWaitingToSpawn(player);
+	}
+
+	public static boolean onTriggerKey(ServerPlayer player) {
+		if (!(currentSeason instanceof FinalLife finalLife)) return false;
+		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
+		if (!bm.canSpawnThemselves(player)) return false;
+		((IPlayer) player).ls$message(Component.empty(), true);
+		bm.spawnBoogeyman(player.getUUID());
+		return true;
 	}
 
 	private void tickHeartbeats() {
@@ -305,7 +297,7 @@ public class FinalLifeBoogeymanManager {
 	}
 
 	private static boolean canHeartbeat(ServerPlayer player) {
-		return player.isAlive() && !player.isSpectator() && !InBetweenManager.isInInBetween(player);
+		return player.isAlive() && !player.isSpectator();
 	}
 
 	public static void disguiseBeforeJoin(ServerPlayer player) {
@@ -400,18 +392,13 @@ public class FinalLifeBoogeymanManager {
 		return isBoogeyman(uuid) && isStoredDead(uuid);
 	}
 
-	// Fully dead, not still in the In-Between after dying
-	public boolean isDespawnedBoogeyman(UUID uuid) {
-		if (!isBoogeyman(uuid)) return false;
-		Integer status = getStoredStatus(uuid);
-		return status != null && status == SCOREBOARD_STATUS_DEAD;
-	}
-
 	public void spawnBoogeyman(UUID uuid) {
-		setStoredSpawning(uuid);
+		setStoredStatus(uuid, SCOREBOARD_STATUS_ALIVE);
 		ServerPlayer player = PlayerUtils.getPlayer(uuid);
-		if (player == null) return;
+		if (player == null || !isBoogeyman(player)) return;
 		checkBoogeymanGameMode(player);
+		LevelUtils.summonHarmlessLightning(player);
+		announceJoin();
 	}
 
 	public void despawnBoogeyman(UUID uuid) {
@@ -449,35 +436,12 @@ public class FinalLifeBoogeymanManager {
 		boolean isBoogeyman = isBoogeyman(uuid);
 
 		if (isBoogeyman && !wasBoogeyman) {
-			setStoredStatus(uuid, SCOREBOARD_STATUS_ALIVE);
+			setStoredStatus(uuid, SCOREBOARD_STATUS_DEAD);
 			onBecameBoogeyman(player);
 		}
 		else if (!isBoogeyman && wasBoogeyman) {
 			clearStoredStatus(uuid);
 			onStoppedBeingBoogeyman(player, wasDead);
-		}
-	}
-
-	public static boolean shouldEnterInBetweenAgain(ServerPlayer player) {
-		if (!(currentSeason instanceof FinalLife finalLife)) return false;
-		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
-		if (!bm.isBoogeyman(player) || !bm.isStoredSpawning(player.getUUID())) return false;
-		int visits = bm.getSpawnInBetweenEnters(player.getUUID()) + 1;
-		ScoreboardUtils.setScore(player.getUUID().toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME, visits);
-		return visits < bm.IN_BETWEEN_SPAWN_VISITS.get();
-	}
-
-	public static void onExitInBetween(ServerPlayer player) {
-		if (!(currentSeason instanceof FinalLife finalLife)) return;
-		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
-		if (!bm.isBoogeyman(player)) return;
-		if (bm.isStoredDying(player.getUUID())) {
-			bm.setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DEAD);
-			bm.checkBoogeymanGameMode(player);
-		}
-		else if (bm.isStoredSpawning(player.getUUID())) {
-			bm.setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_ALIVE);
-			bm.announceJoin();
 		}
 	}
 
@@ -487,24 +451,13 @@ public class FinalLifeBoogeymanManager {
 		if (isOutOfLives(player)) {
 			setStoredStatus(uuid, SCOREBOARD_STATUS_DEAD);
 		}
-		if (isStoredDying(uuid)) {
-			if (InBetweenManager.isInInBetween(player)) return;
-			if (IN_BETWEEN_ON_DEATH.get() && InBetweenManager.ENABLED.get() && enterInBetweenHidden(player, hiddenGameMode)) {
-				return;
-			}
-			setStoredStatus(uuid, SCOREBOARD_STATUS_DEAD);
+		if (InBetweenManager.isInInBetween(player)) {
+			InBetweenManager.exitInBetween(player, null);
 		}
 		if (isDeadBoogeyman(player)) {
-			if (InBetweenManager.isInInBetween(player)) {
-				InBetweenManager.exitInBetween(player, null);
-			}
 			if (!player.isSpectator()) {
 				player.setGameMode(GameType.SPECTATOR);
 			}
-			return;
-		}
-		boolean spawnInInBetween = isStoredSpawning(uuid) && getSpawnInBetweenEnters(uuid) < IN_BETWEEN_SPAWN_VISITS.get() && InBetweenManager.ENABLED.get();
-		if (spawnInInBetween && !InBetweenManager.isInInBetween(player) && enterInBetweenHidden(player, hiddenGameMode)) {
 			return;
 		}
 		if (player.isSpectator()) {
@@ -515,24 +468,10 @@ public class FinalLifeBoogeymanManager {
 				PlayerUtils.safelyPutIntoSurvival(player);
 			}
 		}
-		if (isStoredSpawning(uuid)) {
-			if (spawnInInBetween && InBetweenManager.isInInBetween(player)) return;
-			setStoredStatus(uuid, SCOREBOARD_STATUS_ALIVE);
-			announceJoin();
-		}
 	}
 
 	private boolean isOutOfLives(ServerPlayer player) {
 		return livesManager.hasAssignedLives(player) && livesManager.isDead(player);
-	}
-
-	private boolean enterInBetweenHidden(ServerPlayer player, @Nullable GameType hiddenGameMode) {
-		if (!InBetweenManager.enterInBetween(player)) return false;
-		if (player.isSpectator()) {
-			boolean survival = hiddenGameMode == null || hiddenGameMode == GameType.SPECTATOR || hiddenGameMode == GameType.SURVIVAL;
-			player.setGameMode(survival ? GameType.ADVENTURE : hiddenGameMode);
-		}
-		return true;
 	}
 
 	private void restoreNormalGameMode(ServerPlayer player) {
@@ -579,7 +518,7 @@ public class FinalLifeBoogeymanManager {
 
 	private boolean hasStoredStatus(UUID uuid) {
 		Integer status = getStoredStatus(uuid);
-		return status != null && status >= SCOREBOARD_STATUS_ALIVE && status <= SCOREBOARD_STATUS_DYING;
+		return status != null && (status == SCOREBOARD_STATUS_ALIVE || status == SCOREBOARD_STATUS_DEAD);
 	}
 
 	private boolean isStoredAlive(UUID uuid) {
@@ -589,28 +528,7 @@ public class FinalLifeBoogeymanManager {
 
 	private boolean isStoredDead(UUID uuid) {
 		Integer status = getStoredStatus(uuid);
-		return status != null && (status == SCOREBOARD_STATUS_DEAD || status == SCOREBOARD_STATUS_DYING);
-	}
-
-	private boolean isStoredDying(UUID uuid) {
-		Integer status = getStoredStatus(uuid);
-		return status != null && status == SCOREBOARD_STATUS_DYING;
-	}
-
-	private boolean isStoredSpawning(UUID uuid) {
-		Integer status = getStoredStatus(uuid);
-		return status != null && status == SCOREBOARD_STATUS_SPAWNING;
-	}
-
-	private void setStoredSpawning(UUID uuid) {
-		setStoredStatus(uuid, SCOREBOARD_STATUS_SPAWNING);
-		ScoreboardUtils.setScore(uuid.toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME, 0);
-		AbilityManager.removeAbilitiesKeepHearts(uuid);
-	}
-
-	private int getSpawnInBetweenEnters(UUID uuid) {
-		Integer visits = ScoreboardUtils.getScore(uuid.toString(), INBETWEEN_ENTERS_SCOREBOARD_NAME);
-		return visits == null ? 0 : visits;
+		return status != null && status == SCOREBOARD_STATUS_DEAD;
 	}
 
 	private void setStoredStatus(UUID uuid, int status) {
@@ -713,7 +631,7 @@ public class FinalLifeBoogeymanManager {
 	public List<String> getSpawnSuggestions(boolean spawn) {
 		List<String> result = new ArrayList<>();
 		for (UUID uuid : boogeymen) {
-			if (spawn ? isStoredDead(uuid) : !isDespawnedBoogeyman(uuid)) result.add(getRealName(uuid));
+			if (isStoredDead(uuid) == spawn) result.add(getRealName(uuid));
 		}
 		return result;
 	}

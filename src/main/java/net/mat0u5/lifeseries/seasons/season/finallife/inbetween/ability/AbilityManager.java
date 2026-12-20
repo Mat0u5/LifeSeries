@@ -29,8 +29,6 @@ import java.util.*;
 public class AbilityManager {
 	private static final Map<UUID, List<Ability>> abilities = new HashMap<>();
 	private static final Set<Abilities> disabledAbilities = EnumSet.noneOf(Abilities.class);
-	public static final Map<UUID, Integer> permanentHearts = new HashMap<>();
-	private static final Map<UUID, List<Abilities>> pendingMessages = new HashMap<>();
 
 	// Sub-ins use the abilities of the player they are substituting
 	private static UUID getOwner(ServerPlayer player) {
@@ -102,8 +100,6 @@ public class AbilityManager {
 	}
 
 	public static void resetAllAbilities() {
-		permanentHearts.clear();
-		pendingMessages.clear();
 		PlayerUtils.getAllPlayers().forEach(AbilityManager::clearAbilities);
 		abilities.clear();
 		SummonAbility.waitingPlayers.clear();
@@ -215,29 +211,14 @@ public class AbilityManager {
 
 		Abilities ability = abilityInstance.ability();
 		if (delayedMessage) {
-			pendingMessages.computeIfAbsent(player.getUUID(), key -> new ArrayList<>()).add(ability);
-			schedulePendingMessages(PlayerReference.of(player), 100);
+			PlayerReference ref = PlayerReference.of(player);
+			TaskScheduler.schedulePriorityTask(100, () -> {
+				ServerPlayer target = ref.get();
+				if (target != null) addAbilityMessage(target, ability);
+			});
 		}
 		else {
 			addAbilityMessage(player, ability);
-		}
-	}
-
-	public static void setForcedAbility(ServerPlayer player, Abilities ability, boolean shouldHave) {
-		UUID owner = getOwner(player);
-		Ability current = getStoredAbility(player, ability);
-		if (shouldHave && current == null) {
-			Ability abilityInstance = ability.createAbility().setForced();
-			assignTriggerSlot(owner, abilityInstance);
-			abilities.computeIfAbsent(owner, uuid -> new ArrayList<>()).add(abilityInstance);
-			abilityInstance.bindOwner(owner);
-			if (ability.isEnabled()) abilityInstance.onStart();
-			sendUpdatePacket(player);
-		}
-		else if (!shouldHave && current != null && current.isForced()) {
-			if (ability.isEnabled()) current.onEnd();
-			abilities.get(owner).remove(current);
-			sendUpdatePacket(player);
 		}
 	}
 
@@ -245,38 +226,10 @@ public class AbilityManager {
 		boolean hadAbilities = !getPlayerAbilities(player).isEmpty();
 		getActiveAbilities(player).forEach(Ability::onEnd);
 		abilities.put(getOwner(player), new ArrayList<>());
-		permanentHearts.remove(getOwner(player));
-		pendingMessages.remove(player.getUUID());
 		saveStoredAbilities();
 		resetPlayerMaxHealth(player);
 		sendUpdatePacket(player);
 		if (hadAbilities) removeAbilityMessage(player);
-	}
-
-	public static void removeAbilitiesKeepHearts(UUID uuid) {
-		UUID owner = PlayerUtils.getPlayer(uuid) == null ? uuid : SubInManager.subOrSubout(uuid);
-		List<Ability> currentAbilities = abilities.get(owner);
-		if (currentAbilities == null || currentAbilities.isEmpty()) return;
-		ServerPlayer player = PlayerUtils.getPlayer(SubInManager.subOrSubout(owner));
-		int hearts = 0;
-		for (Ability ability : getActiveAbilities(owner)) {
-			if (ability.isForced()) continue;
-			hearts += ability.getHeartsChange();
-			if (player != null) {
-				ability.onEnd();
-			}
-		}
-		currentAbilities.removeIf(ability -> !ability.isForced());
-		pendingMessages.remove(uuid);
-
-		if (hearts != 0) {
-			permanentHearts.merge(owner, hearts, Integer::sum);
-		}
-		saveStoredAbilities();
-		if (player != null) {
-			resetPlayerMaxHealth(player);
-			sendUpdatePacket(player);
-		}
 	}
 
 	public static void removeAbility(ServerPlayer player, Abilities ability) {
@@ -308,19 +261,6 @@ public class AbilityManager {
 	private static void addAbilityMessage(ServerPlayer player, Abilities ability) {
 		SimplePackets.ABILITY_GAIN_MESSAGE.sendToClient(ability.name(), player);
 		ModifiableSound.FINALLIFE_ABILITY_GAIN.play(player);
-	}
-
-	private static void schedulePendingMessages(PlayerReference ref, int delay) {
-		TaskScheduler.schedulePriorityTask(delay, () -> {
-			ServerPlayer player = ref.get();
-			if (player == null || !pendingMessages.containsKey(player.getUUID())) return;
-			if (InBetweenManager.isInInBetween(player)) {
-				schedulePendingMessages(ref, 20);
-				return;
-			}
-			pendingMessages.remove(player.getUUID()).forEach(ability -> SimplePackets.ABILITY_GAIN_MESSAGE.sendToClient(ability.name(), player));
-			ModifiableSound.FINALLIFE_ABILITY_GAIN.play(player);
-		});
 	}
 
 	private static void removeAbilityMessage(ServerPlayer player) {
@@ -415,7 +355,7 @@ public class AbilityManager {
 
 	public static void resetPlayerMaxHealth(ServerPlayer player) {
 		UUID healthOwner = SubInManager.subOrSubout(SummonAbility.getUUIDOrSummonerUUID(player.getUUID()));
-		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get() + permanentHearts.getOrDefault(healthOwner, 0) * 2;
+		double health = LifeSeries.seasonConfig.MAX_PLAYER_HEALTH.get();
 		for (Ability ability : getActiveAbilities(healthOwner)) {
 			health += ability.getHeartsChange()*2;
 		}

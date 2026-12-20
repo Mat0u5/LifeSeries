@@ -34,7 +34,6 @@ import java.util.*;
  *
  * Structure Data:
  * 		{@code spawn} - spawn position, use {@code spawn <yaw>} to face a different direction.
- * 		{@code spawn boogeyman} - spawn position of the boogeyman, optionally with a yaw too.
  *		{@code choice 1}, {@code choice 2} ... centers of each choice ring.
  *				{@code choice 1 <x> <y> <z>} - moves the choice ring preciely.
  *		{@code path 1}, {@code path 2}, ... - path waypoints, connected by straight lines.
@@ -170,8 +169,6 @@ public class InBetweenBuilder {
 		StructurePlaceSettings placeSettings = new StructurePlaceSettings().addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
 		boolean foundSpawn = false;
 		Map<Integer, Vec3> pathByNumber = new TreeMap<>();
-		Vec3 boogeymanSpawnPos = null;
-		float boogeymanSpawnYaw = 0;
 		for (Slice slice : slices) {
 			StructureTemplate template = slice.template();
 			BlockPos slicePos = getSlicePos(slice);
@@ -184,19 +181,10 @@ public class InBetweenBuilder {
 				Vec3 markerPos = Vec3.atBottomCenterOf(info.pos());
 				Integer firstNum = split.length > 1 ? parseInt(split[1]) : null;
 				if (split[0].equalsIgnoreCase("spawn")) {
-					//spawn [boogeyman] [yaw]
-					boolean boogeyman = split.length > 1 && split[1].equalsIgnoreCase("boogeyman");
-					int yawIndex = boogeyman ? 2 : 1;
-					float yaw = split.length > yawIndex ? parseFloat(split[yawIndex], 0) : 0;
-					if (boogeyman) {
-						boogeymanSpawnPos = markerPos;
-						boogeymanSpawnYaw = yaw;
-					}
-					else {
-						foundSpawn = true;
-						spawnPos = markerPos;
-						spawnYaw = yaw;
-					}
+					//spawn [yaw]
+					foundSpawn = true;
+					spawnPos = markerPos;
+					spawnYaw = split.length > 1 ? parseFloat(split[1], 0) : 0;
 				}
 				else if (split[0].equalsIgnoreCase("choice")) {
 					// choice <number> [x offset] [y offset] [z offset]
@@ -224,10 +212,6 @@ public class InBetweenBuilder {
 
 		if (!foundSpawn) {
 			LifeSeries.LOGGER.warn("[In-Between] The In-Between structure has no data marker to set the spawn position.");
-		}
-		if (inBetween.isPlayerBoogeyman && boogeymanSpawnPos != null) {
-			spawnPos = boogeymanSpawnPos;
-			spawnYaw = boogeymanSpawnYaw;
 		}
 		minMarkerY = spawnPos.y;
 		for (Vec3 pos : inBetween.choiceManager.choicePositions.values()) minMarkerY = Math.min(minMarkerY, pos.y);

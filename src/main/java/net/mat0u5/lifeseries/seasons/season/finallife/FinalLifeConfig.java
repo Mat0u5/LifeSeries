@@ -109,20 +109,9 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("How many blocks away from the boogeyman players start hearing their heartbeat.")
 			.setNew(true)
 			.group("season.boogeyman");
-	public final ConfigurableValue<Integer> FINAL_LIFE_BOOGEYMAN_INBETWEEN_SPAWN_VISITS = ConfigurableValue.register(this, "final_life_boogeyman_inbetween_spawn_visits", 2)
-			.bounded(0, null)
-			.name("In-Between Visits on Spawn")
-			.description("How many times the boogeyman goes to the in-between when they spawn in. Abilities from their previous spawns are removed, hearts are kept.")
-			.setNew(true)
-			.group("season.boogeyman");
-	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_ENTER_INBETWEEN_DEATH = ConfigurableValue.register(this, "final_life_boogeyman_enter_inbetween_death", false)
-			.name("Enter In-Between after Death")
-			.description("Controls whether the boogeyman enters the in-between after dying.")
-			.setNew(true)
-			.group("season.boogeyman");
-	public final ConfigurableValue<Double> FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE = ConfigurableValue.register(this, "final_life_boogeyman_spawn_minute", 30.0, ConfigTypes.MINUTES)
+	public final ConfigurableValue<Double> FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE = ConfigurableValue.register(this, "final_life_boogeyman_spawn_minute", 15.0, ConfigTypes.MINUTES)
 			.name("Boogeyman Spawn Time")
-			.description("The number of minutes (in the session) after which the boogeyman is spawned in (put into survival).")
+			.description("The number of minutes (in the session) after which the boogeyman can spawn in.")
 			.setNew(true)
 			.group("season.boogeyman");
 

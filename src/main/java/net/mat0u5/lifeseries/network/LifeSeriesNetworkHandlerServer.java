@@ -19,6 +19,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
@@ -166,6 +167,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
     public void initializeSimplePacketReceivers() {
         SimplePackets.TRIGGER_ABILITY.setServerReceive((player, payload) -> {
             if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                if (payload.number() == 0 && FinalLifeBoogeymanManager.onTriggerKey(player)) return;
                 AbilityManager.onTriggerAbilityPacket(player, payload.number());
             }
         });

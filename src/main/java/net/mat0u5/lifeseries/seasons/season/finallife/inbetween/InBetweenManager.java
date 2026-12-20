@@ -9,7 +9,6 @@ import net.mat0u5.lifeseries.registries.ParticleRegistry;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
-import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoice;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoiceManager;
@@ -347,29 +346,20 @@ public class InBetweenManager {
 		InBetweenSounds.sendClientClearSounds(player);
 		InBetweenChoiceManager.sendClientClearLabels(player);
 
-		if (choice != null && FinalLifeBoogeymanManager.shouldEnterInBetweenAgain(player) && enterInBetween(player)) {
-			returnItems(player, droppedItems);
-			return;
-		}
-
 		restoreGameMode(player);
 		startTransition(player);
 		teleportToRespawnPoint(player);
 		InBetweenFileSync.updatePlayer(player);
-		returnItems(player, droppedItems);
-		playDimensionTransition(player);
-		FinalLifeBoogeymanManager.onExitInBetween(player);
-		exitSoulmateFromInBetween(uuid);
-	}
 
-	private static void returnItems(ServerPlayer player, List<ItemStack> items) {
-		for (ItemStack stack : items) {
+		for (ItemStack stack : droppedItems) {
 			if (!player.getInventory().add(stack) && !stack.isEmpty()) {
 				ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack);
 				item.setNoPickUpDelay();
 				player.level().addFreshEntity(item);
 			}
 		}
+		playDimensionTransition(player);
+		exitSoulmateFromInBetween(uuid);
 	}
 
 	public static void discardInstance(ServerPlayer player) {

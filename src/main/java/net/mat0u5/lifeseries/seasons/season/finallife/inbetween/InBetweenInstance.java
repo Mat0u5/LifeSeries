@@ -1,6 +1,5 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween;
 
-import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoice;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.InBetweenChoiceManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.particle.InBetweenParticles;
@@ -25,7 +24,6 @@ public class InBetweenInstance {
 	public final int inBetweenSlot;
 	public final UUID playerUUID;
 	public final int deathNumber;
-	public final boolean isPlayerBoogeyman;
 	public int triviaTicks = -1; // Time since trivia intro
 	@Nullable
 	public Vec3 triviaPos = null; // Picked once the lights turn on
@@ -45,8 +43,7 @@ public class InBetweenInstance {
 	private InBetweenInstance(int inBetweenSlot, ServerPlayer player, ServerLevel level, int deathNumber, List<InBetweenChoice> choices, List<Slice> slices) {
 		this.particleManager = new InBetweenParticles(this);
 		this.choiceManager = new InBetweenChoiceManager(this, choices);
-		this.isPlayerBoogeyman = FinalLifeBoogeymanManager.isFinalLifeBoogeyman(player);
-		this.windowManager = new InBetweenWindowManager(player, deathNumber, isPlayerBoogeyman);
+		this.windowManager = new InBetweenWindowManager(player, deathNumber);
 		this.soundManager = new InBetweenSounds(this);
 		this.inBetweenBuilder = new InBetweenBuilder(this, slices, inBetweenSlot, level);
 		this.inBetweenSlot = inBetweenSlot;
@@ -72,7 +69,7 @@ public class InBetweenInstance {
 	}
 
 	public boolean hasTrivia() {
-		return !isPlayerBoogeyman && InBetweenTriviaManager.hasTrivia(deathNumber);
+		return InBetweenTriviaManager.hasTrivia(deathNumber);
 	}
 
 	public Vec3 getSpawnPos() {

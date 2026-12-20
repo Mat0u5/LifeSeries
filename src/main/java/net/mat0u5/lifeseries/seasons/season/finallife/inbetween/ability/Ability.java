@@ -17,7 +17,6 @@ public abstract class Ability {
 	private UUID ownerUUID;
 	private final Abilities ability;
 	private int heartsChange;
-	private boolean forced; // Given by default, e.g. boogeyman
 	private int triggerSlot = -1; // Stored so that it does not change
 
 	public Ability(Abilities ability) {
@@ -25,16 +24,7 @@ public abstract class Ability {
 	}
 
 	public int getHeartsChange() {
-		return forced ? 0 : this.heartsChange;
-	}
-
-	public boolean isForced() {
-		return forced;
-	}
-
-	public Ability setForced() {
-		this.forced = true;
-		return this;
+		return this.heartsChange;
 	}
 
 	public int getTriggerSlot() {

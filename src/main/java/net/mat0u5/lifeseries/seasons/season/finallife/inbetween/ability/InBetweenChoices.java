@@ -1,6 +1,5 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
-import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability.AbilityType;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.matlib.utils.other.IntegerRange;
@@ -51,23 +50,14 @@ public class InBetweenChoices {
 	}
 
 	public static List<InBetweenChoice> getPossibleChoices(ServerPlayer player, int deathNum) {
-		boolean isFinalLifeBoogeyman = FinalLifeBoogeymanManager.isFinalLifeBoogeyman(player);
 		Map<AbilityType, List<Abilities>> pools = new EnumMap<>(AbilityType.class);
 		for (Abilities ability : registered) {
-			if (ability == Abilities.SUMMON && (isFinalLifeBoogeyman || SummonAbility.getFirstWaitingPlayer() == null)) continue;
+			if (ability == Abilities.SUMMON && SummonAbility.getFirstWaitingPlayer() == null) continue;
 			if (!ability.isEnabled() || AbilityManager.hasStoredAbility(player, ability)) continue;
 			pools.computeIfAbsent(ability.abilityType(), type -> new ArrayList<>()).add(ability);
 		}
 
 		List<InBetweenChoice> choices = new ArrayList<>();
-		if (isFinalLifeBoogeyman) {
-			for (List<Abilities> pool : pools.values()) {
-				for (Abilities ability : pool) choices.add(InBetweenChoice.of(ability));
-			}
-			Collections.shuffle(choices);
-			return choices;
-		}
-
 		List<InBetweenChoice> rest = new ArrayList<>();
 		for (AbilityType type : getAllowedTypes(player, deathNum, pools)) {
 			List<Abilities> pool = new ArrayList<>(pools.get(type));
@@ -83,7 +73,7 @@ public class InBetweenChoices {
 	private static List<AbilityType> getAllowedTypes(ServerPlayer player, int deathNum, Map<AbilityType, List<Abilities>> pools) {
 		Map<AbilityType, Integer> playerCounts = new EnumMap<>(AbilityType.class);
 		for (Ability ability : AbilityManager.getPlayerAbilities(player)) {
-			if (!ability.isForced()) playerCounts.merge(ability.ability().abilityType(), 1, Integer::sum);
+			playerCounts.merge(ability.ability().abilityType(), 1, Integer::sum);
 		}
 		Map<AbilityType, Integer> neededCounts = new EnumMap<>(AbilityType.class);
 		for (Map.Entry<AbilityType, List<Abilities>> entry : pools.entrySet()) {

@@ -166,6 +166,10 @@ public class AbilitiesClient {
 	public static void onPressTriggerAbility(int slot) {
 		Player player = Minecraft.getInstance().player;
 		if (!LifeSeries.isSeason(Seasons.FINAL_LIFE) || player == null || InBetweenManager.isInInBetween(player) || SummonClient.isMovementLocked()) return;
+		if (slot == 0 && player.isSpectator()) {
+			SimplePackets.TRIGGER_ABILITY.sendToServer(slot);
+			return;
+		}
 		for (ActiveAbility activeAbility : activeAbilities) {
 			if (activeAbility.triggerSlot() == slot) {
 				SimplePackets.TRIGGER_ABILITY.sendToServer(slot);
