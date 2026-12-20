@@ -128,6 +128,7 @@ public class DashClient {
 			boolean tapped = down && !wasDown[i];
 			wasDown[i] = down;
 			if (!tapped) continue;
+			lastTap[i ^ 1] = LAST_TAP_OLD;
 			if (ticks - lastTap[i] <= DOUBLE_TAP_WINDOW_TICKS && tryDash(player, i)) {
 				lastTap[i] = LAST_TAP_OLD;
 			}

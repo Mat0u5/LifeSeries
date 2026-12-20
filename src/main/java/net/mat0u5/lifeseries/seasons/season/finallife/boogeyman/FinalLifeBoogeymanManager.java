@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
+import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
@@ -62,6 +63,7 @@ import net.minecraft.core.Holder;
 
 public class FinalLifeBoogeymanManager {
 	public static final String SCOREBOARD_NAME = "finallife_boogeyman";
+	public static final String HEARTBEAT_SCOREBOARD_NAME = "finallife_boogeyman_heartbeat_off";
 	public static final String TEAM_NAME = "finallife_boogeyman";
 	public static final String DEFAULT_USERNAME = "The_Boogeyman";
 	private static final int SCOREBOARD_STATUS_ALIVE = 1;
@@ -90,6 +92,7 @@ public class FinalLifeBoogeymanManager {
 	private final Set<UUID> disguised = new HashSet<>();
 	private final Map<UUID, GameType> hiddenGameModes = new HashMap<>();
 	private final Map<UUID, Integer> lastHeartbeats = new HashMap<>();
+	private final Map<UUID, Boolean> sentHeartbeatIcons = new HashMap<>();
 
 	public boolean isEnabled() {
 		return BOOGEYMAN_ENABLED.get();
@@ -120,6 +123,7 @@ public class FinalLifeBoogeymanManager {
 
 	public void createScoreboardsIfNecessary() {
 		ScoreboardUtils.createObjective(SCOREBOARD_NAME);
+		ScoreboardUtils.createObjective(HEARTBEAT_SCOREBOARD_NAME);
 	}
 
 	public void resetScoreboard() {
@@ -142,6 +146,7 @@ public class FinalLifeBoogeymanManager {
 		disguised.remove(player.getUUID());
 		hiddenGameModes.remove(player.getUUID());
 		lastHeartbeats.remove(player.getUUID());
+		sentHeartbeatIcons.remove(player.getUUID());
 	}
 
 	public EventResult onPlayerPreDeath(ServerPlayer player, DamageSource source) {
@@ -212,10 +217,18 @@ public class FinalLifeBoogeymanManager {
 		disguised.clear();
 		hiddenGameModes.clear();
 		lastHeartbeats.clear();
+		for (Map.Entry<UUID, Boolean> entry : sentHeartbeatIcons.entrySet()) {
+			ServerPlayer player = PlayerUtils.getPlayer(entry.getKey());
+			if (player != null && entry.getValue()) SimplePackets.BOOGEYMAN_HEARTBEAT.sendToClient(false, player);
+		}
+		sentHeartbeatIcons.clear();
 		resetScoreboard();
 	}
 
 	public void tick() {
+		if (server.getTickCount() % 20 == 0) {
+			PlayerUtils.getAllPlayers().forEach(this::syncHeartbeatIcon);
+		}
 		if (!isEnabled()) return;
 
 		if (HEARTBEAT.get()) {
@@ -223,6 +236,31 @@ public class FinalLifeBoogeymanManager {
 		}
 		if (server.getTickCount() % 20 == 0) {
 			showSpawnHints();
+		}
+	}
+
+	public boolean hasHeartbeatOn(UUID uuid) {
+		Integer off = ScoreboardUtils.getScore(uuid.toString(), HEARTBEAT_SCOREBOARD_NAME);
+		return off == null || off == 0;
+	}
+
+	public boolean toggleHeartbeat(ServerPlayer player) {
+		boolean isOn = !hasHeartbeatOn(player.getUUID());
+		if (isOn) {
+			ScoreboardUtils.resetScore(player.getUUID().toString(), HEARTBEAT_SCOREBOARD_NAME);
+		}
+		else {
+			ScoreboardUtils.setScore(player.getUUID().toString(), HEARTBEAT_SCOREBOARD_NAME, 1);
+		}
+		syncHeartbeatIcon(player);
+		return isOn;
+	}
+
+	private void syncHeartbeatIcon(ServerPlayer player) {
+		boolean show = isEnabled() && HEARTBEAT.get() && isBoogeyman(player) && hasHeartbeatOn(player.getUUID());
+		Boolean sent = sentHeartbeatIcons.put(player.getUUID(), show);
+		if (sent == null ? show : sent != show) {
+			SimplePackets.BOOGEYMAN_HEARTBEAT.sendToClient(show, player);
 		}
 	}
 
@@ -272,7 +310,7 @@ public class FinalLifeBoogeymanManager {
 
 	private void tickHeartbeats() {
 		List<ServerPlayer> activeBoogeymen = PlayerUtils.getAllPlayers();
-		activeBoogeymen.removeIf(player -> !isBoogeyman(player) || !canHeartbeat(player));
+		activeBoogeymen.removeIf(player -> !isBoogeyman(player) || !canHeartbeat(player) || !hasHeartbeatOn(player.getUUID()));
 		if (activeBoogeymen.isEmpty()) return;
 
 		int now = server.getTickCount();

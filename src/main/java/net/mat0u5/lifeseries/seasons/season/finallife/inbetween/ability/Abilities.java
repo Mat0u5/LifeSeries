@@ -55,6 +55,7 @@ public enum Abilities {
 	;
 
 	private static final int BROWN_COLOR = 0xA06655;
+	public static final List<Abilities> HOTBAR_ABILITIES = List.of(INVISIBILITY, GROUND_POUND, THROW_END_CRYSTALS, SMOKE_SCREEN, RIDE_RAVAGER, PARRY, SUMMON_VEXES);
 
 	private final AbilityIcon icon;
 	private final String title;
@@ -87,6 +88,10 @@ public enum Abilities {
 		}
 		instance.reloadHeartsChange();
 		return instance;
+	}
+
+	public boolean isHotbarAbility() {
+		return HOTBAR_ABILITIES.contains(this);
 	}
 
 	public boolean isEnabled() {

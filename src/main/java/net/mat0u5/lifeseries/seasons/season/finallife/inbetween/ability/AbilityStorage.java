@@ -50,6 +50,9 @@ public class AbilityStorage {
 		root.addProperty("version", VERSION);
 		root.add("players", players);
 		root.add("summon_waiting_players", waitingPlayers);
+		JsonObject forcedTypes = new JsonObject();
+		SummonAbility.forcedTypes.forEach((uuid, type) -> forcedTypes.addProperty(uuid.toString(), type.name()));
+		root.add("summon_forced_types", forcedTypes);
 
 		try {
 			Files.createDirectories(file.getParent());
@@ -65,6 +68,7 @@ public class AbilityStorage {
 	public static Map<UUID, List<Ability>> load() {
 		Map<UUID, List<Ability>> result = new HashMap<>();
 		SummonAbility.waitingPlayers.clear();
+		SummonAbility.forcedTypes.clear();
 		Path file = getFile();
 		if (file == null || !Files.exists(file)) return result;
 
@@ -72,6 +76,9 @@ public class AbilityStorage {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 			if (root.has("summon_waiting_players")) {
 				root.getAsJsonArray("summon_waiting_players").forEach(uuid -> SummonAbility.waitingPlayers.add(UUID.fromString(uuid.getAsString())));
+			}
+			if (root.has("summon_forced_types")) {
+				root.getAsJsonObject("summon_forced_types").entrySet().forEach(entry -> SummonAbility.forcedTypes.put(UUID.fromString(entry.getKey()), SummonAbility.SummonType.valueOf(entry.getValue().getAsString())));
 			}
 			JsonObject players = root.getAsJsonObject("players");
 			if (players == null) return result;

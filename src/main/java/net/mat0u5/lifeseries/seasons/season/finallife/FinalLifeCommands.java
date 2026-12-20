@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -110,7 +111,11 @@ public class FinalLifeCommands extends CustomCommand {
 										.then(literal("add")
 												.then(argument("player", stringArg())
 														.suggests(suggestList(() -> PlayerUtils.getAllPlayers().stream().map(ServerPlayer::getScoreboardName).toList()))
-														.executes(context -> addWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
+														.executes(context -> addWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player"), null))
+														.then(argument("animation", stringArg())
+																.suggests(suggestList(() -> Arrays.stream(SummonAbility.SummonType.values()).map(type -> type.name().toLowerCase(Locale.ROOT)).toList()))
+																.executes(context -> addWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player"), StringArgumentType.getString(context, "animation")))
+														)
 												)
 										)
 										.then(literal("remove")
@@ -316,17 +321,32 @@ public class FinalLifeCommands extends CustomCommand {
 		return uuid;
 	}
 
-	public int addWaitingPlayer(CommandSourceStack source, String name) {
+	public int addWaitingPlayer(CommandSourceStack source, String name, @Nullable String animation) {
 		if (checkBanned(source)) return -1;
 		UUID uuid = parsePlayer(source, name);
 		if (uuid == null) return -1;
 
-		if (SummonAbility.waitingPlayers.contains(uuid) || SummonAbility.isSummoned(SubInManager.subOrSubout(uuid))) {
+		SummonAbility.SummonType forcedType = null;
+		if (animation != null) {
+			try {
+				forcedType = SummonAbility.SummonType.valueOf(animation.toUpperCase(Locale.ROOT));
+			}
+			catch (Exception ignored) {
+				sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_UNKNOWN_ANIMATION.get(animation));
+				return -1;
+			}
+		}
+		if ((SummonAbility.waitingPlayers.contains(uuid) && forcedType == null) || SummonAbility.isSummoned(SubInManager.subOrSubout(uuid))) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD_ALREADY.get(name));
 			return -1;
 		}
-		SummonAbility.addWaitingPlayer(uuid);
-		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD.get(name));
+		SummonAbility.addWaitingPlayer(uuid, forcedType);
+		if (forcedType == null) {
+			sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD.get(name));
+		}
+		else {
+			sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_ADD_ANIMATION.get(name, forcedType.name().toLowerCase(Locale.ROOT)));
+		}
 		return 1;
 	}
 
@@ -351,7 +371,10 @@ public class FinalLifeCommands extends CustomCommand {
 			return -1;
 		}
 
-		List<String> names = SummonAbility.waitingPlayers.stream().map(SubInManager::getNameFromUUID).toList();
+		List<String> names = SummonAbility.waitingPlayers.stream().map(uuid -> {
+			SummonAbility.SummonType forcedType = SummonAbility.forcedTypes.get(uuid);
+			return SubInManager.getNameFromUUID(uuid) + (forcedType == null ? "" : " (" + forcedType.name().toLowerCase(Locale.ROOT) + ")");
+		}).toList();
 		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_LIST.get(String.join(", ", names)));
 		return 1;
 	}

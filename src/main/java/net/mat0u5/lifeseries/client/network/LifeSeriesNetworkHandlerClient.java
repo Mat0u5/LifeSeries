@@ -355,6 +355,7 @@ public class LifeSeriesNetworkHandlerClient implements RegistrableClient {
             }
         });
         SimplePackets.ADMIN_INFO.setClientReceive(payload -> LifeSeriesClient.isAdmin = payload.value());
+        SimplePackets.BOOGEYMAN_HEARTBEAT.setClientReceive(payload -> LifeSeriesClient.BOOGEYMAN_HEARTBEAT = payload.value());
         SimplePackets.TRIPLE_JUMP.setClientReceive(payload -> LifeSeriesClient.tripleJumpActive = payload.value());
         SimplePackets.MOD_DISABLED.setClientReceive(payload -> LifeSeriesClient.modDisabledServerSide = payload.value());
 

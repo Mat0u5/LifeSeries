@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
+import net.mat0u5.lifeseries.client.gui.other.AbilitiesScreen;
 import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
@@ -193,6 +194,9 @@ public class GuiMixin {
     private void abilityCharges(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics) {
         AbilityChargesClient.renderCharges(guiGraphics);
         AbilityChargesClient.renderHotbarIcons(guiGraphics);
+        if (LifeSeriesClient.BOOGEYMAN_HEARTBEAT) {
+            AbilitiesScreen.heart(guiGraphics, "full", true, guiGraphics.guiWidth() - 22, guiGraphics.guiHeight() - 20, 18, false);
+        }
     }
 
     @Unique

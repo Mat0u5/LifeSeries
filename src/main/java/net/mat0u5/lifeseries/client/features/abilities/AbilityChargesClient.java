@@ -31,7 +31,6 @@ import net.minecraft.client.gui.GuiPipeline;
 
 public class AbilityChargesClient {
 	private static final List<Abilities> CHARGE_ABILITIES = List.of(Abilities.AIR_JUMP, Abilities.DASH);
-	private static final List<Abilities> HOTBAR_ABILITIES = List.of(Abilities.INVISIBILITY, Abilities.GROUND_POUND, Abilities.THROW_END_CRYSTALS, Abilities.SMOKE_SCREEN, Abilities.RIDE_RAVAGER, Abilities.PARRY, Abilities.SUMMON_VEXES);
 	private static final int HOTBAR_ICON_SIZE = 16;
 	private static final int HOTBAR_ICON_BOTTOM = 37; // above experience number
 	private static final Identifier RAVAGER_MINING_TEXTURE = IdentifierHelper.lifeseries("textures/gui/ability_charges/ride_ravager/mining_charge.png");
@@ -54,7 +53,7 @@ public class AbilityChargesClient {
 		private long rechargeEnd = -1;
 
 		private Charges(Abilities ability) {
-			boolean isHotbarAbility = HOTBAR_ABILITIES.contains(ability);
+			boolean isHotbarAbility = ability.isHotbarAbility();
 			String prefix = "textures/gui/ability_charges/" + ability.name().toLowerCase(Locale.ROOT) + "/charge_";
 			levels = isHotbarAbility ? countChargeTextureLevels(prefix) : getChargeLevels(ability);
 			textures = new Identifier[levels + 1];
@@ -164,7 +163,7 @@ public class AbilityChargesClient {
 		boolean ravagerMining = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof RideRavager ravager && ravager.isMiningMode();
 		int x = graphics.guiWidth() / 2 - HOTBAR_ICON_SIZE / 2;
 		int y = graphics.guiHeight() - HOTBAR_ICON_BOTTOM - HOTBAR_ICON_SIZE;
-		for (Abilities ability : HOTBAR_ABILITIES) {
+		for (Abilities ability : Abilities.HOTBAR_ABILITIES) {
 			if (!hasAbility(ability)) continue;
 			Charges abilityCharges = get(ability);
 			abilityCharges.update();

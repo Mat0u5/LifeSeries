@@ -41,6 +41,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     public static boolean SERVER_MINIMAL_ARMOR = false;
     public static boolean RECEIVED_SNOWY_NETHER = false;
     public static boolean RECEIVED_SERVER_MINIMAL_ARMOR = false;
+    public static boolean BOOGEYMAN_HEARTBEAT = false;
 
     public static Map<String, String> playerDisguiseNames = new HashMap<>();
     public static Map<UUID, UUID> playerDisguiseUUIDs = new HashMap<>();
@@ -179,6 +180,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
         SERVER_MINIMAL_ARMOR = false;
         RECEIVED_SNOWY_NETHER = false;
         RECEIVED_SERVER_MINIMAL_ARMOR = false;
+        BOOGEYMAN_HEARTBEAT = false;
         ClientSounds.resetSoundBehaviors();
 
 

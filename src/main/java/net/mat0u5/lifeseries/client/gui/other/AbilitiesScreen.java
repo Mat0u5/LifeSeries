@@ -248,20 +248,24 @@ public class AbilitiesScreen extends Screen {
 
 	// type = container/half/full
 	private static void heart(GuiGraphicsExtractor graphics, String type, boolean hardcore, int x, int y) {
+		heart(graphics, type, hardcore, x, y, 9, true);
+	}
+
+	public static void heart(GuiGraphicsExtractor graphics, String type, boolean hardcore, int x, int y, int size, boolean teamColor) {
 		String path = "hud/heart/" + (!hardcore ? type : type.equals("container") ? "container_hardcore" : "hardcore_" + type);
-		Identifier custom = ClientUtils.customHeart(path);
+		Identifier custom = teamColor ? ClientUtils.customHeart(path) : null;
 		Identifier sprite = custom != null ? custom : IdentifierHelper.vanilla(path);
 		//? if <= 1.20 {
-		/*if (custom != null) RenderUtils.texture(custom, x, y, 9, 9).render(graphics);
-		else RenderUtils.texture(ICONS, x, y, 9, 9).uv(type.equals("container") ? 16 : type.equals("full") ? 52 : 61, hardcore ? 45 : 0).textureSize(256, 256).render(graphics);
+		/*if (custom != null) RenderUtils.texture(custom, x, y, 9, 9).outSize(size, size).render(graphics);
+		else RenderUtils.texture(ICONS, x, y, 9, 9).outSize(size, size).uv(type.equals("container") ? 16 : type.equals("full") ? 52 : 61, hardcore ? 45 : 0).textureSize(256, 256).render(graphics);
 		*///?} else if <= 1.21 {
-		/*graphics.blitSprite(sprite, x, y, 9, 9);
+		/*graphics.blitSprite(sprite, x, y, size, size);
 		*///?} else if <= 1.21.5 {
-		/*graphics.blitSprite(RenderType::guiTextured, sprite, x, y, 9, 9);
+		/*graphics.blitSprite(RenderType::guiTextured, sprite, x, y, size, size);
 		*///?} else if <= 26.3 {
-		/*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 9, 9);
+		/*graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, size, size);
 		*///?} else {
-		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 9, 9);
+		graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, size, size);
 		//?}
 	}
 

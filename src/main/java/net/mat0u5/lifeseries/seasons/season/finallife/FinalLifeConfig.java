@@ -191,6 +191,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls how many red abilities each player should end up with. Any further deaths give random abilities.")
 			.setNew(true)
 			.group("season.abilities");
+	public final ConfigurableValue<Boolean> ABILITY_ONE_KEYBINDABLE_POWERUP = ConfigurableValue.register(this, "ability_one_keybindable_powerup", false)
+			.name("Only One Keybindable Powerup")
+			.description("Makes players be able to get only one ability triggered via a keybind (Summon ability does not count to this limit)")
+			.setNew(true)
+			.group("season.abilities");
 	public final ConfigurableValue<Boolean> ABILITY_AIR_JUMP_ENABLED = ConfigurableValue.register(this, "ability_air_jump_enabled", true)
 			.name("Air Jump Enabled")
 			.description("Controls whether this ability is enabled.")

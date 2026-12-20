@@ -36,13 +36,16 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class SummonAbility extends Ability {
 	// Waiting players = specators that can be summoned if anyone gets the summon ability
 	// List is saved and loaded in AbilityStorafe
 	public static final List<UUID> waitingPlayers = new ArrayList<>();
+	public static final Map<UUID, SummonType> forcedTypes = new HashMap<>();
 
 	private static final int EMERGE_TICKS = 134; //Same as warden
 	private static final int DIGGING_PARTICLES_TICKS = 90;
@@ -192,15 +195,19 @@ public class SummonAbility extends Ability {
 			PlayerUtils.displayMessageToPlayer(player, message, 80);
 			return;
 		}
-		ModifiableText sunError = type == SummonType.SUN ? getPossibleSunError(player) : null;
+		SummonType forcedType = soulmateUUID == null ? forcedTypes.get(SubInManager.subOrSubout(soulmate.getUUID())) : null;
+		SummonType summonType = forcedType == null ? type : forcedType;
+		ModifiableText sunError = summonType == SummonType.SUN ? getPossibleSunError(player) : null;
 		if (sunError != null) {
 			PlayerUtils.displayMessageToPlayer(player, sunError.get(), 80);
 			return;
 		}
 
+		type = summonType;
 		soulmateUUID = SubInManager.subOrSubout(soulmate.getUUID());
 		summoned = true;
 		waitingPlayers.remove(soulmateUUID);
+		forcedTypes.remove(soulmateUUID);
 		AbilityManager.saveStoredAbilities();
 		AbilityManager.resetPlayerMaxHealth(player);
 		AbilityManager.sendUpdatePacket(player);
@@ -425,14 +432,17 @@ public class SummonAbility extends Ability {
 		}
 	}
 
-	public static void addWaitingPlayer(UUID uuid) {
-		waitingPlayers.add(uuid);
+	public static void addWaitingPlayer(UUID uuid, @Nullable SummonType forcedType) {
+		if (!waitingPlayers.contains(uuid)) waitingPlayers.add(uuid);
+		if (forcedType == null) forcedTypes.remove(uuid);
+		else forcedTypes.put(uuid, forcedType);
 		AbilityManager.saveStoredAbilities();
 		Events.updatePlayerListsNextTick = true;
 	}
 
 	public static void removeWaitingPlayer(UUID uuid) {
 		waitingPlayers.remove(uuid);
+		forcedTypes.remove(uuid);
 		AbilityManager.saveStoredAbilities();
 		Events.updatePlayerListsNextTick = true;
 		ServerPlayer player = PlayerUtils.getPlayer(SubInManager.subOrSubout(uuid));

@@ -154,6 +154,10 @@ public class BoogeymanCommand extends CustomCommand {
                         context.getSource()
                     ))
                 )
+                .then(literal("heartbeat")
+                        .requires(requireIf(this::isAllowedFinalLife))
+                        .executes(context -> fl_toggleHeartbeat(context.getSource()))
+                )
                 .then(literal("finalLife")
                         .requires(requireAdminIf(this::isAllowedFinalLife))
                         .then(literal("add")
@@ -595,6 +599,21 @@ public class BoogeymanCommand extends CustomCommand {
             bm.despawnBoogeyman(target);
             sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_BOOGEYMAN_DESPAWN.get(realName));
         }
+        return 1;
+    }
+
+    public int fl_toggleHeartbeat(CommandSourceStack source) {
+        if (checkBannedFinalLife(source)) return -1;
+        FinalLifeBoogeymanManager bm = fl_getBM();
+        ServerPlayer self = source.getPlayer();
+        if (bm == null || self == null) return -1;
+        if (!bm.isBoogeyman(self)) {
+            sendCommandFailure(source, ModifiableText.FINALLIFE_BOOGEYMAN_HEARTBEAT_NOT_BOOGEYMAN.get());
+            return -1;
+        }
+
+        boolean on = bm.toggleHeartbeat(self);
+        sendCommandFeedbackQuiet(source, on ? ModifiableText.FINALLIFE_BOOGEYMAN_HEARTBEAT_ON.get() : ModifiableText.FINALLIFE_BOOGEYMAN_HEARTBEAT_OFF.get());
         return 1;
     }
 
