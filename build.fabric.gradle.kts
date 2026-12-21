@@ -68,6 +68,7 @@ dependencies {
 	compileOnly("maven.modrinth:flashback:xs2Obe8Z")
 	compileOnly("maven.modrinth:replaymod:1.21-2.6.23")
 	compileOnly("maven.modrinth:appleskin:3.0.6+mc1.21")
+	compileOnly("maven.modrinth:entity-model-features:OGEnSfyh")
 	//compileOnly("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
 	//runtimeOnly("net.fabricmc.fabric-api:fabric-api:${prop("deps.fabric-api")}")
 

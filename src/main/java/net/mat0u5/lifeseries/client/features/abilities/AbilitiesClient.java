@@ -15,11 +15,13 @@ import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.matlib.client.render.RenderUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -270,5 +272,14 @@ public class AbilitiesClient {
 
 	public static MutableComponent smallCaps(MutableComponent text) {
 		return text.withStyle(style -> style.withFont(SMALL_CAPS));
+	}
+
+	public static HumanoidModel<?> posedModel;
+	public static LivingEntity posedEntity;
+	public static void poseModel(HumanoidModel<?> model, LivingEntity entity) {
+		TridentClient.poseSpinningArm(model, entity);
+		ThrowEndCrystalsClient.poseHoldingArms(model, entity);
+		ThrowWeaponsClient.posePullingArm(model, entity);
+		ParryClient.poseArm(model, entity);
 	}
 }

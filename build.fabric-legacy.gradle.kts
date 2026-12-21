@@ -69,6 +69,7 @@ dependencies {
 	modImplementation(libs.fabric.loader)
 	modCompileOnly("maven.modrinth:flashback:z0SX4zNw")
 	modCompileOnly("maven.modrinth:replaymod:1.21-2.6.23")
+	modCompileOnly("maven.modrinth:entity-model-features:WpwVKrAj")
 	modCompileOnly("de.maxhenkel.voicechat:voicechat-api:2.5.27") //TODO this is a patch for older versions of SVC
 	if (stonecutter.eval(stonecutter.current.version, "<=1.20")) {
 		compileOnly("maven.modrinth:appleskin:2.5.2+mc1.20.1")

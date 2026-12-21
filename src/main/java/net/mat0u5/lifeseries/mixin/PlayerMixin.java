@@ -141,7 +141,7 @@ public abstract class PlayerMixin implements IPlayerUsername {
 
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
     private void noDamageLanding(CallbackInfoReturnable<Boolean> cir) {
-        if (SummonAbility.isBeingSummoned((Player) (Object) this)) cir.setReturnValue(false);
+        if (SummonAbility.preventsFallDamage((Player) (Object) this)) cir.setReturnValue(false);
     }
 
     @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)

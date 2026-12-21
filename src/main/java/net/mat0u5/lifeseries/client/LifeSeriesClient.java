@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.client;
 import com.google.auto.service.AutoService;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.config.ClientConfig;
+import net.mat0u5.lifeseries.compatibilities.CompatibilityManager;
 import net.mat0u5.lifeseries.client.features.LifeSkinsClient;
 import net.mat0u5.lifeseries.client.features.abilities.AbilitiesClient;
 import net.mat0u5.lifeseries.client.network.LifeSeriesNetworkHandlerClient;
@@ -25,6 +26,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+
+import net.mat0u5.lifeseries.client.compatibilities.EMFCompatibility;
 
 @AutoService(MultiplatformClientModInitializer.class)
 public class LifeSeriesClient implements MultiplatformClientModInitializer, LifeSeriesClientAccessor {
@@ -122,6 +125,14 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
 
         clientConfig = new ClientConfig();
         ClientConfigManager.registerConfig(clientConfig);
+        if (CompatibilityManager.emfLoaded()) {
+            try {
+                EMFCompatibility.register();
+            }
+            catch (Exception e) {
+                LifeSeries.LOGGER.error("Failed to register EMF animation hook", e);
+            }
+        }
     }
 
     @Override

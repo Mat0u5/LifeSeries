@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.entity.snail;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mat0u5.lifeseries.client.features.abilities.SnailProtectClient;
+import net.mat0u5.lifeseries.client.render.ClientRenderer;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -76,9 +77,12 @@ public class SnailShoulderLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
 		float size = SnailProtectClient.SNAIL_SHOULDER_SIZE * snail.calculateGrowthPercentage();
 		ItemStack chestItem = player.getItemBySlot(EquipmentSlot.CHEST);
-		float yOffset = chestItem.isEmpty() || chestItem.is(Items.ELYTRA) ? 0 : 1; // In pixels
+		boolean noArmor = chestItem.isEmpty() || chestItem.is(Items.ELYTRA) || ClientRenderer.shouldHideEquipmentClient(player, EquipmentSlot.CHEST, chestItem);
+		float yOffset = noArmor ? 0 : 1; // In pixels
 
 		poseStack.pushPose();
+		//? if >= 1.21.2
+		getParentModel().root().translateAndRotate(poseStack);
 		getParentModel().body.translateAndRotate(poseStack);
 		poseStack.translate(0.4F, -yOffset / 16, 0.05F);
 		poseStack.scale(size, size, size);

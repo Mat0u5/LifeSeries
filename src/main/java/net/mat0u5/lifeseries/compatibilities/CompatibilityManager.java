@@ -20,6 +20,10 @@ public class CompatibilityManager {
         return isModLoaded("appleskin");
     }
 
+    public static boolean emfLoaded() {
+        return isModLoaded("entity_model_features");
+    }
+
     public static boolean isModLoaded(String modId) {
         return MatLib.platform().isModLoaded(modId);
     }

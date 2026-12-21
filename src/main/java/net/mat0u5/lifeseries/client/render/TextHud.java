@@ -25,7 +25,9 @@ public class TextHud {
         if (client.gui.hud.isHidden()) return;
         //?}
         int yPos = client.getWindow().getGuiScaledHeight() - (5 + (int) Math.ceil((client.font.lineHeight) * LifeSeriesClient.TEXT_HUD_SCALE));
-        if (LifeSeriesClient.BOOGEYMAN_HEARTBEAT && client.player != null && !client.player.isSpectator()) yPos -= 18;
+        if (LifeSeriesClient.BOOGEYMAN_HEARTBEAT && client.player != null && !client.player.isSpectator()) {
+            yPos -= 18;
+        }
 
         if (!LifeSeries.modDisabled()) {
             yPos += renderGameNotBroken(client, context, yPos);

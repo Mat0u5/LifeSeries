@@ -37,8 +37,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public class SummonAbility extends Ability {
@@ -46,6 +48,7 @@ public class SummonAbility extends Ability {
 	// List is saved and loaded in AbilityStorafe
 	public static final List<UUID> waitingPlayers = new ArrayList<>();
 	public static final Map<UUID, SummonType> forcedTypes = new HashMap<>();
+	private static final Set<UUID> sunFalls = new HashSet<>();
 
 	private static final int EMERGE_TICKS = 134; //Same as warden
 	private static final int DIGGING_PARTICLES_TICKS = 90;
@@ -263,6 +266,7 @@ public class SummonAbility extends Ability {
 	private static void fallFromSun(ServerPlayer player, ServerPlayer summoner, ServerLevel level) {
 		List<ServerPlayer> watching = level.players().stream().filter(other -> other == player || other.distanceTo(summoner) <= SUN_WATCH_DISTANCE).toList();
 		SimplePackets.SUMMON_SUN.sendToClient(player.getId(), watching);
+		sunFalls.add(player.getUUID());
 		waitForSunSound(PlayerReference.of(player), watching, player.getY() - SUN_FALL_HEIGHT + SUN_SOUND_TRIGGER_HEIGHT, SUN_MAX_FALL_TICKS);
 	}
 
@@ -281,7 +285,9 @@ public class SummonAbility extends Ability {
 	private static void checkLanding(PlayerReference ref, int ticksLeft) {
 		ServerPlayer player = ref.get();
 		if (!isBeingSummoned(player)) return;
-		if (player.onGround() || player.isInWater() || ticksLeft <= 0) {
+		boolean landed = player.onGround() || player.isInWater();
+		if (landed) sunFalls.remove(player.getUUID());
+		if (landed || ticksLeft <= 0) {
 			finishSummon(ref);
 			return;
 		}
@@ -316,6 +322,10 @@ public class SummonAbility extends Ability {
 			if (entity.hasPose(type.pose)) return true;
 		}
 		return false;
+	}
+
+	public static boolean preventsFallDamage(Player player) {
+		return isBeingSummoned(player) || (player instanceof ServerPlayer && sunFalls.remove(player.getUUID()));
 	}
 
 	private static void spawnDiggingParticles(ServerPlayer player) {
