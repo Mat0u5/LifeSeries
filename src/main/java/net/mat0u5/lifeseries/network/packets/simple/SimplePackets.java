@@ -30,6 +30,7 @@ public class SimplePackets {
     public static final SimpleStringListPacket IN_BETWEEN_TRIVIA = new SimpleStringListPacket("IN_BETWEEN_TRIVIA");
     public static final SimpleStringListPacket IN_BETWEEN_SOUNDS = new SimpleStringListPacket("IN_BETWEEN_SOUNDS");
     public static final SimpleStringListPacket IN_BETWEEN_CHOICE_LABELS = new SimpleStringListPacket("IN_BETWEEN_CHOICE_LABELS");
+    public static final SimpleStringListPacket IN_BETWEEN_CREDITS = new SimpleStringListPacket("IN_BETWEEN_CREDITS");
     public static final SimpleStringListPacket ACTIVE_ABILITIES = new SimpleStringListPacket("ACTIVE_ABILITIES");
     public static final SimpleStringListPacket HEALTH_VISION = new SimpleStringListPacket("HEALTH_VISION");
     public static final SimpleStringListPacket SECOND_WIND = new SimpleStringListPacket("SECOND_WIND");

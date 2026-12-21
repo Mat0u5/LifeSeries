@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenCreditsClient;
 import net.mat0u5.lifeseries.client.utils.interfaces.IClientEntity;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -58,7 +59,7 @@ public class EntityMixin implements IClientEntity {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
     private void freezeCamera(CallbackInfo ci) {
-        if ((Object) this instanceof LocalPlayer && SummonClient.isWatchingFall()) {
+        if ((Object) this instanceof LocalPlayer && (SummonClient.isWatchingFall() || InBetweenCreditsClient.isActive())) {
             ci.cancel();
         }
     }

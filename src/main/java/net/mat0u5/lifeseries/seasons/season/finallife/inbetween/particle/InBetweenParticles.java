@@ -3,6 +3,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.particle;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.registries.ParticleRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenBuilder;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenFinalDeath;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenInstance;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
@@ -28,9 +29,10 @@ public class InBetweenParticles {
 	}
 
 	public void tick(ServerPlayer player) {
-		spawnPathParticles(player);
+		if (!inBetween.isFinalDeath() || inBetween.age < InBetweenFinalDeath.PATH_PARTICLES_END) spawnPathParticles(player);
 		spawnAmbientParticles(player);
 		spawnRingParticles(player);
+		if (inBetween.isFinalDeath()) spawnFinalDeathParticles(player);
 	}
 
 	@Nullable
@@ -84,8 +86,27 @@ public class InBetweenParticles {
 			double x = player.getX() + (random.nextDouble() - 0.5) * rangeXZ;
 			double y = player.getY() + (random.nextDouble() - 0.3) * rangeY;
 			double z = player.getZ() + (random.nextDouble() - 0.5) * rangeXZ;
-			InBetweenParticles.sendParticle(player, particle, false, x, y, z, 1, 0, 0, 0, 1.0f);
+			InBetweenParticles.sendParticle(player, particle, false, x, y, z, 1, 0, 0, 0, 0);
 		}
+	}
+
+	private void spawnFinalDeathParticles(ServerPlayer player) {
+		double progress = Math.min(1, (inBetween.age - InBetweenFinalDeath.PARTICLES_START) / (double) (InBetweenFinalDeath.BLACK_SCREEN - InBetweenFinalDeath.PARTICLES_START));
+		if (progress <= 0 || inBetween.age > InBetweenFinalDeath.BLACK_SCREEN + 20) return;
+		Vec3 eyes = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		for (int i = 0; i < 120 * progress * progress; i++) {
+			double distance = (0.6 + random.nextDouble() * 31.4) * (1 - 0.4 * progress * progress * progress);
+			Vec3 offset = randomDirection();
+			if (offset.dot(look) < 0) offset = offset.scale(-1);
+			Vec3 pos = eyes.add(offset.scale(distance));
+			Vec3 velocity = randomDirection().cross(offset).normalize().scale((0.05 + distance * 0.015) * (0.5 + random.nextDouble())).subtract(0, 0.07, 0);
+			sendParticle(player, ParticleRegistry.IN_BETWEEN_BACKGROUND, true, pos.x, pos.y, pos.z, 0, velocity.x, velocity.y, velocity.z, 1);
+		}
+	}
+
+	private static Vec3 randomDirection() {
+		return new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
 	}
 
 	private void spawnRingParticles(ServerPlayer player) {

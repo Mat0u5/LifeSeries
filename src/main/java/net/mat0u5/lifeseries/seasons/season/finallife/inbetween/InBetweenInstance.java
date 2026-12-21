@@ -20,6 +20,7 @@ import static net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetween
 
 
 public class InBetweenInstance {
+	public static final int FINAL_DEATH = -1;
 
 	public final int inBetweenSlot;
 	public final UUID playerUUID;
@@ -72,6 +73,10 @@ public class InBetweenInstance {
 		return InBetweenTriviaManager.hasTrivia(deathNumber);
 	}
 
+	public boolean isFinalDeath() {
+		return deathNumber == FINAL_DEATH;
+	}
+
 	public Vec3 getSpawnPos() {
 		return inBetweenBuilder.spawnPos;
 	}
@@ -96,6 +101,10 @@ public class InBetweenInstance {
 		for (ServerPlayer target : InBetweenManager.withSoulmate(player)) {
 			forceInBounds(target);
 			particleManager.tick(target);
+		}
+		if (isFinalDeath()) {
+			InBetweenFinalDeath.tick(player, this);
+			return;
 		}
 		choiceManager.tick(player, age);
 		if (finished) return; // choice manager can change this, needs to be checked again.

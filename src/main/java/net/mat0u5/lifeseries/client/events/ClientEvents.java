@@ -12,6 +12,7 @@ import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
 import net.mat0u5.lifeseries.client.features.abilities.ThrowEndCrystalsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenCreditsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenEffectsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenMemoryCache;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenSoundsClient;
@@ -110,6 +111,7 @@ public class ClientEvents {
         InBetweenSoundsClient.clear();
         InBetweenTransition.stopTransition();
         InBetweenMemoryCache.clear();
+        InBetweenCreditsClient.clear();
         ClientSeasonChanger.restoreLocalSeasonConfig();
         if (LifeSeries.modDisabled()) return;
     }

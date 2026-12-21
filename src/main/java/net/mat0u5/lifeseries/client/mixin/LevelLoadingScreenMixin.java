@@ -2,6 +2,8 @@ package net.mat0u5.lifeseries.client.mixin;
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,8 +35,9 @@ public class LevelLoadingScreenMixin {
 	*///?} else {
 	private void coverLoadingScreen(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 	//?}
-		if (!InBetweenTransition.shouldCoverLoadingScreen()) return;
-		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), InBetweenTransition.getCoverColor());
+		boolean transition = InBetweenTransition.shouldCoverLoadingScreen();
+		if (!transition && !InBetweenManager.isInInBetween(Minecraft.getInstance().player)) return;
+		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), transition ? InBetweenTransition.getCoverColor() : 0xFF000000);
 		ci.cancel();
 	}
 }

@@ -538,5 +538,29 @@
                 "stream": true
             }
         ]
+    },
+    "finallife_final_death": {
+        "sounds": [
+            {
+                "name": "lifeseries:finallife/final_death",
+                "stream": true
+            }
+        ]
+    },
+    "finallife_credits": {
+        "sounds": [
+            {
+                "name": "lifeseries:finallife/credits",
+                "stream": true
+            }
+        ]
+    },
+    "finallife_credits_end": {
+        "sounds": [
+            {
+                "name": "lifeseries:finallife/credits_end",
+                "stream": true
+            }
+        ]
     }
 }

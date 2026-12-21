@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
 import net.mat0u5.lifeseries.client.features.abilities.SmokeScreenClient;
 import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenCreditsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
 import net.mat0u5.lifeseries.client.render.inbetween.InBetweenShaders;
 import com.mojang.blaze3d.platform.Window;
@@ -86,7 +87,10 @@ public class ClientRenderer {
 
     public static void postRender(GuiGraphicsExtractor graphics) {
         TextHud.renderTextPost(graphics);
-        if (!LifeSeries.modDisabled()) InBetweenTransition.renderCover(graphics);
+        if (!LifeSeries.modDisabled()) {
+            InBetweenTransition.renderCover(graphics);
+            InBetweenCreditsClient.render(graphics);
+        }
     }
 
     //? if >= 1.20.3 {

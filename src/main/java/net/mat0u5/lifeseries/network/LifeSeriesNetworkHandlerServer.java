@@ -592,24 +592,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         SimplePackets.SERVER_MINIMAL_ARMOR.sendToClient(!Season.DISABLE_MINIMAL_ARMOR_PACK.get(), players);
         SimplePackets.SOUND_BEHAVIORS.sendToClient(ModifiableSoundManager.getSoundBehaviorEntries(), players);
 
-        if (Season.skyColor != null) {
-            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode), String.valueOf((int)Season.skyColor.x), String.valueOf((int)Season.skyColor.y), String.valueOf((int)Season.skyColor.z)), players);
-        }
-        else {
-            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode)), players);
-        }
-        if (Season.fogColor != null) {
-            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode), String.valueOf((int)Season.fogColor.x), String.valueOf((int)Season.fogColor.y), String.valueOf((int)Season.fogColor.z)), players);
-        }
-        else {
-            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode)), players);
-        }
-        if (Season.cloudColor != null) {
-            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode), String.valueOf((int)Season.cloudColor.x), String.valueOf((int)Season.cloudColor.y), String.valueOf((int)Season.cloudColor.z)), players);
-        }
-        else {
-            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode)), players);
-        }
+        sendColorPackets(players);
 
         LifeSkinsManager.sendTeamNumUpdatesTo(players);
         if (blacklist != null) {
@@ -633,6 +616,27 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
 
         SimplePackets.NICELIFE_LIVE_VOTING_ENABLED.sendToClient(NiceLifeVotingManager.PUBLIC_VOTING.get(), players);
         AbilityManager.sendUpdatePacket(players);
+    }
+
+    public static void sendColorPackets(List<ServerPlayer> players) {
+        if (Season.skyColor != null) {
+            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode), String.valueOf((int)Season.skyColor.x), String.valueOf((int)Season.skyColor.y), String.valueOf((int)Season.skyColor.z)), players);
+        }
+        else {
+            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode)), players);
+        }
+        if (Season.fogColor != null) {
+            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode), String.valueOf((int)Season.fogColor.x), String.valueOf((int)Season.fogColor.y), String.valueOf((int)Season.fogColor.z)), players);
+        }
+        else {
+            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode)), players);
+        }
+        if (Season.cloudColor != null) {
+            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode), String.valueOf((int)Season.cloudColor.x), String.valueOf((int)Season.cloudColor.y), String.valueOf((int)Season.cloudColor.z)), players);
+        }
+        else {
+            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode)), players);
+        }
     }
 
     public static void sendUpdatePackets() {

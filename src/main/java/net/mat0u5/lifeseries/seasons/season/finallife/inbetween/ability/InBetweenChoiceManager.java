@@ -49,6 +49,7 @@ public class InBetweenChoiceManager {
 
 	public void spawnChoiceLabels() {
 		labelEntries.clear();
+		if (inBetween.isFinalDeath()) return;
 		List<Vec3> choiceCenters = getChoiceCenters();
 		while (choices.size() > choiceCenters.size()) choices.remove(choices.size() - 1);
 		Collections.shuffle(choices);

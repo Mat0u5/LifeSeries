@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window;
 
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenInstance;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.matlib.config.entry.ConfigRef;
@@ -76,7 +77,7 @@ public class InBetweenWindowManager {
 	}
 
 	public static boolean hasWindows(int deathNumber) {
-		return isEnabled() && !InBetweenTriviaManager.hasTrivia(deathNumber);
+		return deathNumber != InBetweenInstance.FINAL_DEATH && isEnabled() && !InBetweenTriviaManager.hasTrivia(deathNumber);
 	}
 
 	@Nullable

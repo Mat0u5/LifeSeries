@@ -78,6 +78,11 @@ public class FinalLifeConfig extends SeasonConfig {
 	);
 
 
+	public final ConfigurableValue<Boolean> FINAL_DEATH_AUTOMATIC = ConfigurableValue.register(this, "final_death_automatic", true)
+			.name("Automatic Final Death")
+			.description("Kills the last player (winner) automatically shortly after the last kill for them to see the credits.")
+			.setNew(true)
+			.group("season");
 	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN = ConfigurableValue.register(this, "final_life_boogeyman", true)
 			.name("Final Life Boogeyman")
 			.description("Controls whether the Final Life Boogeyman is activated")

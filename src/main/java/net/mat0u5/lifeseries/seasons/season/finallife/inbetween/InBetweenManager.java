@@ -166,7 +166,10 @@ public class InBetweenManager {
 		TaskScheduler.scheduleTask(1, () -> {
 			ServerPlayer player = ref.get();
 			if (player == null || !isInInBetween(player) || instances.containsKey(player.getUUID())) return;
-			if (!isFinalLife() || !ENABLED.get() || player.isSpectator() || !enterInBetween(player)) {
+			if (InBetweenFinalDeath.hasFinalDied(player)) {
+				InBetweenFinalDeath.exit(player);
+			}
+			else if (!isFinalLife() || !ENABLED.get() || player.isSpectator() || !enterInBetween(player)) {
 				exitInBetween(player, null);
 			}
 		});
@@ -224,7 +227,7 @@ public class InBetweenManager {
 
 	@Nullable
 	public static InBetweenInstance prepareInBetweenInstance(ServerPlayer deadPlayer) {
-		if (!shouldEnterAfterDeath(deadPlayer)) return null;
+		if (!shouldEnterAfterDeath(deadPlayer) && !InBetweenFinalDeath.hasFinalDied(deadPlayer)) return null;
 		discardInstance(deadPlayer); // In case there already was one
 		if (SummonAbility.isSummoned(deadPlayer.getUUID())) {
 			// No waiting for them to click respawn.
@@ -233,7 +236,7 @@ public class InBetweenManager {
 		InBetweenInstance instance = createInstance(deadPlayer);
 		if (instance == null) return null;
 		preparedRespawns.add(deadPlayer.getUUID());
-		startEnterTransition(deadPlayer);
+		if (!InBetweenFinalDeath.hasFinalDied(deadPlayer)) startEnterTransition(deadPlayer);
 		return instance;
 	}
 
@@ -251,8 +254,9 @@ public class InBetweenManager {
 
 		discardInstance(player); // Remove any old instances
 
-		int deathNumber = getDeaths(player);
-		InBetweenInstance instance = InBetweenInstance.create(getFirstFreeSlot(), player, level, deathNumber, getChoices(player, deathNumber));
+		boolean finalDeath = InBetweenFinalDeath.hasFinalDied(player);
+		int deathNumber = finalDeath ? InBetweenInstance.FINAL_DEATH : getDeaths(player);
+		InBetweenInstance instance = InBetweenInstance.create(getFirstFreeSlot(), player, level, deathNumber, finalDeath ? List.of() : getChoices(player, deathNumber));
 		if (instance == null) {
 			LifeSeries.LOGGER.error("[In-Between] Structure files not found.");
 			return null;
@@ -290,13 +294,17 @@ public class InBetweenManager {
 	}
 
 	private static void onEnteredInBetween(ServerPlayer player, InBetweenInstance instance) {
+		sendPathYaw(player, instance);
+		if (instance.isFinalDeath()) {
+			InBetweenFinalDeath.onEntered(player);
+			return;
+		}
 		if (player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
 			player.setGameMode(GameType.ADVENTURE);
 		}
 		instance.windowManager.sendWindowsToClient(player);
 		instance.soundManager.sendToClient(player);
 		instance.choiceManager.sendLabelsToClient(player);
-		sendPathYaw(player, instance);
 		InBetweenFileSync.updatePlayer(player);
 		playDimensionTransition(player, ModifiableSound.FINALLIFE_INBETWEEN_ENTER);
 
@@ -345,6 +353,7 @@ public class InBetweenManager {
 		InBetweenWindowManager.sendClientClearWindows(player);
 		InBetweenSounds.sendClientClearSounds(player);
 		InBetweenChoiceManager.sendClientClearLabels(player);
+		SimplePackets.IN_BETWEEN_CREDITS.sendToClient(List.of(), player);
 
 		restoreGameMode(player);
 		startTransition(player);
@@ -367,6 +376,7 @@ public class InBetweenManager {
 			InBetweenWindowManager.sendClientClearWindows(player);
 			InBetweenSounds.sendClientClearSounds(player);
 			InBetweenChoiceManager.sendClientClearLabels(player);
+			SimplePackets.IN_BETWEEN_CREDITS.sendToClient(List.of(), player);
 		}
 		discardInstance(player.getUUID());
 	}

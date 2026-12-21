@@ -79,6 +79,9 @@ public class NiceLife extends Season {
     public static boolean reachedSunset = false;
     public static boolean reachedPreSunset = false;
     public static boolean redWinter = false;
+    public static final Vec3 RED_WINTER_SKY = new Vec3(15, -140, -255);
+    public static final Vec3 RED_WINTER_FOG = new Vec3(40, -104, -163);
+    public static final Vec3 RED_WINTER_CLOUDS = new Vec3(-255, -255, -255);
     public static Time naughtyListGlowTimeInterval = Time.seconds(60);
     public static Time naughtyListGlowTime = Time.seconds(5);
     public static Time timePassed = Time.zero();
@@ -328,9 +331,9 @@ public class NiceLife extends Season {
             SimplePackets.FAKE_THUNDER.sendToAllClients(7);
         });
         TaskScheduler.scheduleTask(20 + 224, () -> {
-            Season.setSkyColor(new Vec3(15, -140, -255), false);
-            Season.setFogColor(new Vec3(40, -104, -163), false);
-            Season.setCloudColor(new Vec3(-255, -255, -255), true);
+            Season.setSkyColor(RED_WINTER_SKY, false);
+            Season.setFogColor(RED_WINTER_FOG, false);
+            Season.setCloudColor(RED_WINTER_CLOUDS, true);
         });
     }
 

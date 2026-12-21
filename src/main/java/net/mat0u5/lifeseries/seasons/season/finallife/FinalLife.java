@@ -7,6 +7,7 @@ import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeapon;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenFinalDeath;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
@@ -33,6 +34,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 public class FinalLife extends Season {
 	public static final String DEATHS_SCOREBOARD = "FinalLifeDeaths";
 	public FinalLifeBoogeymanManager finalLifeBoogeymanManager = new FinalLifeBoogeymanManager();
+	public FinalDeathManager finalDeathManager = new FinalDeathManager();
 
 	@Override
 	public Seasons getSeason() {
@@ -168,6 +170,7 @@ public class FinalLife extends Season {
 		InBetweenFileSync.switchOutOfSeason();
 		InBetweenTriviaManager.killAllBots();
 		finalLifeBoogeymanManager.switchOutOfSeason();
+		finalDeathManager.stop();
 	}
 
 	@Override
@@ -178,11 +181,14 @@ public class FinalLife extends Season {
 		InBetweenManager.tick();
 		InBetweenFileSync.tick();
 		AbilityManager.tick();
+		finalDeathManager.tick();
 	}
 
 	@Override
 	public void onPlayerRespawn(ServerPlayer player) {
-		super.onPlayerRespawn(player);
+		if (!InBetweenManager.isInInBetween(player)) {
+			super.onPlayerRespawn(player);
+		}
 		InBetweenManager.onPlayerRespawn(player);
 	}
 
@@ -190,7 +196,12 @@ public class FinalLife extends Season {
 	public void onPlayerDeath(ServerPlayer player, DamageSource source) {
 		SummonAbility.onPlayerDeath(player);
 		InBetweenManager.onPlayerDeath(player);
+		boolean wasAlive = ((IPlayer) player).ls$isAlive();
 		super.onPlayerDeath(player, source);
+		if (wasAlive && ((IPlayer) player).ls$isDead()) {
+			InBetweenFinalDeath.onFinalDeath(player);
+		}
+		finalDeathManager.onPlayerDeath(player, wasAlive);
 	}
 
 	@Override
