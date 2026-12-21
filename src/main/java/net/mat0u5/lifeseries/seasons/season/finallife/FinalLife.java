@@ -78,7 +78,7 @@ public class FinalLife extends Season {
 	@Override
 	public String getTeamForPlayer(ServerPlayer player) {
 		if (finalLifeBoogeymanManager.isBoogeyman(player)) {
-			return FinalLifeBoogeymanManager.TEAM_NAME;
+			return finalLifeBoogeymanManager.getTeamForPlayer(player);
 		}
 		return super.getTeamForPlayer(player);
 	}
@@ -86,7 +86,13 @@ public class FinalLife extends Season {
 	@Override
 	public void createTeams() {
 		super.createTeams();
-		finalLifeBoogeymanManager.createTeamsIfNecessary();
+		finalLifeBoogeymanManager.deleteUnusedBoogeymanTeams();
+	}
+
+	@Override
+	public void playerChangedTeam(ServerPlayer player) {
+		super.playerChangedTeam(player);
+		finalLifeBoogeymanManager.deleteUnusedBoogeymanTeams();
 	}
 
 	@Override
@@ -117,6 +123,7 @@ public class FinalLife extends Season {
 		super.sessionStart();
 		InBetweenTriviaManager.killAllBots();
 		AbilityManager.onSessionStart();
+		finalLifeBoogeymanManager.onSessionStart();
 		return true;
 	}
 

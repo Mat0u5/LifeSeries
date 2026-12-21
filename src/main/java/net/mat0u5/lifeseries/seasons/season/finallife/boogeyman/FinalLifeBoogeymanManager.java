@@ -9,7 +9,9 @@ import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.session.SessionTranscript;
+import net.mat0u5.lifeseries.seasons.util.LivesManager;
 import net.mat0u5.lifeseries.seasons.util.WatcherManager;
+import net.mat0u5.lifeseries.utils.enums.BoogeymanColor;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.LifeSkinsManager;
@@ -26,15 +28,16 @@ import net.mat0u5.matlib.utils.player.TeamUtils;
 import net.mat0u5.matlib.utils.resource.ResourceHandler;
 import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
@@ -68,11 +71,13 @@ public class FinalLifeBoogeymanManager {
 	public static final String DEFAULT_USERNAME = "The_Boogeyman";
 	private static final int SCOREBOARD_STATUS_ALIVE = 1;
 	private static final int SCOREBOARD_STATUS_DEAD = 2;
+	private static final int SCOREBOARD_STATUS_KILLED = 3;
 	private static final int HEARTBEAT_DELAY_FAR = 40;
 	private static final int HEARTBEAT_DELAY_CLOSE = 10;
 	private static final float HEARTBEAT_VOLUME_FAR = 0.2f;
 	private static final float HEARTBEAT_VOLUME_CLOSE = 1;
 	private static final double HEARTBEAT_MAX_DISTANCE = 5;
+	private static final int SAFE_SPAWN_RANGE = 5;
 	public static boolean hideAdvancementMessage = false;
 	public final ConfigRef<Double> SPAWN_MINUTE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_SPAWN_MINUTE);
 	public final ConfigRef<Boolean> BOOGEYMAN_ENABLED = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN);
@@ -81,6 +86,7 @@ public class FinalLifeBoogeymanManager {
 	public static final ConfigRef<Boolean> BOOGEYMAN_HIDE_ARMOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_ARMOR); // Synced value
 	public final ConfigRef<Boolean> HEARTBEAT = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT);
 	public final ConfigRef<Double> HEARTBEAT_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE);
+	public final ConfigRef<BoogeymanColor> COLOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_NAME_COLOR);
 
 	//? if <= 1.20.3 {
 	/*private static final MobEffect SPEED_EFFECT = MobEffects.SPEED;
@@ -110,15 +116,48 @@ public class FinalLifeBoogeymanManager {
 		PlayerUtils.getAllPlayers().forEach(player -> checkBoogeymanStatus(player, true));
 	}
 
-	public void createTeamsIfNecessary() {
-		//~ if >= 26.2 'ChatFormatting' -> 'TeamColor' {
-		if (TeamUtils.createTeam(TEAM_NAME, "Boogeyman", TeamColor.DARK_GREEN)) {
-			PlayerTeam team = TeamUtils.getTeam(TEAM_NAME);
+	//~ if >= 26.2 'ChatFormatting' -> 'TeamColor' {
+	public String getTeamForPlayer(ServerPlayer player) {
+		TeamColor color = getTeamColor(player);
+		String teamName = TEAM_NAME + "_" + color.getSerializedName();
+		if (TeamUtils.createTeam(teamName, "Boogeyman", color)) {
+			PlayerTeam team = TeamUtils.getTeam(teamName);
 			if (team != null) {
 				team.setNameTagVisibility(Team.Visibility.NEVER);
 			}
 		}
-		//~}
+		return teamName;
+	}
+
+	private TeamColor getTeamColor(ServerPlayer player) {
+		BoogeymanColor setting = COLOR.get();
+		if (setting == BoogeymanColor.LIVES) {
+			return livesManager.getColorForLives(player);
+		}
+		if (setting == BoogeymanColor.MAX_UNTIL_LAST_LIFE) {
+			Integer lives = livesManager.getPlayerLives(player);
+			Set<Integer> livesTeams = livesManager.getLivesTeams().keySet();
+			if ((lives != null && lives <= 1) || livesTeams.isEmpty()) {
+				return livesManager.getColorForLives(lives);
+			}
+			return livesManager.getColorForLives(Collections.max(livesTeams));
+		}
+		return LivesManager.parseColor(setting.name().toLowerCase(Locale.ROOT));
+	}
+	//~}
+
+	public void deleteUnusedBoogeymanTeams() {
+		Collection<PlayerTeam> allTeams = TeamUtils.getAllTeams();
+		if (allTeams == null) return;
+		for (PlayerTeam team : new ArrayList<>(allTeams)) {
+			if (isBoogeymanTeam(team.getName()) && team.getPlayers().isEmpty()) {
+				TeamUtils.deleteTeam(team.getName());
+			}
+		}
+	}
+
+	public static boolean isBoogeymanTeam(String teamName) {
+		return teamName != null && teamName.startsWith(TEAM_NAME);
 	}
 
 	public void createScoreboardsIfNecessary() {
@@ -152,6 +191,7 @@ public class FinalLifeBoogeymanManager {
 	public EventResult onPlayerPreDeath(ServerPlayer player, DamageSource source) {
 		if (!isBoogeyman(player)) return EventResult.PASS;
 		if (isStoredAlive(player.getUUID())) {
+			setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_KILLED);
 			announceLeave(player);
 			onBoogeymanDeath(player, source);
 		}
@@ -159,7 +199,7 @@ public class FinalLifeBoogeymanManager {
 		player.setHealth(player.getMaxHealth());
 		player.clearFire();
 		player.removeAllEffects();
-		setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DEAD);
+		if (!isStoredDead(player.getUUID())) setStoredStatus(player.getUUID(), SCOREBOARD_STATUS_DEAD);
 		checkBoogeymanGameMode(player);
 		return EventResult.DENY;
 	}
@@ -182,6 +222,21 @@ public class FinalLifeBoogeymanManager {
 	public void onLivesChanged(ServerPlayer player) {
 		if (isOutOfLives(player) && !isDeadBoogeyman(player)) {
 			despawnBoogeyman(player.getUUID());
+		}
+	}
+
+	public void onSessionStart() {
+		//? if <= 1.20.2 {
+		/*for (Score entry : ScoreboardUtils.getScores(SCOREBOARD_NAME)) {
+			if (entry.getScore() == SCOREBOARD_STATUS_KILLED) {
+				ScoreboardUtils.setScore(entry.getOwner(), SCOREBOARD_NAME, SCOREBOARD_STATUS_DEAD);
+			}
+		*///?} else {
+		for (PlayerScoreEntry entry : ScoreboardUtils.getScores(SCOREBOARD_NAME)) {
+			if (entry.value() == SCOREBOARD_STATUS_KILLED) {
+				ScoreboardUtils.setScore(entry.owner(), SCOREBOARD_NAME, SCOREBOARD_STATUS_DEAD);
+			}
+		//?}
 		}
 	}
 
@@ -266,9 +321,12 @@ public class FinalLifeBoogeymanManager {
 
 	private void showSpawnHints() {
 		Component hint = getSpawnHint();
-		if (hint == null) return;
 		for (ServerPlayer player : PlayerUtils.getAllPlayers()) {
-			if (isWaitingToSpawn(player)) {
+			if (!isSpectatingBoogeyman(player)) continue;
+			if (isOutOfLives(player)) {
+				((IPlayer) player).ls$message(ModifiableText.FINALLIFE_BOOGEYMAN_SPAWN_NO_LIVES.get(), true);
+			}
+			else if (hint != null && !isStoredKilled(player.getUUID())) {
 				((IPlayer) player).ls$message(hint, true);
 			}
 		}
@@ -291,8 +349,12 @@ public class FinalLifeBoogeymanManager {
 		return Time.minutes(SPAWN_MINUTE.get());
 	}
 
+	private boolean isSpectatingBoogeyman(ServerPlayer player) {
+		return isDeadBoogeyman(player) && player.isSpectator() && disguised.contains(player.getUUID()) && !InBetweenManager.isInInBetween(player);
+	}
+
 	private boolean isWaitingToSpawn(ServerPlayer player) {
-		return isDeadBoogeyman(player) && player.isSpectator() && disguised.contains(player.getUUID()) && !isOutOfLives(player) && !InBetweenManager.isInInBetween(player);
+		return isSpectatingBoogeyman(player) && !isStoredKilled(player.getUUID()) && !isOutOfLives(player);
 	}
 
 	private boolean canSpawnThemselves(ServerPlayer player) {
@@ -503,9 +565,41 @@ public class FinalLifeBoogeymanManager {
 				player.setGameMode(hiddenGameMode);
 			}
 			else {
-				PlayerUtils.safelyPutIntoSurvival(player);
+				Integer safeY = findSafeY(player.level(), player.blockPosition());
+				if (safeY != null) {
+					player.teleportTo(player.getX(), safeY, player.getZ());
+				}
+				player.setGameMode(GameType.SURVIVAL);
 			}
 		}
+	}
+
+	@Nullable
+	private static Integer findSafeY(Level level, BlockPos start) {
+		BlockPos.MutableBlockPos pos = start.mutable();
+		int minY = level.getMinY();
+		int maxY = minY + level.getHeight();
+		int startY = start.getY();
+		// First look +-SAFE_SPAWN_RANGE blocks
+		for (int offset = 0; offset <= SAFE_SPAWN_RANGE; offset++) {
+			if (isSafeY(level, pos, startY - offset, minY, maxY)) return startY - offset;
+			if (isSafeY(level, pos, startY + offset, minY, maxY)) return startY + offset;
+		}
+		// If that fails, look all the way up
+		for (int y = startY + SAFE_SPAWN_RANGE + 1; y < maxY; y++) {
+			if (isSafeY(level, pos, y, minY, maxY)) return y;
+		}
+		// If that fails, look all the way down
+		for (int y = startY - SAFE_SPAWN_RANGE - 1; y > minY; y--) {
+			if (isSafeY(level, pos, y, minY, maxY)) return y;
+		}
+		return null;
+	}
+
+	private static boolean isSafeY(Level level, BlockPos.MutableBlockPos pos, int y, int minY, int maxY) {
+		if (y <= minY || y >= maxY) return false;
+		pos.setY(y);
+		return LevelUtils.isSafeSpot(level, pos);
 	}
 
 	private boolean isOutOfLives(ServerPlayer player) {
@@ -556,7 +650,7 @@ public class FinalLifeBoogeymanManager {
 
 	private boolean hasStoredStatus(UUID uuid) {
 		Integer status = getStoredStatus(uuid);
-		return status != null && (status == SCOREBOARD_STATUS_ALIVE || status == SCOREBOARD_STATUS_DEAD);
+		return status != null && (status == SCOREBOARD_STATUS_ALIVE || status == SCOREBOARD_STATUS_DEAD || status == SCOREBOARD_STATUS_KILLED);
 	}
 
 	private boolean isStoredAlive(UUID uuid) {
@@ -566,7 +660,12 @@ public class FinalLifeBoogeymanManager {
 
 	private boolean isStoredDead(UUID uuid) {
 		Integer status = getStoredStatus(uuid);
-		return status != null && status == SCOREBOARD_STATUS_DEAD;
+		return status != null && (status == SCOREBOARD_STATUS_DEAD || status == SCOREBOARD_STATUS_KILLED);
+	}
+
+	private boolean isStoredKilled(UUID uuid) {
+		Integer status = getStoredStatus(uuid);
+		return status != null && status == SCOREBOARD_STATUS_KILLED;
 	}
 
 	private void setStoredStatus(UUID uuid, int status) {

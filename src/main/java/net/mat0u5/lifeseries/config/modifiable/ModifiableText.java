@@ -646,6 +646,7 @@ public enum ModifiableText {
     ,FINALLIFE_BOOGEYMAN_SPAWN_HINT(Seasons.FINAL_LIFE, "Press {} to spawn in at your current location", List.of("Key"))
     ,FINALLIFE_BOOGEYMAN_SPAWN_COUNTDOWN(Seasons.FINAL_LIFE, "You can spawn in {}", List.of("Time"))
     ,FINALLIFE_BOOGEYMAN_SPAWN_WAITING(Seasons.FINAL_LIFE, "Waiting for session start")
+    ,FINALLIFE_BOOGEYMAN_SPAWN_NO_LIVES(Seasons.FINAL_LIFE, "You ran out of lives")
     ,FINALLIFE_BOOGEYMAN_HEARTBEAT_ON(Seasons.FINAL_LIFE, "Enabled boogeyman heartbeat")
     ,FINALLIFE_BOOGEYMAN_HEARTBEAT_OFF(Seasons.FINAL_LIFE, "Disabled boogeyman heartbeat")
     ,FINALLIFE_BOOGEYMAN_HEARTBEAT_NOT_BOOGEYMAN(Seasons.FINAL_LIFE, "Only the Boogeyman can use this command")

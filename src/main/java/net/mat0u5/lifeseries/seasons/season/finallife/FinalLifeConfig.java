@@ -3,9 +3,11 @@ package net.mat0u5.lifeseries.seasons.season.finallife;
 import net.mat0u5.lifeseries.config.LifeSeriesConfigTypes;
 import net.mat0u5.lifeseries.config.SeasonConfig;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
+import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
+import net.mat0u5.lifeseries.utils.enums.BoogeymanColor;
 import net.mat0u5.lifeseries.utils.enums.TriviaGuiType;
 import net.mat0u5.matlib.config.entry.ConfigGuiEntry;
 import net.mat0u5.matlib.config.entry.ConfigHeader;
@@ -97,6 +99,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls whether the armor of the boogeyman shows up.")
 			.setNew(true)
 			.serverShared()
+			.group("season.boogeyman");
+	public final ConfigurableValue<BoogeymanColor> FINAL_LIFE_BOOGEYMAN_NAME_COLOR = ConfigurableValue.register(this, "final_life_boogeyman_name_color", BoogeymanColor.LIVES)
+			.name("Boogeyman Name Color")
+			.description("The name color of the boogeyman.\nLIVES - the color of their lives like everyone else.\nMAX_UNTIL_LAST_LIFE - uses the max life color until last life.")
+			.setNew(true)
 			.group("season.boogeyman");
 	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_HEARTBEAT = ConfigurableValue.register(this, "final_life_boogeyman_heartbeat", true)
 			.name("Heartbeat")
@@ -191,7 +198,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("Controls how many red abilities each player should end up with. Any further deaths give random abilities.")
 			.setNew(true)
 			.group("season.abilities");
-	public final ConfigurableValue<Boolean> ABILITY_ONE_KEYBINDABLE_POWERUP = ConfigurableValue.register(this, "ability_one_keybindable_powerup", false)
+	public final ConfigurableValue<Boolean> ABILITY_ONE_KEYBINDABLE_POWERUP = ConfigurableValue.register(this, "ability_one_keybindable_powerup", true)
 			.name("Only One Keybindable Powerup")
 			.description("Makes players be able to get only one ability triggered via a keybind (Summon ability does not count to this limit)")
 			.setNew(true)
@@ -998,6 +1005,7 @@ public class FinalLifeConfig extends SeasonConfig {
 		FINAL_LIFE_BOOGEYMAN_HIDE_ARMOR.onChange((oldValue, newValue) -> {
 			if (isActive()) PlayerUtils.resendVisibleEquipment();
 		});
+		FINAL_LIFE_BOOGEYMAN_NAME_COLOR.onChange((oldValue, newValue) -> { if (isActive()) Season.reloadPlayerTeams = true; });
 		IN_BETWEEN_WINDOWS.onChange((oldValue, newValue) -> { if (isActive()) InBetweenFileSync.onReload(); });
 		IN_BETWEEN_TRIVIA.onChange((oldValue, newValue) -> { if (isActive()) InBetweenFileSync.onReload(); });
 		TRIVIA_DEATH_NUMBERS.onChange((oldValue, newValue) -> { if (isActive()) InBetweenFileSync.onReload(); });

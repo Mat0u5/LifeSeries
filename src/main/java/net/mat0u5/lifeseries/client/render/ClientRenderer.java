@@ -181,7 +181,7 @@ public class ClientRenderer {
         if (!(entity instanceof Player player)) return false;
         if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && FinalLifeBoogeymanManager.BOOGEYMAN_HIDE_ARMOR.get()) {
             var team = player.getTeam();
-            boolean isBoogeymanLocalCheck = team != null && FinalLifeBoogeymanManager.TEAM_NAME.equals(team.getName());
+            boolean isBoogeymanLocalCheck = team != null && FinalLifeBoogeymanManager.isBoogeymanTeam(team.getName());
             if (isBoogeymanLocalCheck &&  OtherUtils.isArmorSlot(slot)) {
                 return true;
             }

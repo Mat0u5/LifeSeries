@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.network.packets.LifeSkinsTexturePayload;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeLivesManager;
 import net.mat0u5.lifeseries.seasons.subin.SubInManager;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
@@ -212,6 +213,9 @@ public class LifeSkinsManager {
         Team team = player.getTeam();
         if (team != null) {
             teamName = team.getName();
+        }
+        if (FinalLifeBoogeymanManager.isBoogeymanTeam(teamName)) {
+            teamName = FinalLifeBoogeymanManager.TEAM_NAME;
         }
 
         UUID uuid = player.getUUID();

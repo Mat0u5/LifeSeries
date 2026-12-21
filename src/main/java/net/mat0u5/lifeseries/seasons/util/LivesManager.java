@@ -294,7 +294,7 @@ public class LivesManager {
         //?}
     }
 
-    private TeamColor parseColor(@Nullable String name) {
+    public static TeamColor parseColor(@Nullable String name) {
         TeamColor color = null;
         if (name != null) {
             //? if <= 26.1 {
