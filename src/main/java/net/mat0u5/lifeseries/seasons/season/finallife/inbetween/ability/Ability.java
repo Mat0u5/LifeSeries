@@ -99,7 +99,8 @@ public abstract class Ability {
 	public enum AbilityType {
 		GREEN(ChatFormatting.GREEN),
 		YELLOW(ChatFormatting.YELLOW),
-		RED(ChatFormatting.RED);
+		RED(ChatFormatting.RED),
+		DARK_RED(ChatFormatting.RED);
 
 		private final ChatFormatting color;
 
@@ -117,6 +118,7 @@ public abstract class Ability {
 				case GREEN -> config.ABILITY_GREEN_DEATHS.get();
 				case YELLOW -> config.ABILITY_YELLOW_DEATHS.get();
 				case RED -> config.ABILITY_RED_DEATHS.get();
+				case DARK_RED -> config.ABILITY_DARK_RED_DEATHS.get();
 			};
 		}
 
@@ -126,6 +128,7 @@ public abstract class Ability {
 				case GREEN -> config.ABILITY_GREEN_TARGET.get();
 				case YELLOW -> config.ABILITY_YELLOW_TARGET.get();
 				case RED -> config.ABILITY_RED_TARGET.get();
+				case DARK_RED -> config.ABILITY_DARK_RED_TARGET.get();
 			};
 		}
 	}

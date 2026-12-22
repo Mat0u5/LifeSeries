@@ -1,6 +1,5 @@
 package net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability;
 
-import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Ability.AbilityType;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.matlib.utils.other.IntegerRange;
@@ -27,6 +26,7 @@ public class InBetweenChoices {
 		register(Abilities.INVISIBILITY);
 		register(Abilities.KNOCKBACK_RESISTANCE);
 		register(Abilities.MORE_DROPS);
+		register(Abilities.PARRY);
 		register(Abilities.PROJECTILE_PROTECTION);
 		register(Abilities.RESISTANCE);
 		register(Abilities.RIDE_RAVAGER);
@@ -40,6 +40,7 @@ public class InBetweenChoices {
 		register(Abilities.SNAIL_PROTECT);
 		register(Abilities.SPEED);
 		register(Abilities.SUMMON);
+		register(Abilities.SUMMON_VEXES);
 		register(Abilities.THROW_SWORDS);
 		register(Abilities.THROW_AXES);
 		register(Abilities.THROW_END_CRYSTALS);
@@ -52,10 +53,8 @@ public class InBetweenChoices {
 
 	public static List<InBetweenChoice> getPossibleChoices(ServerPlayer player, int deathNum) {
 		Map<AbilityType, List<Abilities>> pools = new EnumMap<>(AbilityType.class);
-		boolean noHotbarAbilities = FinalLifeConfig.get().ABILITY_ONE_KEYBINDABLE_POWERUP.get() && AbilityManager.getPlayerAbilities(player).stream().anyMatch(ability -> ability.ability().isHotbarAbility());
 		for (Abilities ability : registered) {
 			if (ability == Abilities.SUMMON && SummonAbility.getFirstWaitingPlayer() == null) continue;
-			if (noHotbarAbilities && ability.isHotbarAbility()) continue;
 			if (!ability.isEnabled() || AbilityManager.hasStoredAbility(player, ability)) continue;
 			pools.computeIfAbsent(ability.abilityType(), type -> new ArrayList<>()).add(ability);
 		}
