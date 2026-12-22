@@ -88,7 +88,7 @@ public class SnailServerData implements PlayerBoundEntity {
         return true;
     }
 
-    public boolean prefersFlyingOver(Path groundPath, LivingEntity target) {
+    public boolean prefersFlyingOver(Path groundPath, Vec3 targetPos) {
         return false;
     }
 

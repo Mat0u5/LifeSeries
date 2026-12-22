@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public class RideRavagerAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_RIDE_RAVAGER_RECHARGE_TICKS);
 	public static final ConfigRef<Double> SPEED = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_RIDE_RAVAGER_SPEED);
+	public static final ConfigRef<Boolean> DROP_NATURAL_BLOCKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_RIDE_RAVAGER_DROP_NATURAL_BLOCKS);
 
 	@Nullable
 	private RideRavager ravager;

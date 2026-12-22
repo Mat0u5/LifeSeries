@@ -7,36 +7,59 @@ import net.mat0u5.lifeseries.entity.snail.server.SnailSounds;
 import net.mat0u5.lifeseries.registries.MobRegistry;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.snails.Snails;
+import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
+import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.AnimationUtils;
 import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+import static net.mat0u5.matlib.MatLib.server;
+
+//? if <= 1.21.4 {
+/*import net.minecraft.world.level.ChunkPos;
+*///?} else {
+import net.mat0u5.matlib.utils.world.LevelUtils;
+//?}
+//? if <= 1.21.5 {
+/*import net.minecraft.nbt.CompoundTag;
+*///?} else {
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+//?}
+
 public class SnailProtectEntity extends Snail {
+	public static final Identifier ID = IdentifierHelper.lifeseries("snail_protect");
 	private static final double SPEED = 0.25;
-	private static final double HEALTH = 20;
+	private static final double HEALTH = 14;
 	private static final double KNOCKBACK = 0.5;
 	private static final double HIT_DISTANCE = 0.05;
 	private static final double RETURN_DISTANCE = 0.5;
 	private static final int MAX_OWNER_DISTANCE = 100;
 	private static final int PROTECT_STATIONARY_TP_COOLDOWN = 200;
 
-	private final UUID ownerUUID;
+	private UUID ownerUUID;
 	private final Goal jumpGoal = new SnailJumpAttackPlayerGoal(this);
 	private boolean landed; // Only starts moving once it touches the ground
 	private boolean returningToOwner;
@@ -44,15 +67,13 @@ public class SnailProtectEntity extends Snail {
 	private int stuckTicks;
 	private int withoutOwnerTicks;
 	private BlockPos lastBlockPos = BlockPos.ZERO;
+	@Nullable
+	private Vec3 bedPos; // after ownwers final death
 
-	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target) {
-		super(MobRegistry.SNAIL, owner.level());
-		ownerUUID = owner.getUUID();
+	public SnailProtectEntity(EntityType<? extends Monster> entityType, Level level) {
+		super(entityType, level);
 		serverData = new SnailProtectServerData();
 		sounds = new ProtectSounds();
-		serverData.setBoundPlayerUUID(target.getUUID());
-		serverData.updateSkin(owner);
-		serverData.updateSnailName();
 		//? if <= 26.2 {
 		/*setInvulnerable(false);
 		*///?} else {
@@ -63,8 +84,19 @@ public class SnailProtectEntity extends Snail {
 		setSnailGliding(false);
 		setSnailFlying(false);
 		xpReward = 0;
+	}
 
+	private SnailProtectEntity(ServerPlayer owner, Level level) {
+		this(MobRegistry.SNAIL_PROTECT, level);
+		ownerUUID = owner.getUUID();
+		serverData.updateSkin(owner);
+		serverData.updateSnailName();
 		setPos(owner.getX(), owner.getEyeY() - getBbHeight() / 2, owner.getZ());
+	}
+
+	public SnailProtectEntity(ServerPlayer owner, ServerPlayer target) {
+		this(owner, owner.level());
+		serverData.setBoundPlayerUUID(target.getUUID());
 		lookDirection(target.position().subtract(position()), 360);
 	}
 
@@ -79,8 +111,11 @@ public class SnailProtectEntity extends Snail {
 
 		@Override
 		public void tick() {
+			if (level().isClientSide()) return;
 			withoutOwnerTicks++;
-			if (withoutOwnerTicks > 20) {
+			ServerPlayer owner = PlayerUtils.getPlayer(ownerUUID);
+			boolean revived = owner != null && ((IPlayer) owner).ls$isAlive();
+			if (bedPos == null ? withoutOwnerTicks > 20 : revived) {
 				discard();
 				return;
 			}
@@ -97,6 +132,28 @@ public class SnailProtectEntity extends Snail {
 			}
 			chunkLoading();
 			sounds.playSounds();
+			if (bedPos != null && !isPaused()) {
+				tickBed();
+			}
+		}
+
+		@Override
+		public void chunkLoading() {
+			if (bedPos == null) {
+				super.chunkLoading();
+			}
+			else if (!isAtBed() && level() instanceof ServerLevel level) {
+				//? if <= 1.21.4 {
+				/*level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPosition()), 2, blockPosition());
+				*///?} else {
+				level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, LevelUtils.chunkPosFromBlockPos(blockPosition()), 2);
+				//?}
+			}
+		}
+
+		@Override
+		public Vec3 getPlayerPos() {
+			return bedPos != null ? bedPos : super.getPlayerPos();
 		}
 
 		@Override
@@ -111,12 +168,12 @@ public class SnailProtectEntity extends Snail {
 
 		@Override
 		public boolean shouldPathfind() {
-			return getBoundPlayer() != null;
+			return bedPos != null || getBoundPlayer() != null;
 		}
 
 		@Override
-		public boolean prefersFlyingOver(Path groundPath, LivingEntity target) {
-			return groundPath.getNodeCount() > distanceTo(target)*1.5 + 10;
+		public boolean prefersFlyingOver(Path groundPath, Vec3 targetPos) {
+			return groundPath.getNodeCount() > position().distanceTo(targetPos)*1.5 + 10;
 		}
 	}
 
@@ -160,7 +217,7 @@ public class SnailProtectEntity extends Snail {
 			return false;
 		}
 		if (landed) {
-			updateMovementMode(target);
+			updateMovementMode(target.position());
 		}
 		return false;
 	}
@@ -176,13 +233,74 @@ public class SnailProtectEntity extends Snail {
 		getNavigation().stop();
 	}
 
+	public static void startTrackingBed(ServerPlayer owner) {
+		//? if <= 1.21.4 {
+		/*BlockPos pos = owner.getRespawnPosition();
+		ServerLevel level = server.getLevel(owner.getRespawnDimension());
+		*///?} else {
+		ServerPlayer.RespawnConfig respawn = owner.getRespawnConfig();
+		if (respawn == null) return;
+		//? if <= 1.21.6 {
+		/*BlockPos pos = respawn.pos();
+		ServerLevel level = server.getLevel(respawn.dimension());
+		*///?} else {
+		BlockPos pos = respawn.respawnData().pos();
+		ServerLevel level = server.getLevel(respawn.respawnData().dimension());
+		//?}
+		//?}
+		if (pos == null || level == null) return;
+
+		SnailProtectEntity snail = new SnailProtectEntity(owner, level);
+		snail.setBedPos(pos);
+		if (level != owner.level()) {
+			snail.setPos(snail.bedPos);
+		}
+		level.addFreshEntity(snail);
+	}
+
+	private void setBedPos(BlockPos pos) {
+		bedPos = Vec3.atBottomCenterOf(pos).add(0, 0.5625, 0);
+		//? if <= 26.2 {
+		/*setInvulnerable(true);
+		*///?} else {
+		setPermanentlyInvulnerable(true);
+		//?}
+	}
+
+	private boolean isAtBed() {
+		return position().distanceTo(bedPos) < 0.6;
+	}
+
+	private void tickBed() {
+		if (isAtBed()) {
+			getNavigation().stop();
+			setSnailMining(false);
+			setSnailFlying(false);
+			setSnailGliding(false);
+		}
+		else if (isStuck() || position().distanceTo(bedPos) > MAX_OWNER_DISTANCE) {
+			teleportEffects();
+			teleportTo(bedPos.x, bedPos.y, bedPos.z);
+			teleportEffects();
+		}
+		else if (landed) {
+			updateMovementMode(bedPos);
+		}
+	}
+
 	private void attackPlayer(ServerPlayer player) {
 		Vec3 movement = player.getDeltaMovement();
 		float damage = SnailProtectAbility.DAMAGE.get().floatValue() * 2;
+		DamageSource source = new DamageSource(damageSources().mobAttack(this).typeHolder(), this) {
+			@Override
+			public boolean scalesWithDifficulty() {
+				return false;
+			}
+		};
 		//? if <= 1.21 {
-		/*player.hurt(damageSources().mobAttack(this), damage);
+		/*player.hurt(source, damage);
 		*///?} else {
-		player.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), damage);
+		player.hurtServer((ServerLevel) level(), source, damage);
 		//?}
 		player.setDeltaMovement(movement);
 		Vec3 away = player.position().subtract(position());
@@ -205,12 +323,12 @@ public class SnailProtectEntity extends Snail {
 		return ground == null || level().getFluidState(ground).is(FluidTags.LAVA);
 	}
 
-	private void updateMovementMode(ServerPlayer target) {
+	private void updateMovementMode(Vec3 targetPos) {
 		boolean canWalk = pathfinding.canPathToPlayer(false);
 		boolean canFly = pathfinding.canPathToPlayer(true);
 		cannotWalkTicks = canWalk ? 0 : cannotWalkTicks + 1;
 		boolean startFlying = cannotWalkTicks > 10;
-		boolean keepFlying = (isSnailFlying() || isSnailMining()) && (!canWalk || getY()<target.getY());
+		boolean keepFlying = (isSnailFlying() || isSnailMining()) && (!canWalk || getY()<targetPos.y);
 		double groundDistance = pathfinding.getDistanceToGroundBlock();
 
 		setSnailMining(startFlying && !canFly);
@@ -218,18 +336,22 @@ public class SnailProtectEntity extends Snail {
 		setSnailGliding(!isSnailMining() && !isSnailFlying() && !onGround() && getDeltaMovement().y < 0 && (groundDistance > 2 || Double.isInfinite(groundDistance)));
 		pathfinding.updateNavigation();
 		if (tickCount % 5 == 0 && (isSnailMining() || isSnailFlying() || onGround())) {
-			getNavigation().moveTo(target, 1);
+			getNavigation().moveTo(targetPos.x, targetPos.y, targetPos.z, 1);
 		}
 	}
 
 	public boolean shouldGiveUp(ServerPlayer owner) {
 		if (isPaused()) return false;
-		stuckTicks = blockPosition().equals(lastBlockPos) ? stuckTicks + 1 : 0;
-		if (stuckTicks > PROTECT_STATIONARY_TP_COOLDOWN) return true;
-		lastBlockPos = blockPosition();
+		if (isStuck()) return true;
 		ServerPlayer target = serverData.getBoundPlayer();
 		boolean targetTooFar = canChaseTarget(target) && distanceTo(target) > MAX_DISTANCE;
 		return targetTooFar || owner.level() != level() || distanceTo(owner) > MAX_OWNER_DISTANCE;
+	}
+
+	private boolean isStuck() {
+		stuckTicks = blockPosition().equals(lastBlockPos) ? stuckTicks + 1 : 0;
+		lastBlockPos = blockPosition();
+		return stuckTicks > PROTECT_STATIONARY_TP_COOLDOWN;
 	}
 
 	public void teleportEffects() {
@@ -239,9 +361,13 @@ public class SnailProtectEntity extends Snail {
 
 	@Override
 	public void travel(Vec3 input) {
-		LivingEntity target = serverData.getBoundEntity();
+		if (level().isClientSide()) {
+			super.travel(input);
+			return;
+		}
+		Vec3 targetPos = getHeadingPos();
 		Vec3 movement = getDeltaMovement();
-		Vec3 wantedPos = target == null || isPaused() || isDeadOrDying() ? Vec3.ZERO : movementTowards(target);
+		Vec3 wantedPos = targetPos == null || isPaused() || isDeadOrDying() ? Vec3.ZERO : movementTowards(targetPos);
 		double control = onGround() ? 0.45 : isWalking() ? 0.09 : 0.25;
 		if (!landed) control = 0;
 		setDeltaMovement(movement.add(wantedPos.scale(control)));
@@ -251,14 +377,21 @@ public class SnailProtectEntity extends Snail {
 		setDeltaMovement(newMovement.x * (1 - control), newY, newMovement.z * (1 - control));
 		if (!landed && hasLanded()) {
 			landed = true;
-			if (!returningToOwner) goalSelector.addGoal(0, jumpGoal);
+			if (!returningToOwner && bedPos == null) goalSelector.addGoal(0, jumpGoal);
 		}
 		lookDirection(wantedPos, 30);
 	}
 
-	private Vec3 movementTowards(LivingEntity target) {
+	@Nullable
+	private Vec3 getHeadingPos() {
+		if (bedPos != null) return bedPos;
+		LivingEntity target = serverData.getBoundEntity();
+		return target == null ? null : target.position().add(0, (target.getBbHeight() - getBbHeight()) / 2, 0);
+	}
+
+	private Vec3 movementTowards(Vec3 targetPos) {
 		Path path = getNavigation().getPath();
-		Vec3 headingPos = path == null || path.isDone() || isSnailGliding() ? target.position().add(0, (target.getBbHeight() - getBbHeight()) / 2, 0) : path.getNextEntityPos(this);
+		Vec3 headingPos = path == null || path.isDone() || isSnailGliding() ? targetPos : path.getNextEntityPos(this);
 		Vec3 pathVector = headingPos.subtract(position());
 		if (isWalking()) {
 			pathVector = pathVector.multiply(1, 0, 1);
@@ -323,6 +456,41 @@ public class SnailProtectEntity extends Snail {
 
 	@Override
 	public boolean shouldBeSaved() {
-		return false;
+		return bedPos != null && super.shouldBeSaved();
+	}
+
+	@Override
+	//? if <= 1.21.5 {
+	/*public void addAdditionalSaveData(CompoundTag output) {
+	*///?} else {
+	protected void addAdditionalSaveData(ValueOutput output) {
+	//?}
+		super.addAdditionalSaveData(output);
+		if (bedPos == null) return;
+		output.putString("SnailOwner", ownerUUID.toString());
+		output.putString("SnailSkin", getSkinName());
+		output.putLong("SnailBed", BlockPos.containing(bedPos).asLong());
+	}
+
+	@Override
+	//? if <= 1.21.5 {
+	/*public void readAdditionalSaveData(CompoundTag input) {
+	*///?} else {
+	protected void readAdditionalSaveData(ValueInput input) {
+	//?}
+		super.readAdditionalSaveData(input);
+		//? if <= 1.21.4 {
+		/*String owner = input.getString("SnailOwner");
+		String skin = input.getString("SnailSkin");
+		long bed = input.getLong("SnailBed");
+		*///?} else {
+		String owner = input.getStringOr("SnailOwner", "");
+		String skin = input.getStringOr("SnailSkin", "");
+		long bed = input.getLongOr("SnailBed", 0);
+		//?}
+		if (owner.isEmpty()) return;
+		ownerUUID = UUID.fromString(owner);
+		setSkinName(skin);
+		setBedPos(BlockPos.of(bed));
 	}
 }

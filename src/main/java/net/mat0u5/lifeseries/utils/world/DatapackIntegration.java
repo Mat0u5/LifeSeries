@@ -32,6 +32,7 @@ public class DatapackIntegration {
     public static final Events EVENT_PLAYER_TAKE_DAMAGE = Events.PLAYER_TAKE_DAMAGE;
     public static final Events EVENT_PLAYER_DEATH = Events.PLAYER_DEATH;
     public static final Events EVENT_PLAYER_FINAL_DEATH = Events.PLAYER_FINAL_DEATH;
+    public static final Events EVENT_FINALLIFE_DEATH_CREDITS_END_TELEPORT = Events.FINALLIFE_DEATH_CREDITS_END_TELEPORT;
     public static final Events EVENT_PLAYER_PVP_KILLED = Events.PLAYER_PVP_KILLED;
     public static final Events EVENT_CLAIM_KILL = Events.CLAIM_KILL;
     public static final Events EVENT_SESSION_CHANGE_STATUS = Events.SESSION_CHANGE_STATUS;
@@ -76,6 +77,7 @@ public class DatapackIntegration {
         EVENT_PLAYER_TAKE_DAMAGE.reload();
         EVENT_PLAYER_DEATH.reload();
         EVENT_PLAYER_FINAL_DEATH.reload();
+        EVENT_FINALLIFE_DEATH_CREDITS_END_TELEPORT.reload();
         EVENT_PLAYER_PVP_KILLED.reload();
         EVENT_CLAIM_KILL.reload();
         EVENT_SESSION_CHANGE_STATUS.reload();
@@ -122,6 +124,7 @@ public class DatapackIntegration {
                 ,EVENT_PLAYER_TAKE_DAMAGE
                 ,EVENT_PLAYER_DEATH
                 ,EVENT_PLAYER_FINAL_DEATH
+                , EVENT_FINALLIFE_DEATH_CREDITS_END_TELEPORT
                 ,EVENT_PLAYER_PVP_KILLED
                 ,EVENT_CLAIM_KILL
                 ,EVENT_SESSION_CHANGE_STATUS
@@ -306,7 +309,8 @@ public class DatapackIntegration {
         SOULMATE_ROLL("soulmate_roll", "Soulmate Roll", "Triggers when soulmate rolling starts.", false),
         SOULMATE_SET("soulmate_set", "Soulmate Add", "Triggers two soulmates are paired.\nAvailable macros: $(Player1), $(Player2)", false),
         SOULMATE_REMOVE("soulmate_remove", "Soulmate Remove", "Triggers two soulmates are broken apart.\nAvailable macros: $(Player1), $(Player2)", false),
-        RED_WINTER_START("red_winter_start", "Red Winter Start", "Triggers when the Red Winter begins.", false);
+        RED_WINTER_START("red_winter_start", "Red Winter Start", "Triggers when the Red Winter begins.", false),
+        FINALLIFE_DEATH_CREDITS_END_TELEPORT("finallife_death_credits_end_teleport", "Final Life Death Credits End §7Teleport", "Triggers when the Final Life credits end, right when the player gets teleported.\nAvailable macros: $(Player)", true);
 
         //TEMP("name", "Name", "Description\nAvailable macros: $(Player)", false);
 

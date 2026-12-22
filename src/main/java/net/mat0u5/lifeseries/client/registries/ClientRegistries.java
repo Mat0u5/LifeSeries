@@ -74,7 +74,8 @@ public class ClientRegistries {
 				new RenderableEntity<>(MobRegistry.TRIVIA_BOT, TriviaBotRenderer::new),
 				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new),
 				new RenderableEntity<>(MobRegistry.GRAPPLING_HOOK, GrapplingHookRenderer::new),
-				new RenderableEntity<>(MobRegistry.RIDE_RAVAGER, RavagerRenderer::new)
+				new RenderableEntity<>(MobRegistry.RIDE_RAVAGER, RavagerRenderer::new),
+				new RenderableEntity<>(MobRegistry.SNAIL_PROTECT, SnailRenderer::new)
 		));
 		ClientRegistryEvents.PARTICLE_PROVIDER.register(() -> List.of(
 				new ProvidedParticle<>(ParticleRegistry.TRIVIA_SPIRIT, new TriviaSpiritParticle.Provider()),

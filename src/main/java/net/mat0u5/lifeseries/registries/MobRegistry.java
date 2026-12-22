@@ -4,6 +4,7 @@ import net.mat0u5.lifeseries.entity.angrysnowman.AngrySnowman;
 import net.mat0u5.lifeseries.entity.grapplinghook.GrapplingHook;
 import net.mat0u5.lifeseries.entity.rideravager.RideRavager;
 import net.mat0u5.lifeseries.entity.snail.Snail;
+import net.mat0u5.lifeseries.entity.snail.SnailProtectEntity;
 import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.matlib.events.common.CommonRegistryEvents;
 import net.mat0u5.matlib.registries.util.AttributeEntity;import net.minecraft.core.Registry;
@@ -46,6 +47,10 @@ public class MobRegistry {
     public static final ResourceKey<EntityType<?>> RIDE_RAVAGER_KEY = ResourceKey.create(
             Registries.ENTITY_TYPE,
             RideRavager.ID
+    );
+    public static final ResourceKey<EntityType<?>> SNAIL_PROTECT_KEY = ResourceKey.create(
+            Registries.ENTITY_TYPE,
+            SnailProtectEntity.ID
     );
     //?}
     public static final EntityType<Snail> SNAIL = Registry.register(
@@ -127,6 +132,19 @@ public class MobRegistry {
                     //?}
     );
 
+    public static final EntityType<SnailProtectEntity> SNAIL_PROTECT = Registry.register(
+            BuiltInRegistries.ENTITY_TYPE,
+            SnailProtectEntity.ID,
+            EntityType.Builder.<SnailProtectEntity>of(SnailProtectEntity::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.6f)
+                    .clientTrackingRange(512)
+                    //? if <= 1.21 {
+                    /*.build(SnailProtectEntity.ID.toString())
+                    *///?} else {
+                    .build(SNAIL_PROTECT_KEY)
+                    //?}
+    );
+
     public static void registerMobs() {
         CommonRegistryEvents.MOB_ATTRIBUTE.register(MobRegistry::registerAttributes);
     }
@@ -136,7 +154,8 @@ public class MobRegistry {
                 new AttributeEntity(SNAIL, Snail.createAttributes().build()),
                 new AttributeEntity(TRIVIA_BOT, TriviaBot.createAttributes().build()),
                 new AttributeEntity(ANGRY_SNOWMAN, AngrySnowman.createAttributes().build()),
-                new AttributeEntity(RIDE_RAVAGER, RideRavager.createAttributes().build())
+                new AttributeEntity(RIDE_RAVAGER, RideRavager.createAttributes().build()),
+                new AttributeEntity(SNAIL_PROTECT, Snail.createAttributes().build())
         );
     }
 }

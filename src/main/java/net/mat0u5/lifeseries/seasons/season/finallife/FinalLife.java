@@ -1,6 +1,7 @@
 package net.mat0u5.lifeseries.seasons.season.finallife;
 
 import net.mat0u5.lifeseries.config.SeasonConfig;
+import net.mat0u5.lifeseries.entity.snail.SnailProtectEntity;
 import net.mat0u5.lifeseries.entity.triviabot.server.trivia.TriviaHandler;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
@@ -9,6 +10,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeym
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeapon;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenFinalDeath;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaHandler;
@@ -200,6 +202,9 @@ public class FinalLife extends Season {
 		super.onPlayerDeath(player, source);
 		if (wasAlive && ((IPlayer) player).ls$isDead()) {
 			InBetweenFinalDeath.onFinalDeath(player);
+			if (AbilityManager.hasAbility(player, Abilities.SNAIL_PROTECT)) {
+				SnailProtectEntity.startTrackingBed(player);
+			}
 		}
 		finalDeathManager.onPlayerDeath(player, wasAlive);
 	}

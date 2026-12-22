@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -122,15 +121,14 @@ public class SnailPathfinding {
             return;
         }
 
-        LivingEntity target = snail.serverData.getBoundEntity();
-        if (target == null) {
+        Vec3 targetPos = snail.serverData.getPlayerPos();
+        if (targetPos == null) {
             cachedCanPathOnGround = false;
             cachedCanPathFlying = false;
             return;
         }
 
-        Vec3 targetPos = target.position();
-
+        BlockPos targetBlockPos = BlockPos.containing(targetPos);
         BlockPos groundPos = getGroundBlock();
         boolean preferFlying = false;
 
@@ -143,21 +141,21 @@ public class SnailPathfinding {
                 snail.setOnGround(true);
                 snail.setPos(snail.getX(), groundY, snail.getZ());
             }
-            Path groundPath = groundNavigation.createPath(target, 0);
+            Path groundPath = groundNavigation.createPath(targetBlockPos, 0);
             if (!wasOnGround) {
                 snail.setPos(originalPos.x, originalPos.y, originalPos.z);
                 snail.setOnGround(wasOnGround);
             }
 
             cachedCanPathOnGround =  groundPath != null && groundPath.getEndNode() != null && OtherUtils.getCenter(groundPath.getEndNode().asBlockPos()).distanceTo(targetPos) < 2;
-            preferFlying = cachedCanPathOnGround && snail.serverData.prefersFlyingOver(groundPath, target);
+            preferFlying = cachedCanPathOnGround && snail.serverData.prefersFlyingOver(groundPath, targetPos);
         }
         else {
             cachedCanPathOnGround = false;
         }
 
         if (!cachedCanPathOnGround || preferFlying) {
-            Path flyingPath = flyingNavigation.createPath(target, 0);
+            Path flyingPath = flyingNavigation.createPath(targetBlockPos, 0);
             cachedCanPathFlying =  flyingPath != null && flyingPath.getEndNode() != null && OtherUtils.getCenter(flyingPath.getEndNode().asBlockPos()).distanceTo(targetPos) < 2;
             if (cachedCanPathFlying) cachedCanPathOnGround = false;
         }

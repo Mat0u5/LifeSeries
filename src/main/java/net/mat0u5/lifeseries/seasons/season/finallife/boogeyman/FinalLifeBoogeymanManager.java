@@ -85,6 +85,7 @@ public class FinalLifeBoogeymanManager {
 	public final ConfigRef<List<String>> BOOGEYMAN_LIST = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_LIST);
 	public final ConfigRef<Boolean> BOOGEYMAN_HIDE_IN_TAB = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_IN_TAB);
 	public static final ConfigRef<Boolean> BOOGEYMAN_HIDE_ARMOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HIDE_ARMOR); // Synced value
+	public final ConfigRef<Boolean> UNBREAKABLE_ITEMS = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_UNBREAKABLE_ITEMS);
 	public final ConfigRef<Boolean> HEARTBEAT = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT);
 	public final ConfigRef<Double> HEARTBEAT_RANGE = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_HEARTBEAT_RANGE);
 	public final ConfigRef<BoogeymanColor> COLOR = ConfigRef.of(() -> FinalLifeConfig.get().FINAL_LIFE_BOOGEYMAN_NAME_COLOR);
@@ -466,6 +467,10 @@ public class FinalLifeBoogeymanManager {
 
 	public static boolean isFinalLifeBoogeyman(ServerPlayer player) {
 		return currentSeason instanceof FinalLife finalLife && finalLife.finalLifeBoogeymanManager.isBoogeyman(player);
+	}
+
+	public static boolean hasUnbreakableItems(ServerPlayer player) {
+		return isFinalLifeBoogeyman(player) && ((FinalLife) currentSeason).finalLifeBoogeymanManager.UNBREAKABLE_ITEMS.get();
 	}
 
 	public boolean isDeadBoogeyman(ServerPlayer player) {

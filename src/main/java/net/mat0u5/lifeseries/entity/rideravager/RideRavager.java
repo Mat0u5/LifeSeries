@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,12 +30,16 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 //? if <= 1.21
@@ -44,6 +50,17 @@ public class RideRavager extends Ravager implements PlayerRideableJumping {
 	public static final int CHARGE_TICKS = 5 * 20;
 	private static final EntityDataAccessor<Boolean> MINING = SynchedEntityData.defineId(RideRavager.class, EntityDataSerializers.BOOLEAN);
 	private static final double JUMP_VELOCITY = 0.7; // ~3 blocks jump
+	private static final List<TagKey<Block>> NATURAL_TAGS = List.of(
+			BlockTags.SCULK_REPLACEABLE, BlockTags.SAND, BlockTags.SNOW, BlockTags.ICE, BlockTags.WART_BLOCKS,
+			BlockTags.OVERWORLD_NATURAL_LOGS, BlockTags.LEAVES, BlockTags.FLOWERS, BlockTags.REPLACEABLE_BY_TREES
+	);
+
+	//? if <= 1.20.3 {
+	/*private static final Set<Block> BADLANDS_TERRACOTTA = Set.of(
+			Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
+			Blocks.RED_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA
+	);
+	*///?}
 
 	private UUID ownerUUID;
 	private boolean jumpPending;
@@ -152,9 +169,18 @@ public class RideRavager extends Ravager implements PlayerRideableJumping {
 			BlockState state = level.getBlockState(pos);
 			if (state.isAir() || !state.getFluidState().isEmpty() || state.getDestroySpeed(level, pos) < 0) continue;
 			if (rider instanceof ServerPlayer player && level.mayInteract(player, pos)) {
-				level.destroyBlock(pos, true, rider);
+				level.destroyBlock(pos, RideRavagerAbility.DROP_NATURAL_BLOCKS.get() || !isNatural(state), rider);
 			}
 		}
+	}
+
+	private static boolean isNatural(BlockState state) {
+		//? if <= 1.20.3 {
+		/*if (state.is(BlockTags.TERRACOTTA)) return BADLANDS_TERRACOTTA.contains(state.getBlock());
+		*///?} else {
+		if (state.is(BlockTags.TERRACOTTA)) return state.is(BlockTags.BADLANDS_TERRACOTTA);
+		//?}
+		return NATURAL_TAGS.stream().anyMatch(state::is);
 	}
 
 	private static boolean isHoldingJump(Player rider) {

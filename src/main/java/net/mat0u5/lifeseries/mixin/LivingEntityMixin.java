@@ -46,7 +46,6 @@ import java.util.function.Predicate;
 *///?}
 //? if >= 1.21.9 {
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.superpower.AstralProjection;
-import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.world.entity.decoration.Mannequin;
 //?}
 //? if forge || neoforge {
@@ -238,35 +237,23 @@ public abstract class LivingEntityMixin {
     @Inject(method = "tick", at = @At("HEAD"))
     public void tickMannequin(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity instanceof Mannequin mannequin && mannequin instanceof MannequinAccessor mannequinAccessor && mannequin.tickCount < 0) {
-            if (entity.tickCount % 20 == 0) {
-                boolean triggered = false;
-                ServerPlayer player = PlayerUtils.getPlayer(mannequinAccessor.ls$getMannequinProfile().partialProfile().id());
-                if (player != null) {
-                    if (SuperpowersWildcard.hasActivatedPower(player, Superpowers.ASTRAL_PROJECTION)) {
-                        if (SuperpowersWildcard.getSuperpowerInstance(player) instanceof AstralProjection projection) {
-                            projection.clone = mannequin;
-                            triggered = true;
-                        }
-                    }
-                }
-                if (!triggered) {
-                    entity.discard();
-                }
+        if (entity.tickCount % 20 == 1 && entity instanceof Mannequin mannequin && AstralProjection.isClone(mannequin)) {
+            AstralProjection projection = AstralProjection.getProjection(mannequin);
+            if (projection != null) {
+                projection.clone = mannequin;
+            }
+            else {
+                entity.discard();
             }
         }
     }
     @Inject(method = "hurtServer", at = @At("HEAD"))
     public void damageMannequin(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (entity instanceof Mannequin mannequin && mannequin instanceof MannequinAccessor mannequinAccessor && mannequin.tickCount < 0) {
-            ServerPlayer player = PlayerUtils.getPlayer(mannequinAccessor.ls$getMannequinProfile().partialProfile().id());
-            if (player != null) {
-                if (SuperpowersWildcard.hasActivatedPower(player, Superpowers.ASTRAL_PROJECTION)) {
-                    if (SuperpowersWildcard.getSuperpowerInstance(player) instanceof AstralProjection projection) {
-                        projection.onDamageClone(level, source, amount);
-                    }
-                }
+        if (entity instanceof Mannequin mannequin && AstralProjection.isClone(mannequin)) {
+            AstralProjection projection = AstralProjection.getProjection(mannequin);
+            if (projection != null) {
+                projection.onDamageClone(level, source, amount);
             }
         }
     }

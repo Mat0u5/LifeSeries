@@ -110,6 +110,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.description("The name color of the boogeyman.\nLIVES - the color of their lives like everyone else.\nMAX_UNTIL_LAST_LIFE - uses the max life color until last life.")
 			.setNew(true)
 			.group("season.boogeyman");
+	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_UNBREAKABLE_ITEMS = ConfigurableValue.register(this, "final_life_boogeyman_unbreakable_items", false)
+			.name("Unbreakable Items")
+			.description("Controls whether tools, weapons and armor lose no durability while the boogeyman is using them.")
+			.setNew(true)
+			.group("season.boogeyman");
 	public final ConfigurableValue<Boolean> FINAL_LIFE_BOOGEYMAN_HEARTBEAT = ConfigurableValue.register(this, "final_life_boogeyman_heartbeat", true)
 			.name("Heartbeat")
 			.description("Controls whether players hear their heartbeat when the boogeyman is close to them.")
@@ -621,6 +626,11 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.rideravager");
+	public final ConfigurableValue<Boolean> ABILITY_RIDE_RAVAGER_DROP_NATURAL_BLOCKS = ConfigurableValue.register(this, "ability_ride_ravager_drop_natural_blocks", false)
+			.name("Drop Natural Blocks")
+			.description("Controls whether naturally occurring blocks drop when the ravager is in mining mode.")
+			.setNew(true)
+			.group("season.abilities.rideravager");
 	public final ConfigurableValue<Boolean> ABILITY_SATURATION_ENABLED = ConfigurableValue.register(this, "ability_saturation_enabled", true)
 			.name("Saturation Enabled")
 			.description("Controls whether this ability is enabled.")
@@ -789,7 +799,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.snailprotect");
-	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE = ConfigurableValue.register(this, "ability_snail_protect_damage", 3.0)
+	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE = ConfigurableValue.register(this, "ability_snail_protect_damage", 1.5)
 			.bounded(0.0, null)
 			.name("Damage")
 			.description("How much damage the snail deals to the attacker, in hearts.")

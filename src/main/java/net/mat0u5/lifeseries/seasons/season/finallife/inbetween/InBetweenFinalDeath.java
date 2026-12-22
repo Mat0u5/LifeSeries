@@ -5,6 +5,7 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
 import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
+import net.mat0u5.lifeseries.utils.world.DatapackIntegration;
 import net.mat0u5.matlib.utils.other.TextUtils;
 import net.mat0u5.matlib.utils.world.LevelUtils;
 import net.minecraft.network.chat.Component;
@@ -57,13 +58,16 @@ public class InBetweenFinalDeath {
 
 	public static void exit(ServerPlayer player) {
 		DeathPos death = finalDeaths.remove(player.getUUID());
+		InBetweenManager.startEnterTransition(player);
+		InBetweenManager.discardInstance(player);
+		DatapackIntegration.EVENT_FINALLIFE_DEATH_CREDITS_END_TELEPORT.trigger(new DatapackIntegration.Events.MacroEntry("Player", player.getScoreboardName()));
+		if (DatapackIntegration.EVENT_FINALLIFE_DEATH_CREDITS_END_TELEPORT.isCanceled()) return;
+
 		ServerLevel level = death == null || server == null ? null : server.getLevel(death.dimension());
 		if (level == null) {
 			InBetweenManager.exitInBetween(player, null);
 			return;
 		}
-		InBetweenManager.startEnterTransition(player);
-		InBetweenManager.discardInstance(player);
 		LevelUtils.teleport(player, level, death.pos(), death.yaw(), death.pitch());
 	}
 
