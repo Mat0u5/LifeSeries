@@ -273,7 +273,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.dash");
-	public final ConfigurableValue<Integer> ABILITY_DASH_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_dash_recharge_ticks", 8 * 20)
+	public final ConfigurableValue<Integer> ABILITY_DASH_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_dash_recharge_ticks", 5 * 20)
 			.bounded(0, null)
 			.name("Recharge Ticks")
 			.description("How many ticks the ability takes to recharge.")
@@ -369,7 +369,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.grapplingcrossbow");
-	public final ConfigurableValue<Integer> ABILITY_GRAPPLING_CROSSBOW_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_grappling_crossbow_recharge_ticks", 8 * 20)
+	public final ConfigurableValue<Integer> ABILITY_GRAPPLING_CROSSBOW_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_grappling_crossbow_recharge_ticks", 10 * 20)
 			.bounded(0, null)
 			.name("Recharge Ticks")
 			.description("How many ticks the ability takes to recharge.")
@@ -391,7 +391,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.groundpound");
-	public final ConfigurableValue<Integer> ABILITY_GROUND_POUND_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_ground_pound_recharge_ticks", 8 * 20)
+	public final ConfigurableValue<Integer> ABILITY_GROUND_POUND_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_ground_pound_recharge_ticks", 10 * 20)
 			.bounded(0, null)
 			.name("Recharge Ticks")
 			.description("How many ticks the ability takes to recharge.")
@@ -466,7 +466,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.invisibility");
-	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_invisibility_recharge_ticks", 184)
+	public final ConfigurableValue<Integer> ABILITY_INVISIBILITY_RECHARGE_TICKS = ConfigurableValue.register(this, "ability_invisibility_recharge_ticks", 9*20)
 			.bounded(0, null)
 			.name("Recharge Ticks")
 			.description("How many ticks the ability takes to recharge.")

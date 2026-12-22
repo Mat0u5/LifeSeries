@@ -17,6 +17,7 @@
     "ItemStackBoogeymanMixin",
     "ChunkMapAccessor",
     "ChunkStatusTasksMixin",
+    "ClientboundAddEntityPacketMixin",
     "CommandSourceStackMixin",
     "ConnectionAccessor",
     "CrafterBlockMixin",

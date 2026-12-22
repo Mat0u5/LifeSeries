@@ -43,11 +43,7 @@ public class EffectRegistry {
 		}
 	}
 
-	public static boolean preventPlayerInputMovement(LivingEntity entity) {
-		return hasStickyFeet(entity) && entity.hasEffect(MobEffects.LEVITATION);
-	}
-
-	public static boolean preventAllMovement(LivingEntity entity) {
+	public static boolean preventVerticalMovement(LivingEntity entity) {
 		MobEffectInstance levitation = entity.getEffect(MobEffects.LEVITATION);
 		return levitation != null && levitation.endsWithin(10) && hasStickyFeet(entity);
 	}

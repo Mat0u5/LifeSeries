@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -298,26 +299,18 @@ public abstract class LivingEntityMixin {
                 cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_SPEED_FACTOR));
                 return;
             }
-            if (ls$jumping) {
+            if (ls$jumping && !entity.hasEffect(MobEffects.LEVITATION)) {
                 cir.setReturnValue(Math.min(cir.getReturnValue(), EffectRegistry.STICKY_FEET_JUMP_SPEED_FACTOR));
                 return;
             }
         }
     }
 
-    @ModifyVariable(method = "travel", at = @At("HEAD"), argsOnly = true)
-    private Vec3 preventTravel(Vec3 input) {
-        return EffectRegistry.preventPlayerInputMovement((LivingEntity) (Object) this) ? Vec3.ZERO : input;
-    }
-
     @Inject(method = "travel", at = @At("HEAD"))
-    private void preventAllMovement(CallbackInfo ci) {
+    private void preventVerticalMovement(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (EffectRegistry.preventAllMovement(entity)) {
-            entity.setDeltaMovement(Vec3.ZERO);
-        }
-        else if (EffectRegistry.preventPlayerInputMovement(entity)) {
-            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0, 1, 0));
+        if (EffectRegistry.preventVerticalMovement(entity)) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
         }
     }
 

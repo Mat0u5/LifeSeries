@@ -658,6 +658,7 @@ public enum ModifiableText {
     ,FINALLIFE_PARRY_NO_WEAPON(Seasons.FINAL_LIFE, "Hold a weapon or tool in your main hand to parry")
     ,FINALLIFE_CREDITS_FEATURING(Seasons.FINAL_LIFE, "§lFeaturing..")
     ,FINALLIFE_CREDITS_BOOGEYMAN(Seasons.FINAL_LIFE, "§4§l{}", List.of("Player"))
+    ,FINALLIFE_CREDITS_NO_BOOGEYMAN(Seasons.FINAL_LIFE, "§7§lNobody")
     ,FINALLIFE_CREDITS_BOOGEYMAN_AS(Seasons.FINAL_LIFE, "§las {}", List.of("username"))
     ,FINALLIFE_CREDITS_BOOGEYMEN_AS(Seasons.FINAL_LIFE, "§las The Boogeymen")
     ,FINALLIFE_INBETWEEN_COMMAND_ENTER(Seasons.FINAL_LIFE, "Sent {} {} to the In-Between", List.of("amount", "player/s"))

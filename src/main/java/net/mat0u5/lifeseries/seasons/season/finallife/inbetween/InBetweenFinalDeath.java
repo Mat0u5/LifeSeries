@@ -72,14 +72,15 @@ public class InBetweenFinalDeath {
 	}
 
 	private static List<String> getCredits() {
-		if (!(currentSeason instanceof FinalLife finalLife) || !finalLife.finalLifeBoogeymanManager.isEnabled() || finalLife.finalLifeBoogeymanManager.getBoogeymen().isEmpty()) {
+		if (!(currentSeason instanceof FinalLife finalLife)) {
 			return List.of("", "");
 		}
 
 		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
-		List<UUID> boogeymen = bm.getBoogeymen();
-		Component asText = boogeymen.size() == 1 ? ModifiableText.FINALLIFE_CREDITS_BOOGEYMAN_AS.get(bm.getBoogeymanUsername()) : ModifiableText.FINALLIFE_CREDITS_BOOGEYMEN_AS.get();
+		List<UUID> boogeymen = bm.isEnabled() ? bm.getBoogeymen() : List.of();
+		Component asText = boogeymen.size() <= 1 ? ModifiableText.FINALLIFE_CREDITS_BOOGEYMAN_AS.get(bm.getBoogeymanUsername()) : ModifiableText.FINALLIFE_CREDITS_BOOGEYMEN_AS.get();
 		List<Component> credits = new ArrayList<>(List.of(ModifiableText.FINALLIFE_CREDITS_FEATURING.get(), asText));
+		if (boogeymen.isEmpty()) credits.add(ModifiableText.FINALLIFE_CREDITS_NO_BOOGEYMAN.get());
 		for (int i = 0; i < boogeymen.size(); i++) {
 			String name = FinalLifeBoogeymanManager.getRealName(boogeymen.get(i));
 			credits.add(ModifiableText.FINALLIFE_CREDITS_BOOGEYMAN.get(i < boogeymen.size() - 1 ? name + "," : name));
