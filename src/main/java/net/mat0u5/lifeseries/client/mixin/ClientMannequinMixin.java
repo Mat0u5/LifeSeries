@@ -13,7 +13,6 @@ public class ClientMannequinMixin {
 *///?} else {
 
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
-import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.LifeSkinsClient;
 import net.mat0u5.lifeseries.mixin.MannequinAccessor;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
@@ -29,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class ClientMannequinMixin {
     @Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
     private void lifeSkins(CallbackInfoReturnable<PlayerSkin> cir) {
-        if (LifeSeries.modFullyDisabled()) return;
+        if (LifeSkinsClient.isDisabled()) return;
         PlayerSkin lifeSkin = LifeSkinsClient.getTexture(OtherUtils.profileId(((MannequinAccessor) (Object) this).ls$getMannequinProfile().partialProfile()));
         if (lifeSkin != null) {
             cir.setReturnValue(lifeSkin);

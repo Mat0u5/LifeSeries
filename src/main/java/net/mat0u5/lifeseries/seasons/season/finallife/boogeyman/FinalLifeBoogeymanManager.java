@@ -6,6 +6,7 @@ import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeLivesManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.FinalLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
 import net.mat0u5.lifeseries.seasons.session.SessionTranscript;
@@ -114,6 +115,16 @@ public class FinalLifeBoogeymanManager {
 		}
 		boogeymen = newBoogeymen;
 		PlayerUtils.getAllPlayers().forEach(player -> checkBoogeymanStatus(player, true));
+		updateAnonymizer();
+	}
+
+	private void updateAnonymizer() {
+		BoogeymanLogFilter.create();
+		List<UUID> hidden = isEnabled() ? boogeymen : List.of();
+		if (server != null && livesManager instanceof FinalLifeLivesManager flLivesManager) {
+			hidden.forEach(uuid -> flLivesManager.migrateBoogeymanLives(uuid, getRealName(uuid)));
+		}
+		BoogeymanAnonymizer.update(hidden, getBoogeymanUsername());
 	}
 
 	//~ if >= 26.2 'ChatFormatting' -> 'TeamColor' {
@@ -278,6 +289,7 @@ public class FinalLifeBoogeymanManager {
 		}
 		sentHeartbeatIcons.clear();
 		resetScoreboard();
+		BoogeymanAnonymizer.update(List.of(), getBoogeymanUsername());
 	}
 
 	public void tick() {
@@ -405,6 +417,7 @@ public class FinalLifeBoogeymanManager {
 		FinalLifeBoogeymanManager bm = finalLife.finalLifeBoogeymanManager;
 		if (!bm.isBoogeyman(player)) return;
 		ProfileManager.renameBeforeJoin(player, bm.getBoogeymanUsername());
+		BoogeymanAnonymizer.setHidden(player, true);
 	}
 
 	public static boolean overwriteConnectionMessage(ServerPlayer player, boolean joined) {
@@ -468,6 +481,7 @@ public class FinalLifeBoogeymanManager {
 		boogeymen.add(uuid);
 		saveBoogeymenList();
 		checkBoogeymanStatus(PlayerUtils.getPlayer(uuid), true);
+		updateAnonymizer();
 		return true;
 	}
 
@@ -476,6 +490,7 @@ public class FinalLifeBoogeymanManager {
 		boogeymen.remove(uuid);
 		saveBoogeymenList();
 		checkBoogeymanStatus(PlayerUtils.getPlayer(uuid), true);
+		updateAnonymizer();
 		return true;
 	}
 
@@ -486,6 +501,7 @@ public class FinalLifeBoogeymanManager {
 		for (UUID uuid : oldBoogeymen) {
 			checkBoogeymanStatus(PlayerUtils.getPlayer(uuid), true);
 		}
+		updateAnonymizer();
 	}
 
 	public boolean isDeadBoogeyman(UUID uuid) {
@@ -519,6 +535,7 @@ public class FinalLifeBoogeymanManager {
 				applyDisguise(player);
 			}
 		}
+		updateAnonymizer();
 	}
 
 	public void checkBoogeymanStatus(ServerPlayer player, boolean announce) {
@@ -679,13 +696,13 @@ public class FinalLifeBoogeymanManager {
 	private void applyDisguise(ServerPlayer player) {
 		disguised.add(player.getUUID());
 		var matchUser = ProfileManager.ProfileChange.set(getBoogeymanUsername());
-		ProfileManager.modifyProfile(player, matchUser, matchUser)
+		ProfileManager.modifyProfile(player, matchUser, matchUser, () -> BoogeymanAnonymizer.setHidden(player, true))
 				.thenRun(() -> afterProfileChange(player));
 	}
 
 	private void removeDisguise(ServerPlayer player) {
 		disguised.remove(player.getUUID());
-		ProfileManager.modifyProfile(player, ProfileManager.ProfileChange.original(), ProfileManager.ProfileChange.original())
+		ProfileManager.modifyProfile(player, ProfileManager.ProfileChange.original(), ProfileManager.ProfileChange.original(), () -> BoogeymanAnonymizer.setHidden(player, false))
 				.thenRun(() -> afterProfileChange(player));
 	}
 

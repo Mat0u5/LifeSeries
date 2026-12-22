@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 
@@ -36,10 +37,19 @@ public class FinalLifeLivesManager extends LivesManager {
 	@Override
 	public String getLivesScoreboardName(ServerPlayer player) {
 		if (isBoogeyman(player)) {
-			String originalName = ProfileManager.getOriginalName(player.getUUID());
-			if (originalName != null && !originalName.isEmpty()) return originalName;
+			migrateBoogeymanLives(player.getUUID(), ProfileManager.getOriginalName(player.getUUID()));
+			return player.getStringUUID();
 		}
 		return super.getLivesScoreboardName(player);
+	}
+
+	public void migrateBoogeymanLives(UUID uuid, String realName) {
+		String key = uuid.toString();
+		if (realName == null || realName.isEmpty() || realName.equals(key) || ScoreboardUtils.getScore(key, SCOREBOARD_NAME) != null) return;
+		Integer lives = ScoreboardUtils.getScore(realName, SCOREBOARD_NAME);
+		if (lives == null) return;
+		ScoreboardUtils.setScore(key, SCOREBOARD_NAME, lives);
+		ScoreboardUtils.resetScore(realName, SCOREBOARD_NAME);
 	}
 
 	@Override

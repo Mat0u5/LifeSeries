@@ -11,6 +11,9 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (targetClassName.startsWith("de.maxhenkel.voicechat.")) {
+            return MixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+        }
         return true;
     }
 

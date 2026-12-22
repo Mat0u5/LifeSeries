@@ -73,6 +73,7 @@
     "FeatureRenderDispatcherMixin",
     "WeatherEffectRendererMixin",
     "WorldOpenFlowsMixin",
-    "compat.appleskin.TextureHelperMixin"
+    "compat.appleskin.TextureHelperMixin",
+    "compat.flashback.RecorderMixin"
   ]
 }

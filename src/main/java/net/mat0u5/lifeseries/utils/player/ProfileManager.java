@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.BiomeManager;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -33,6 +34,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 import static net.mat0u5.matlib.MatLib.server;
@@ -79,6 +81,10 @@ public class ProfileManager {
     }
 
     public static CompletableFuture<Boolean> modifyProfile(ServerPlayer player, ProfileChange skinChange, ProfileChange usernameChange) {
+        return modifyProfile(player, skinChange, usernameChange, null);
+    }
+
+    public static CompletableFuture<Boolean> modifyProfile(ServerPlayer player, ProfileChange skinChange, ProfileChange usernameChange, @Nullable BooleanSupplier beforeRefresh) {
         CompletableFuture<Property> fetchedSkin = skinChange.type == ProfileChangeType.SET
                 ? CompletableFuture.supplyAsync(() -> fetchSkinFromUsername(skinChange.info))
                 : CompletableFuture.completedFuture(null);
@@ -99,8 +105,9 @@ public class ProfileManager {
                 Tuple<Boolean, Boolean> changed = setProfile(player, skinChange, usernameChange, targetSkin);
                 boolean changedSkin = changed.x;
                 boolean changedName = changed.y;
+                boolean forceRefresh = beforeRefresh != null && beforeRefresh.getAsBoolean();
 
-                if (changedSkin || changedName) {
+                if (changedSkin || changedName || forceRefresh) {
                     refreshPlayerProfile(player);
                     if (usernameChange.type != ProfileChangeType.NONE && changedName) {
                         currentSeason.onPlayerJoin(player);

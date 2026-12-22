@@ -18,6 +18,9 @@ public class ClientMixinPlugin implements IMixinConfigPlugin {
             LifeSeries.LOGGER.info("[Life Series] Compat - Appleskin - " + ret);
             return ret;
         }
+        if (mixinClassName.contains("compat.flashback")) {
+            return CompatibilityManager.flashbackLoaded();
+        }
         return true;
     }
 

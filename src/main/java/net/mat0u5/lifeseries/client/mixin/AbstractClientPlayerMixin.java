@@ -32,7 +32,7 @@ public class AbstractClientPlayerMixin {
     @Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
     public void getSkinTextures(CallbackInfoReturnable<PlayerSkin> cir) {
     //?}
-        if (LifeSeries.modFullyDisabled()) return;
+        if (LifeSkinsClient.isDisabled()) return;
         AbstractClientPlayer abstrPlayer = (AbstractClientPlayer) (Object) this;
         UUID uuid = abstrPlayer.getUUID();
         if (uuid == null) return;
