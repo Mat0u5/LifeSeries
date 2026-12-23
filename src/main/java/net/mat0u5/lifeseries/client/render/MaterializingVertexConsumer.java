@@ -69,6 +69,14 @@ public class MaterializingVertexConsumer extends SheetedDecalTextureGenerator {
 		}
 	}
 
+	public boolean canUseIntrinsics() {
+		return false;
+	}
+
+	public boolean sodium$canUseIntrinsics() {
+		return false;
+	}
+
 	private Vector3f cloudPos(float[] point) {
 		Vector3f scatter = new Vector3f(random(point, 1), random(point, 2), random(point, 3)).sub(0.5F, 0.5F, 0.5F).mul(CLOUD_SIZE);
 		return fromModel.transformPosition(scatter.add(CLOUD));
