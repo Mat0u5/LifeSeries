@@ -806,7 +806,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.snailprotect");
-	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE = ConfigurableValue.register(this, "ability_snail_protect_damage", 1.5)
+	public final ConfigurableValue<Double> ABILITY_SNAIL_PROTECT_DAMAGE = ConfigurableValue.register(this, "ability_snail_protect_damage", 1.0) // 3.0 in the original series
 			.bounded(0.0, null)
 			.name("Damage")
 			.description("How much damage the snail deals to the attacker, in hearts.")

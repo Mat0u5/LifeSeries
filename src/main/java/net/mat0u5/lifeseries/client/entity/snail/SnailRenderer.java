@@ -57,6 +57,7 @@ public class SnailRenderer extends AgeableMobRenderer<Snail, SnailRenderState, S
         state.startFlyAnimationState.copyFrom(snail.clientData.startFlyAnimationState);
         state.idleAnimationState.copyFrom(snail.clientData.idleAnimationState);
         state.attacking = snail.isSnailAttacking();
+        state.chargeTime = snail.clientData.getChargeTime(state.ageInTicks);
         state.flying = snail.isSnailFlying();
         state.gliding = snail.isSnailGliding();
         state.landing = snail.isSnailLanding();

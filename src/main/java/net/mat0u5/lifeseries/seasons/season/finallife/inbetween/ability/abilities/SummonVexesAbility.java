@@ -9,6 +9,8 @@ import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -29,6 +32,7 @@ import net.minecraft.world.entity.EntityTypes;
 public class SummonVexesAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SUMMON_VEXES_RECHARGE_TICKS);
 	private static final int VEX_COUNT = 3;
+	private static final double FLY_PAST_DISTANCE = 4;
 
 	private final List<Vex> vexes = new ArrayList<>();
 	@Nullable
@@ -56,6 +60,11 @@ public class SummonVexesAbility extends ChargeAbility {
 	@Override
 	public void trigger(ServerPlayer player) {
 		if (isInUse()) {
+			int cooldown = RECHARGE_TICKS.get();
+			int deadVexCooldown = cooldown / (VEX_COUNT+1);
+			int disableCooldown = Math.min(3 * 20, deadVexCooldown);
+			int currentCooldown = disableCooldown + (VEX_COUNT - vexes.size()) * deadVexCooldown;
+			rechargeTicks = Math.max(0, cooldown - currentCooldown);
 			removeVexes();
 			return;
 		}
@@ -111,16 +120,53 @@ public class SummonVexesAbility extends ChargeAbility {
 				for (Vex vex : vexes) {
 					vex.setTarget(targetPlayer);
 					vex.setBoundOrigin(follow.blockPosition().above(2));
+					if (targetPlayer != null) {
+						tickChargeAttack(vex);
+					}
+					else {
+						vex.setIsCharging(false);
+					}
 				}
 			}
 		}
 		super.tick();
 	}
 
+	private void tickChargeAttack(Vex vex) {
+		if (!vex.isCharging()) {
+			if (vex.getMoveControl().hasWanted()) return;
+			startCharging(vex);
+		}
+		Vec3 pos = targetPlayer.getEyePosition();
+		if (vex.getBoundingBox().intersects(targetPlayer.getBoundingBox())) {
+			//? if <= 1.21 {
+			/*vex.doHurtTarget(targetPlayer);
+			*///?} else {
+			vex.doHurtTarget((ServerLevel) vex.level(), targetPlayer);
+			//?}
+			vex.setIsCharging(false);
+			pos = pos.add(vex.getDeltaMovement().normalize().scale(FLY_PAST_DISTANCE));
+		}
+		vex.getMoveControl().setWantedPosition(pos.x, pos.y, pos.z, 1);
+	}
+
+	private static void startCharging(Vex vex) {
+		vex.setIsCharging(true);
+		vex.playSound(SoundEvents.VEX_CHARGE, 1, 1);
+	}
+
 	@Override
 	public void onAttack(Entity entity) {
-		if (entity instanceof Player player && isInUse()) {
+		if (entity instanceof Player player && isInUse() && player != targetPlayer) {
 			targetPlayer = player;
+			vexes.forEach(SummonVexesAbility::startCharging);
+		}
+	}
+
+	@Override
+	public void onDamaged(DamageSource source, float amount) {
+		if (source.getEntity() != getPlayer()) {
+			onAttack(source.getEntity());
 		}
 	}
 

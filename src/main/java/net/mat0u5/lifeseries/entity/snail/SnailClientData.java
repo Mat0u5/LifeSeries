@@ -16,8 +16,15 @@ public class SnailClientData {
         this.snail = snail;
     }
 
+    private int chargeStartTick = 0;
+
     public void tick() {
         updateAnimations();
+        if (!snail.isSnailAttacking()) chargeStartTick = snail.tickCount;
+    }
+
+    public float getChargeTime(float ageInTicks) {
+        return snail.isSnailAttacking() ? Math.max(0, ageInTicks - chargeStartTick) : 0;
     }
 
     private boolean lastFlying = false;

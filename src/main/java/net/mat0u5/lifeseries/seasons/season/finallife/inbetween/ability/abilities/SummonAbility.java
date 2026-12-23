@@ -285,7 +285,7 @@ public class SummonAbility extends Ability {
 	private static void checkLanding(PlayerReference ref, int ticksLeft) {
 		ServerPlayer player = ref.get();
 		if (!isBeingSummoned(player)) return;
-		boolean landed = player.onGround() || player.isInWater();
+		boolean landed = player.isInWater() || (player.onGround() && player.fallDistance <= 0);
 		if (landed) sunFalls.remove(player.getUUID());
 		if (landed || ticksLeft <= 0) {
 			finishSummon(ref);

@@ -50,7 +50,7 @@ public enum Abilities {
 
 	,RIDE_RAVAGER(RideRavagerAbility::new, AbilityIcon.custom("ride_ravager"), "Ride Ravager", ChatFormatting.GRAY, "Summon a ravager and ride it.", "• Press the key while riding the ravager to switch between normal mode and mining mode.\n• Hold jump to charge. The faster the ravager gets, the more damage it does and the further it knocks back players and mobs.\n• When in mining mode, charging will additionally break all blocks in the way.\n\n§ePress [{}] to activate")
 	,PARRY(ParryAbility::new, AbilityIcon.effect("strength"), "Parry", ChatFormatting.GRAY, "Press the powerup key whilst holding your weapon to counter an attacker.", "• The attacker takes damage, is knocked back and stunned\n\n§ePress [{}] to activate")
-	,SUMMON_VEXES(SummonVexesAbility::new, AbilityIcon.custom("summon_vexes"), "Summon Vexes", ChatFormatting.GRAY, "Summon vexes to help you.", "• Attacking another player makes the vexes go after them.\n\n§ePress [{}] to activate")
+	,SUMMON_VEXES(SummonVexesAbility::new, AbilityIcon.custom("summon_vexes"), "Summon Vexes", ChatFormatting.GRAY, "Summon 3 vexes that attack your enemies.", "• Vexes target whoever you hit or whoever hits you.\n• Press the key again to dismiss them.\n\n§ePress [{}] to activate")
 
 	;
 

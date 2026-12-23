@@ -27,7 +27,7 @@ public abstract class ChargeAbility extends Ability {
 	private final Supplier<Integer> rechargeDuration; // Ticks to full refill
 	private final int maxCharges;
 	private int currentCharges;
-	private int rechargeTicks;
+	protected int rechargeTicks;
 	private boolean wasInUse;
 
 	public ChargeAbility(Abilities ability, Supplier<Integer> rechargeDuration) {
@@ -61,7 +61,7 @@ public abstract class ChargeAbility extends Ability {
 		boolean inUse = isInUse();
 		if (inUse != wasInUse) {
 			wasInUse = inUse;
-			rechargeTicks = 0;
+			if (inUse) rechargeTicks = 0;
 			if (player != null) sendChargesPacket(player);
 		}
 		if (currentCharges >= maxCharges || inUse) return;

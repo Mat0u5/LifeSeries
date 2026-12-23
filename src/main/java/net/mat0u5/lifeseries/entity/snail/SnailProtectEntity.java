@@ -51,8 +51,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class SnailProtectEntity extends Snail {
 	public static final Identifier ID = IdentifierHelper.lifeseries("snail_protect");
-	private static final double SPEED = 0.25;
-	private static final double HEALTH = 14;
+	private static final double SPEED = 0.30;
+	private static final double HEALTH = 20;
 	private static final double KNOCKBACK = 0.5;
 	private static final double HIT_DISTANCE = 0.05;
 	private static final double RETURN_DISTANCE = 0.5;
@@ -68,7 +68,7 @@ public class SnailProtectEntity extends Snail {
 	private int withoutOwnerTicks;
 	private BlockPos lastBlockPos = BlockPos.ZERO;
 	@Nullable
-	private Vec3 bedPos; // after ownwers final death
+	private Vec3 bedPos; // after the owner dies while the snail is away
 
 	public SnailProtectEntity(EntityType<? extends Monster> entityType, Level level) {
 		super(entityType, level);
@@ -114,8 +114,8 @@ public class SnailProtectEntity extends Snail {
 			if (level().isClientSide()) return;
 			withoutOwnerTicks++;
 			ServerPlayer owner = PlayerUtils.getPlayer(ownerUUID);
-			boolean revived = owner != null && ((IPlayer) owner).ls$isAlive();
-			if (bedPos == null ? withoutOwnerTicks > 20 : revived) {
+			boolean unwanted = bedPos != null && owner != null && !SnailProtectAbility.claimBedSnail(owner, SnailProtectEntity.this) && ((IPlayer) owner).ls$isAlive();
+			if (bedPos == null ? withoutOwnerTicks > 20 : unwanted) {
 				discard();
 				return;
 			}
@@ -233,13 +233,13 @@ public class SnailProtectEntity extends Snail {
 		getNavigation().stop();
 	}
 
-	public static void startTrackingBed(ServerPlayer owner) {
+	public SnailProtectEntity startTrackingBed(ServerPlayer owner) {
 		//? if <= 1.21.4 {
 		/*BlockPos pos = owner.getRespawnPosition();
 		ServerLevel level = server.getLevel(owner.getRespawnDimension());
 		*///?} else {
 		ServerPlayer.RespawnConfig respawn = owner.getRespawnConfig();
-		if (respawn == null) return;
+		if (respawn == null) return this;
 		//? if <= 1.21.6 {
 		/*BlockPos pos = respawn.pos();
 		ServerLevel level = server.getLevel(respawn.dimension());
@@ -248,14 +248,22 @@ public class SnailProtectEntity extends Snail {
 		ServerLevel level = server.getLevel(respawn.respawnData().dimension());
 		//?}
 		//?}
-		if (pos == null || level == null) return;
+		if (pos == null || level == null) return this;
 
 		SnailProtectEntity snail = new SnailProtectEntity(owner, level);
 		snail.setBedPos(pos);
-		if (level != owner.level()) {
-			snail.setPos(snail.bedPos);
-		}
+		snail.setPos(level == level() ? position() : snail.bedPos);
 		level.addFreshEntity(snail);
+		discard();
+		return snail;
+	}
+
+	public boolean isTrackingBed() {
+		return bedPos != null;
+	}
+
+	public boolean canBePickedUp(ServerPlayer owner) {
+		return !isRemoved() && owner.isAlive() && !owner.isSpectator() && owner.level() == level() && getBoundingBox().inflate(RETURN_DISTANCE).intersects(owner.getBoundingBox());
 	}
 
 	private void setBedPos(BlockPos pos) {
@@ -367,7 +375,7 @@ public class SnailProtectEntity extends Snail {
 		}
 		Vec3 targetPos = getHeadingPos();
 		Vec3 movement = getDeltaMovement();
-		Vec3 wantedPos = targetPos == null || isPaused() || isDeadOrDying() ? Vec3.ZERO : movementTowards(targetPos);
+		Vec3 wantedPos = targetPos == null || isPaused() || isDeadOrDying() || isStandingStill() ? Vec3.ZERO : movementTowards(targetPos);
 		double control = onGround() ? 0.45 : isWalking() ? 0.09 : 0.25;
 		if (!landed) control = 0;
 		setDeltaMovement(movement.add(wantedPos.scale(control)));

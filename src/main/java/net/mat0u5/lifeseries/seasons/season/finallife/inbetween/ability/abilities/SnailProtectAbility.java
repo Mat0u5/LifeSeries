@@ -51,6 +51,9 @@ public class SnailProtectAbility extends Ability {
 			snailEntity = null;
 			healTicks = HEAL_SECONDS.get() * 20;
 		}
+		else if (snailEntity.isTrackingBed()) {
+			if (snailEntity.canBePickedUp(player)) pickUpSnail(player);
+		}
 		else if (snailEntity.isRemoved() || !player.isAlive() || player.isSpectator()) {
 			removeSnail();
 		}
@@ -62,8 +65,7 @@ public class SnailProtectAbility extends Ability {
 		else {
 			boolean reachedTarget = snailEntity.tickProtect(player);
 			if (reachedTarget && snailEntity.tickCount >= PICKUP_COOLDOWN.get()) {
-				removeSnail();
-				playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_RETURN, 0.2F, 2 + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 1.4F);
+				pickUpSnail(player);
 			}
 		}
 	}
@@ -71,7 +73,37 @@ public class SnailProtectAbility extends Ability {
 	@Override
 	public void onEnd() {
 		super.onEnd();
+		if (snailEntity != null && snailEntity.isTrackingBed()) {
+			snailEntity = null; // Keeps waiting at the bed
+		}
 		removeSnail();
+	}
+
+	public static void onPlayerDeath(ServerPlayer player) {
+		if (!(AbilityManager.getAbility(player, Abilities.SNAIL_PROTECT) instanceof SnailProtectAbility snailAbility)) return;
+		SnailProtectEntity snail = snailAbility.snailEntity;
+		if (snail == null && snailAbility.healTicks <= 0) return; // Snail is on players shoulder
+		if (snail != null && snail.isTrackingBed()) return;
+		if (snail == null || !snail.isAlive()) {
+			snail = new SnailProtectEntity(player, player);
+		}
+		snail = snail.startTrackingBed(player);
+		if (!snail.isTrackingBed()) return;
+		snailAbility.snailEntity = snail;
+		snailAbility.healTicks = 0;
+	}
+
+	public static boolean claimBedSnail(ServerPlayer player, SnailProtectEntity snail) {
+		if (!(AbilityManager.getAbility(player, Abilities.SNAIL_PROTECT) instanceof SnailProtectAbility snailAbility)) return false;
+		if (snailAbility.snailEntity == null || snailAbility.snailEntity.isRemoved()) {
+			snailAbility.snailEntity = snail;
+		}
+		return snailAbility.snailEntity == snail;
+	}
+
+	private void pickUpSnail(ServerPlayer player) {
+		removeSnail();
+		playSound(player, ModifiableSound.FINALLIFE_SNAIL_PROTECT_RETURN, 0.2F, 2 + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 1.4F);
 	}
 
 	private void removeSnail() {
