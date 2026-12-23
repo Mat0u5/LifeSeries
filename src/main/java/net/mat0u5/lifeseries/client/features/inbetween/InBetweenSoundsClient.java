@@ -21,8 +21,8 @@ import java.util.Random;
 
 public class InBetweenSoundsClient {
 	private static final double BACKGROUND_VOLUME = 0.1;
-	private static final double BACKGROUND_WHISPER_VOLUME = 0.25;
-	private static final double WHISPER_VOLUME = 0.15;
+	private static final double BACKGROUND_WHISPER_VOLUME = 0.35;
+	private static final double WHISPER_VOLUME = 0.25;
 	private static final int WHISPER_MIN_DELAY = 20;
 	private static final int WHISPER_MAX_DELAY = 80;
 	private static final double FADE_IN_STEP = 1 / 40.0;
@@ -32,10 +32,10 @@ public class InBetweenSoundsClient {
 	private static final String WHISPER_FOLDER = "finallife/inbetween/whisper/death";
 	// Played in this order first, then random ones from the sound event
 	private static final Map<Integer, List<String>> WHISPER_ORDER = Map.of(
-			1, List.of("you_are_here", "build_up", "build_up_get_stronger", "win", "look_to_the_past", "trust_no_one", "build_up", "look_to_the_past"),
-			2, List.of("adapt_adapt", "bring_them_back", "bring_them_back_surprise_us", "try_this"),
-			4, List.of("youve_done_better", "not_exciting", "not_as_good", "whats_the_next_one"),
-			5, List.of("predictable", "dont_leave", "we_know_better")
+			1, List.of("youre_here", "build_up", "build_up_get_stronger", "win", "look_to_the_past", "trust_noone", "build_up", "look_to_the_past"),
+			2, List.of("adapt_adapt", "bring_them_back", "bring_them_back2", "surprise_us", "try_this"),
+			4, List.of("youve_done_better_not_exciting", "not_as_good", "whos_next", "youve_done_better", "fill_the_void2"),
+			5, List.of("predictable", "dont_leave2", "we_know_better", "you_planned_this_you_planned_this", "youve_changed2")
 	);
 	private static final Random random = new Random();
 	private static final RandomSource whisperRandom = RandomSource.create();
