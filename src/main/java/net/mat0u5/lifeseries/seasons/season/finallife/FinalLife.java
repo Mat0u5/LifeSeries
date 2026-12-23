@@ -162,9 +162,6 @@ public class FinalLife extends Season {
 	@Override
 	public void switchOutOfSeason(Seasons changedTo) {
 		super.switchOutOfSeason(changedTo);
-		ScoreboardUtils.removeObjective(DEATHS_SCOREBOARD);
-		ScoreboardUtils.removeObjective(InBetweenTriviaManager.LAST_TRIVIA_VISIT_SCOREBOARD);
-		createScoreboards();
 		ThrownWeapon.returnAllWeapons();
 		ThrownWeaponManager.removeAllThrowableWeaponNBTs();
 		InBetweenManager.exitInBetweenAllPlayers();
@@ -172,6 +169,8 @@ public class FinalLife extends Season {
 		InBetweenTriviaManager.killAllBots();
 		finalLifeBoogeymanManager.switchOutOfSeason();
 		finalDeathManager.stop();
+		ScoreboardUtils.removeObjective(DEATHS_SCOREBOARD);
+		ScoreboardUtils.removeObjective(InBetweenTriviaManager.LAST_TRIVIA_VISIT_SCOREBOARD);
 	}
 
 	@Override

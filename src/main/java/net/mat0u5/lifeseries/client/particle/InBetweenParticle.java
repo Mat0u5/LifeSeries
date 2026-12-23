@@ -14,11 +14,11 @@ import java.util.function.Function;
 
 //? if <= 1.21.6 {
 /*import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
 //? if <= 1.21.2 {
-/*import net.minecraft.client.Minecraft;
-import org.joml.Matrix4f;
+/*import org.joml.Matrix4f;
 *///?} else if <= 1.21.6 {
 /*import com.mojang.blaze3d.vertex.PoseStack;
 *///?}
@@ -68,11 +68,11 @@ public class InBetweenParticle extends Particle {
 		for (InBetweenMesh mesh : buildMeshes(camera, partialTick)) {
 			if (mesh.fontText != null) {
 				mesh.drawFontText(new Matrix4f(), bufferSource);
-				bufferSource.endBatch();
-				continue;
 			}
-			mesh.render(new Matrix4f(), bufferSource.getBuffer(mesh.renderType));
-			bufferSource.endBatch(mesh.renderType);
+			else {
+				mesh.render(new Matrix4f(), bufferSource.getBuffer(mesh.renderType));
+			}
+			bufferSource.endBatch(); // iris ignores endBatch(renderType)
 		}
 	}
 	*///?} else if <= 1.21.6 {
@@ -85,6 +85,7 @@ public class InBetweenParticle extends Particle {
 		for (InBetweenMesh mesh : buildMeshes(camera, partialTick)) {
 			if (mesh.fontText != null) mesh.drawFontText(poseStack.last().pose(), bufferSource);
 			else mesh.render(poseStack.last().pose(), bufferSource.getBuffer(mesh.renderType));
+			Minecraft.getInstance().renderBuffers().bufferSource().endBatch(); // otherwise iris reorders the batches
 		}
 	}
 	*///?}

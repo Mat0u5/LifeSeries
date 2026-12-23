@@ -415,6 +415,22 @@ public class SummonAbility extends Ability {
 		return ability != null && !ability.summoned && player.getUUID().equals(ability.getSoulmateUUID());
 	}
 
+	public static List<UUID> getAllAwaitingSummon() {
+		List<UUID> result = new ArrayList<>(waitingPlayers);
+		for (SummonAbility ability : AbilityManager.getSummonAbilities()) {
+			if (ability.soulmateUUID != null && !ability.summoned) result.add(ability.soulmateUUID);
+		}
+		return result;
+	}
+
+	private void unbindSoulmate() {
+		soulmateUUID = null;
+		ServerPlayer player = getPlayer();
+		if (player != null) {
+			AbilityManager.sendUpdatePacket(player);
+		}
+	}
+
 	public void onSessionStart() {
 		if (soulmateUUID == null || !summoned) return;
 		summoned = false;
@@ -453,10 +469,18 @@ public class SummonAbility extends Ability {
 	public static void removeWaitingPlayer(UUID uuid) {
 		waitingPlayers.remove(uuid);
 		forcedTypes.remove(uuid);
+		for (SummonAbility ability : AbilityManager.getSummonAbilities()) {
+			if (uuid.equals(ability.soulmateUUID) && !ability.summoned) ability.unbindSoulmate();
+		}
 		AbilityManager.saveStoredAbilities();
 		Events.updatePlayerListsNextTick = true;
 		ServerPlayer player = PlayerUtils.getPlayer(SubInManager.subOrSubout(uuid));
-		if (player != null && ((IPlayer) player).ls$isAlive()) {
+		if (player == null) return;
+		AbilityManager.resetPlayerMaxHealth(player);
+		if (InBetweenManager.isInInBetween(player)) {
+			InBetweenManager.exitInBetween(player, null);
+		}
+		if (((IPlayer) player).ls$isAlive()) {
 			PlayerUtils.safelyPutIntoSurvival(player);
 		}
 	}

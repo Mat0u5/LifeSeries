@@ -13,8 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 //? if <= 1.21 {
 /*import net.minecraft.client.model.AgeableListModel;
-import net.minecraft.client.model.PlayerModel;
-@Mixin({AgeableListModel.class, PlayerModel.class})
+@Mixin(AgeableListModel.class)
 *///?} else {
 import net.minecraft.client.model.Model;
 @Mixin(Model.class)
@@ -22,9 +21,7 @@ import net.minecraft.client.model.Model;
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public class ModelMixin {
 	//? if <= 1.20.5 {
-	/*@ModifyVariable(method = {"renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", "renderCloak"}, at = @At("HEAD"), argsOnly = true)
-	*///?} else if <= 1.21 {
-	/*@ModifyVariable(method = {"renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V", "renderCloak"}, at = @At("HEAD"), argsOnly = true)
+	/*@ModifyVariable(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;IIFFFF)V", at = @At("HEAD"), argsOnly = true)
 	*///?} else {
 	@ModifyVariable(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V", at = @At("HEAD"), argsOnly = true)
 	//?}

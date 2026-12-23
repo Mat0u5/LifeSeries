@@ -56,7 +56,11 @@ public class LevelRendererMixin {
      * {@link CloudRendererMixin}
      */
     //? if >= 1.21.11 <= 26.2 {
-    /*@ModifyVariable(method = "addCloudsPass", at = @At("HEAD"), index = 7, argsOnly = true)
+    /*//? if neoforge {
+    /^@ModifyVariable(method = "addCloudsPass*", at = @At("HEAD"), index = 7, argsOnly = true)
+    ^///?} else {
+    @ModifyVariable(method = "addCloudsPass", at = @At("HEAD"), index = 7, argsOnly = true)
+    //?}
     private int setCloudColor(int value) {
         return ClientRenderer.modifyColor(value, LifeSeriesClient.cloudColor, LifeSeriesClient.cloudColorSetMode, LifeSeriesClient.cachedFogRenderColor);
     }

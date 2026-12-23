@@ -310,6 +310,16 @@ public class AbilityManager {
 		return null;
 	}
 
+	public static List<SummonAbility> getSummonAbilities() {
+		List<SummonAbility> result = new ArrayList<>();
+		for (UUID owner : abilities.keySet()) {
+			for (Ability ability : getActiveAbilities(owner)) {
+				if (ability instanceof SummonAbility summonAbility) result.add(summonAbility);
+			}
+		}
+		return result;
+	}
+
 	// Gets the summon ability, uuid can be both the summoner and summoned player.
 	@Nullable
 	public static SummonAbility getSummonAbility(UUID uuid) {

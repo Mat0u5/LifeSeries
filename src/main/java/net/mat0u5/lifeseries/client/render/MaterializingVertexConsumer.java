@@ -3,6 +3,8 @@ package net.mat0u5.lifeseries.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+//? if = 1.21
+//import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -76,6 +78,12 @@ public class MaterializingVertexConsumer extends SheetedDecalTextureGenerator {
 	public boolean sodium$canUseIntrinsics() {
 		return false;
 	}
+
+	//? if = 1.21 {
+	/*public boolean sodium$canUseIntrinsics(VertexFormat format) {
+		return false;
+	}
+	*///?}
 
 	private Vector3f cloudPos(float[] point) {
 		Vector3f scatter = new Vector3f(random(point, 1), random(point, 2), random(point, 3)).sub(0.5F, 0.5F, 0.5F).mul(CLOUD_SIZE);

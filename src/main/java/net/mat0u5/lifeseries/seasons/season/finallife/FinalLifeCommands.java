@@ -120,7 +120,7 @@ public class FinalLifeCommands extends CustomCommand {
 										)
 										.then(literal("remove")
 												.then(argument("player", stringArg())
-														.suggests(suggestList(() -> SummonAbility.waitingPlayers.stream().map(SubInManager::getNameFromUUID).toList()))
+														.suggests(suggestList(() -> SummonAbility.getAllAwaitingSummon().stream().map(SubInManager::getNameFromUUID).toList()))
 														.executes(context -> removeWaitingPlayer(context.getSource(), StringArgumentType.getString(context, "player")))
 												)
 										)
@@ -355,7 +355,7 @@ public class FinalLifeCommands extends CustomCommand {
 		UUID uuid = parsePlayer(source, name);
 		if (uuid == null) return -1;
 
-		if (!SummonAbility.waitingPlayers.contains(uuid)) {
+		if (!SummonAbility.getAllAwaitingSummon().contains(uuid)) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_REMOVE_MISSING.get(name));
 			return -1;
 		}
@@ -366,12 +366,13 @@ public class FinalLifeCommands extends CustomCommand {
 
 	public int listWaitingPlayers(CommandSourceStack source) {
 		if (checkBanned(source)) return -1;
-		if (SummonAbility.waitingPlayers.isEmpty()) {
+		List<UUID> waitingPlayers = SummonAbility.getAllAwaitingSummon();
+		if (waitingPlayers.isEmpty()) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_NONE.get());
 			return -1;
 		}
 
-		List<String> names = SummonAbility.waitingPlayers.stream().map(uuid -> {
+		List<String> names = waitingPlayers.stream().map(uuid -> {
 			SummonAbility.SummonType forcedType = SummonAbility.forcedTypes.get(uuid);
 			return SubInManager.getNameFromUUID(uuid) + (forcedType == null ? "" : " (" + forcedType.name().toLowerCase(Locale.ROOT) + ")");
 		}).toList();
@@ -381,12 +382,12 @@ public class FinalLifeCommands extends CustomCommand {
 
 	public int clearWaitingPlayers(CommandSourceStack source) {
 		if (checkBanned(source)) return -1;
-		if (SummonAbility.waitingPlayers.isEmpty()) {
+		List<UUID> waitingPlayers = SummonAbility.getAllAwaitingSummon();
+		if (waitingPlayers.isEmpty()) {
 			sendCommandFailure(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_NONE.get());
 			return -1;
 		}
 
-		List<UUID> waitingPlayers = new ArrayList<>(SummonAbility.waitingPlayers);
 		waitingPlayers.forEach(SummonAbility::removeWaitingPlayer);
 		sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_ABILITIES_SUMMON_COMMAND_CLEAR.get());
 		return 1;

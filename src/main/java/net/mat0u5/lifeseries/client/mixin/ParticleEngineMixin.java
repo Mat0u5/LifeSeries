@@ -45,7 +45,11 @@ public abstract class ParticleEngineMixin {
     }
 
     //? if <= 1.21.6 {
-    /*@Inject(method = "render", at = @At("TAIL"))
+    /*//? if fabric {
+    @Inject(method = "render", at = @At("TAIL"))
+    //?} else {
+    /^@Inject(method = "render*", at = @At("TAIL"), remap = false)
+    ^///?}
     private void renderDashGhosts(CallbackInfo ci) {
         DashClient.renderDelayedGhosts();
     }

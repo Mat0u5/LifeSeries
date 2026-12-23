@@ -129,7 +129,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
             try {
                 EMFCompatibility.register();
             }
-            catch (Exception e) {
+            catch (Throwable e) {
                 LifeSeries.LOGGER.error("Failed to register EMF animation hook", e);
             }
         }

@@ -12,6 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSession;
 
+//? if neoforge && >= 1.20.5 {
+/*import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.entity.LivingEntity;
+*///?}
 //? if >= 1.20.5 {
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -97,7 +101,16 @@ public class ItemStackMixin {
     }
     //?}
 
-    //? if <= 1.20.3 {
+    //? if neoforge && >= 1.20.5 {
+    /*//? if <= 1.20.5 {
+    /^@Inject(method = "hurtAndBreak(ILnet/minecraft/util/RandomSource;Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Runnable;)V", at = @At("HEAD"), cancellable = true)
+    ^///?} else if <= 1.21 {
+    /^@Inject(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+    ^///?} else {
+    @Inject(method = "applyDamage(ILnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+    //?}
+    private void cancelItemDamage(CallbackInfo ci, @Local(argsOnly = true) LivingEntity livingEntity) {
+    *///?} else if <= 1.20.3 {
     /*@Inject(method = "hurtAndBreak", at = @At("HEAD"), cancellable = true)
     private <T extends LivingEntity> void cancelItemDamage(int i, LivingEntity livingEntity, Consumer<T> consumer, CallbackInfo ci) {
     *///?} else if <= 1.20.5 {
@@ -111,7 +124,7 @@ public class ItemStackMixin {
     private void cancelItemDamage(int newDamage, @Nullable ServerPlayer player, Consumer<Item> onBreak, CallbackInfo ci) {
     //?}
         if (LifeSeries.isClientOrDisabled()) return;
-        //? if <= 1.20.3 {
+        //? if neoforge || <= 1.20.3 {
         /*ServerPlayer player = livingEntity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
         *///?}
         if (FinalLifeBoogeymanManager.hasUnbreakableItems(player)) {

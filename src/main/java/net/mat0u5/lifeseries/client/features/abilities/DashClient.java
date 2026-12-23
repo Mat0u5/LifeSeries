@@ -175,8 +175,8 @@ public class DashClient {
 		return Math.max(blur, 0);
 	}
 
-	// x, y, z is the CURRENT entity position, afterPass is run after each of the two passes
-	public static void forEachGhost(Entity entity, double x, double y, double z, GhostRenderer renderer, Runnable afterPass) {
+	// x, y, z is the CURRENT entity position, afterGhost is run after each rendered ghost
+	public static void forEachGhost(Entity entity, double x, double y, double z, GhostRenderer renderer, Runnable afterGhost) {
 		if (trails.isEmpty() || isRenderingGhost()) return;
 		Trail trail = trails.get(entity.getId());
 		if (trail == null || entity.isInvisible()) return;
@@ -195,24 +195,37 @@ public class DashClient {
 				for (Ghost ghost : visible) {
 					if (!setGhostAlpha(GHOST_ALPHA * (1 - (float) (now - ghost.time) / GHOST_LIFETIME))) continue;
 					renderer.render(ghost.x - x, ghost.y - y, ghost.z - z);
+					afterGhost.run();
 				}
-				ghostAlpha = -1;
-				afterPass.run();
 			}
 		} finally {
-			ghostAlpha = -1;
-			ghostPass = 0;
+			resetGhostAlpha();
 		}
 	}
 
 	private static boolean setGhostAlpha(float alpha) {
 		if (ghostPass == DEPTH_PASS) {
 			ghostAlpha = Math.min(alpha, DEPTH_PASS_ALPHA);
-			return true;
 		}
-		if (alpha <= DEPTH_PASS_ALPHA) return false;
-		ghostAlpha = 1 - (1 - alpha) / (1 - DEPTH_PASS_ALPHA);
+		else {
+			if (alpha <= DEPTH_PASS_ALPHA) return false;
+			ghostAlpha = 1 - (1 - alpha) / (1 - DEPTH_PASS_ALPHA);
+		}
+		//? if <= 1.21.6 {
+		/*shaderAlpha = ghostAlpha;
+		ghostAlpha = 1;
+		*///?}
+		//? if <= 1.21.5
+		//RenderSystem.setShaderColor(1, 1, 1, shaderAlpha);
 		return true;
+	}
+
+	private static void resetGhostAlpha() {
+		ghostAlpha = -1;
+		ghostPass = 0;
+		shaderAlpha = 1;
+		//? if <= 1.21.5
+		//RenderSystem.setShaderColor(1, 1, 1, 1);
 	}
 
 	public static void renderTranslucent(float alpha, Runnable render) {
@@ -220,22 +233,11 @@ public class DashClient {
 		try {
 			for (int pass = DEPTH_PASS; pass <= COLOR_PASS; pass++) {
 				ghostPass = pass;
-				if (!setGhostAlpha(alpha)) continue;
-				//? if <= 1.21.6 {
-				/*shaderAlpha = ghostAlpha;
-				ghostAlpha = 1;
-				*///?}
-				//? if <= 1.21.5
-				//RenderSystem.setShaderColor(1, 1, 1, shaderAlpha);
-				render.run();
+				if (setGhostAlpha(alpha)) render.run();
 			}
 		} finally {
-			ghostAlpha = -1;
-			ghostPass = 0;
+			resetGhostAlpha();
 			ghostItems = false;
-			shaderAlpha = 1;
-			//? if <= 1.21.5
-			//RenderSystem.setShaderColor(1, 1, 1, 1);
 		}
 	}
 
@@ -298,10 +300,6 @@ public class DashClient {
 
 	public static boolean isRenderingGhost() {
 		return ghostAlpha >= 0;
-	}
-
-	public static float ghostAlpha(float alpha) {
-		return alpha * ghostAlpha;
 	}
 
 	public static int ghostColor(int argb) {
