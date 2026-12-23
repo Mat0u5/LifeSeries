@@ -998,7 +998,7 @@ public class FinalLifeConfig extends SeasonConfig {
 			.setNew(true)
 			.serverShared()
 			.group("season.abilities.trident");
-	public final ConfigurableValue<Integer> ABILITY_TRIDENT_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_trident_cooldown_ticks", 8 * 20)
+	public final ConfigurableValue<Integer> ABILITY_TRIDENT_COOLDOWN_TICKS = ConfigurableValue.register(this, "ability_trident_cooldown_ticks", 10 * 20)
 			.bounded(0, null)
 			.name("Cooldown Ticks")
 			.description("How many ticks the ability takes to recharge.")

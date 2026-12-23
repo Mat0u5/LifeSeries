@@ -138,6 +138,11 @@ public class AbilitiesClient {
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
 					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 whilst holding a weapon to activate it.");
 		}
+		else if (ability == Abilities.SUMMON_VEXES) {
+			showMoreDetailsText = false;
+			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
+					.append(getTriggerKeyName(ability).copy().withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)).append("§7 to summon them.");
+		}
 		else if (ability.additionalDescription().contains("{}")) {
 			showMoreDetailsText = false;
 			infoText.append("§7You have gained the ").append(smallCaps(ability.title()).withStyle(ability.choiceStyle())).append(" §7ability! Press ")
