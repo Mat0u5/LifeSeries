@@ -180,6 +180,7 @@ public enum ModifiableSound {
 	,FINALLIFE_INBETWEEN_ENTER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_enter"))
 	,FINALLIFE_INBETWEEN_EXIT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_exit"))
 	,FINALLIFE_DIMENSION_LEAVE(Seasons.FINAL_LIFE, SoundEvents.PORTAL_TRIGGER)
+	,FINALLIFE_DIMENSION_LEAVE_CANCEL(Seasons.FINAL_LIFE, SoundEvents.BEACON_DEACTIVATE)
 	,FINALLIFE_FINAL_DEATH(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_final_death"))
 	,FINALLIFE_CREDITS(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_credits"))
 	,FINALLIFE_CREDITS_END(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_credits_end"))

@@ -491,5 +491,6 @@ public class InBetweenManager {
 	public static void onChoiceLeft(ServerPlayer player) {
 		SimplePackets.IN_BETWEEN_TRANSITION.sendToClient("unswallow", withSoulmate(player));
 		withSoulmate(player).forEach(ModifiableSound.FINALLIFE_DIMENSION_LEAVE::stop);
+		ModifiableSound.FINALLIFE_DIMENSION_LEAVE_CANCEL.play(withSoulmate(player));
 	}
 }

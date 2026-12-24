@@ -111,7 +111,7 @@ public class InBetweenChoiceManager {
 		DisplayAccessor accessor = (DisplayAccessor) display;
 		accessor.ls$setBillboardConstraints(Display.BillboardConstraints.CENTER);
 		accessor.ls$setBrightnessOverride(new Brightness(15, 15));
-		accessor.ls$setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(scale, scale, scale), new Quaternionf()));
+		accessor.ls$setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotationY((float) Math.PI), new Vector3f(scale, scale, scale), new Quaternionf()));
 	}
 
 	private void addDisplay(Display display, double x, double y, double z) {
