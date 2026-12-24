@@ -1,9 +1,15 @@
 package net.mat0u5.lifeseries.registries;
 
+import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.matlib.events.common.CommonRegistryEvents;
 import net.mat0u5.matlib.registries.util.IdentifiedParticle;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
@@ -28,5 +34,24 @@ public class ParticleRegistry {
                 new IdentifiedParticle(POISON_CRIT, IdentifierHelper.lifeseries("poison_crit")),
                 new IdentifiedParticle(SECOND_WIND_STEAM, IdentifierHelper.lifeseries("second_wind_steam"))
         ));
+    }
+
+    /*
+        Encode and decode the particle to a shriek particle.. very hacky way to fix an issue with particle ids being mismatched on client-server without fabric api to fix it.
+     */
+    public static ParticleOptions toPacket(ParticleOptions particle) {
+        Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType());
+        if (id == null || !id.getNamespace().equals(LifeSeries.MOD_ID)) return particle;
+        return new ShriekParticleOption(id.hashCode());
+    }
+
+    public static ParticleOptions fromPacket(ParticleOptions particle) {
+        if (!(particle instanceof ShriekParticleOption shriek)) return particle;
+        for (ParticleType<?> type : BuiltInRegistries.PARTICLE_TYPE) {
+            if (type instanceof SimpleParticleType simple && BuiltInRegistries.PARTICLE_TYPE.getKey(type).hashCode() == shriek.getDelay()) {
+                return simple;
+            }
+        }
+        return particle;
     }
 }

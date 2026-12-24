@@ -5,10 +5,13 @@ import net.mat0u5.lifeseries.client.features.abilities.DashClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenEffectsClient;
 import net.mat0u5.lifeseries.client.features.inbetween.InBetweenWindowsClient;
+import net.mat0u5.lifeseries.registries.ParticleRegistry;
 import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.core.particles.ParticleOptions;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if >= 1.21.9 {
@@ -31,6 +34,11 @@ import java.util.Map;
 @Mixin(value = ParticleEngine.class)
 @MixinEnvironment(value = "client", type = MixinEnvironment.Env.CLIENT)
 public abstract class ParticleEngineMixin {
+
+    @ModifyVariable(method = "createParticle", at = @At("HEAD"), argsOnly = true)
+    private ParticleOptions particleFromPacket(ParticleOptions particle) {
+        return ParticleRegistry.fromPacket(particle);
+    }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void countParticleTicks(CallbackInfo ci) {

@@ -163,6 +163,7 @@ public class InBetweenParticles {
 
 	public static void sendParticle(ServerPlayer player, ParticleOptions options, boolean force, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
 		if (options == null || !canSeeParticle(player, options)) return;
+		options = ParticleRegistry.toPacket(options);
 		ServerLevel level = ((IPlayer) player).ls$getServerLevel();
 		//? if <= 1.21.2 {
 		/*level.sendParticles(player, options, force, x, y, z, count, dx, dy, dz, speed);

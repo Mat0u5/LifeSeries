@@ -33,6 +33,7 @@ public class SummonVexesAbility extends ChargeAbility {
 	public static final ConfigRef<Integer> RECHARGE_TICKS = ConfigRef.of(() -> FinalLifeConfig.get().ABILITY_SUMMON_VEXES_RECHARGE_TICKS);
 	private static final int VEX_COUNT = 3;
 	private static final double FLY_PAST_DISTANCE = 4;
+	private static final float DAMAGE = 1;
 
 	private final List<Vex> vexes = new ArrayList<>();
 	@Nullable
@@ -86,18 +87,7 @@ public class SummonVexesAbility extends ChargeAbility {
 	}
 
 	private static Vex createVex(ServerLevel level) {
-		Vex vex = new Vex(EntityTypes.VEX, level) {
-			@Override
-			protected void registerGoals() {
-				super.registerGoals();
-				targetSelector.removeAllGoals(goal -> true);
-			}
-
-			@Override
-			public boolean shouldBeSaved() {
-				return false;
-			}
-		};
+		Vex vex = new SummonedVex(level);
 		vex.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
 		vex.setDropChance(EquipmentSlot.MAINHAND, 0);
 		vex.setPersistenceRequired();
@@ -150,6 +140,10 @@ public class SummonVexesAbility extends ChargeAbility {
 		vex.getMoveControl().setWantedPosition(pos.x, pos.y, pos.z, 1);
 	}
 
+	public static boolean ignoresArmor(DamageSource source) {
+		return source.getEntity() instanceof SummonedVex;
+	}
+
 	private static void startCharging(Vex vex) {
 		vex.setIsCharging(true);
 		vex.playSound(SoundEvents.VEX_CHARGE, 1, 1);
@@ -182,5 +176,39 @@ public class SummonVexesAbility extends ChargeAbility {
 		}
 		vexes.clear();
 		targetPlayer = null;
+	}
+
+	private static class SummonedVex extends Vex {
+		private SummonedVex(ServerLevel level) {
+			super(EntityTypes.VEX, level);
+		}
+
+		@Override
+		protected void registerGoals() {
+			super.registerGoals();
+			targetSelector.removeAllGoals(goal -> true);
+		}
+
+		@Override
+		public boolean shouldBeSaved() {
+			return false;
+		}
+
+		@Override
+		//? if <= 1.21 {
+		/*public boolean doHurtTarget(Entity target) {
+		*///?} else {
+		public boolean doHurtTarget(ServerLevel level, Entity target) {
+		//?}
+			if (!(target instanceof ServerPlayer player)) return false;
+			DamageSource source = new DamageSource(damageSources().mobAttack(this).typeHolder(), this) {
+				@Override
+				public boolean scalesWithDifficulty() {
+					return false;
+				}
+			};
+			((IPlayer) player).ls$hurt(source, DAMAGE);
+			return true;
+		}
 	}
 }

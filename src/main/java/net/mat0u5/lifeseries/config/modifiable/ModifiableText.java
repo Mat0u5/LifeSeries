@@ -665,6 +665,7 @@ public enum ModifiableText {
     ,FINALLIFE_INBETWEEN_COMMAND_EXIT(Seasons.FINAL_LIFE, "Returned {} {} from the In-Between", List.of("amount", "player/s"))
     ,FINALLIFE_INBETWEEN_COMMAND_DEATHS_GET(Seasons.FINAL_LIFE, "{} has {} stored {}", List.of("Player", "amount", "death/s"))
     ,FINALLIFE_INBETWEEN_COMMAND_DEATHS_SET(Seasons.FINAL_LIFE, "Set {}'s stored deaths to {}", List.of("Player", "amount"))
+    ,FINALLIFE_LIVES_DEATHS_WARNING(Seasons.FINAL_LIFE, "§7WARNING: You may also need to change the death count with '§f/inbetween deaths set'§7, which decides abilities in the In-Between.")
     ,FINALLIFE_ABILITIES_COMMAND_GET(Seasons.FINAL_LIFE, "{}'s abilities: {}", List.of("Player", "abilities"))
     ,FINALLIFE_ABILITIES_COMMAND_GET_NONE(Seasons.FINAL_LIFE, "{} has no abilities", List.of("Player"))
     ,FINALLIFE_ABILITIES_COMMAND_ADD_SINGLE(Seasons.FINAL_LIFE, "Gave {} the {} ability", List.of("Player", "ability"))

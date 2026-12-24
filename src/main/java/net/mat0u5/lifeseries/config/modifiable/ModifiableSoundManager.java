@@ -82,7 +82,6 @@ public class ModifiableSoundManager {
 		String key = modifiableSound.name;
 		SoundEntry configEntry = registeredEntries.get(key);
 		if (configEntry == null) {
-			LifeSeries.LOGGER.warn("Could not find modifiable sound " + key);
 			return Optional.empty();
 		}
 		String configSoundId = seasonConfig.getOrCreateProperty(configEntry.configKey(), configEntry.defaultValue());

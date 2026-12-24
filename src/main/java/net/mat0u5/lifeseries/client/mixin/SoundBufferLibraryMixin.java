@@ -1,5 +1,7 @@
 package net.mat0u5.lifeseries.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.features.inbetween.sound.EchoAudioStream;
@@ -9,12 +11,15 @@ import net.mat0u5.lifeseries.client.features.inbetween.sound.SilentAudioStream;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
 
 //? if <= 1.20.3 {
@@ -47,5 +52,14 @@ public class SoundBufferLibraryMixin {
 				return new SilentAudioStream();
 			}
 		}));
+	}
+
+	@WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceProvider;open(Lnet/minecraft/resources/Identifier;)Ljava/io/InputStream;"))
+	private InputStream loadIntoMemory(ResourceProvider instance, Identifier location, Operation<InputStream> original) throws IOException {
+		InputStream stream = original.call(instance, location);
+		if (!location.getNamespace().equals(LifeSeries.MOD_ID)) return stream;
+		try (stream) {
+			return new ByteArrayInputStream(stream.readAllBytes());
+		}
 	}
 }

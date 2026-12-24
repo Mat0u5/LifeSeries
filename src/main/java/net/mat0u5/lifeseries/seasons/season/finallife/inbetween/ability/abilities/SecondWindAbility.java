@@ -132,7 +132,7 @@ public class SecondWindAbility extends Ability {
 			double spread = moving ? 0.8 + player.getRandom().nextDouble() * 0.8 : 0.15;
 			double fall = moving ? player.getBbHeight() + player.getRandom().nextDouble() * 0.4 : 0.15;
 			double y = moving ? fall + 0.2 : player.getBbHeight() * (0.4 + player.getRandom().nextDouble() * 0.6);
-			level.sendParticles(ParticleRegistry.SECOND_WIND_STEAM, player.getX() + x * 0.4, player.getY() + y, player.getZ() + z * 0.4, 0, x * spread, fall, z * spread, 1);
+			level.sendParticles(ParticleRegistry.toPacket(ParticleRegistry.SECOND_WIND_STEAM), player.getX() + x * 0.4, player.getY() + y, player.getZ() + z * 0.4, 0, x * spread, fall, z * spread, 1);
 		}
 	}
 

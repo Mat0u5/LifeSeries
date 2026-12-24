@@ -12,6 +12,7 @@ import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -56,16 +57,20 @@ public class GrapplingCrossbowAbility extends ChargeAbility {
 	public void tick() {
 		super.tick();
 		ServerPlayer player = getPlayer();
-		if (hook != null && (hook.isRemoved() || player == null)) {
+		if (hook != null && (hook.isRemoved() || player == null || isInLazyChunk(hook))) {
 			removeHook();
 		}
 		else if (isSwinging && player.isPassenger()) {
 			removeHook();
 		}
-		else if (isInUse()) {
+		else if (isSwinging) {
 			player.resetFallDistance();
-			if (isSwinging) useFood(player);
+			useFood(player);
 		}
+	}
+
+	private static boolean isInLazyChunk(GrapplingHook hook) {
+		return hook.level() instanceof ServerLevel level && !level.isPositionEntityTicking(hook.blockPosition());
 	}
 
 	private void useFood(ServerPlayer player) {

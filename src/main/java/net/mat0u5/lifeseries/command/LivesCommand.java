@@ -352,6 +352,7 @@ public class LivesCommand extends CustomCommand {
         if (currentSeason instanceof DoubleLife doubleLife) {
             targets.forEach(doubleLife::syncSoulboundLives);
         }
+        sendDeathCountWarning(source);
         return 1;
     }
 
@@ -367,6 +368,7 @@ public class LivesCommand extends CustomCommand {
         else {
             sendCommandFeedback(source, ModifiableText.LIVES_RESET_MULTIPLE.get(targets.size()));
         }
+        sendDeathCountWarning(source);
 
         return 1;
     }
@@ -376,6 +378,7 @@ public class LivesCommand extends CustomCommand {
 
         livesManager.resetAllPlayerLives();
         sendCommandFeedback(source, ModifiableText.LIVES_RESET_EVERYONE.get());
+        sendDeathCountWarning(source);
         return 1;
     }
 
@@ -389,9 +392,15 @@ public class LivesCommand extends CustomCommand {
         else {
             sendCommandFeedback(source, ModifiableText.LIVES_RANDOMIZE_MULTIPLE.get(players.size()));
         }
+        sendDeathCountWarning(source);
 
         livesManager.assignRandomLives(new ArrayList<>(players));
 
         return 1;
+    }
+
+    private void sendDeathCountWarning(CommandSourceStack source) {
+        if (!LifeSeries.isSeason(Seasons.FINAL_LIFE)) return;
+        sendCommandFeedbackQuiet(source, ModifiableText.FINALLIFE_LIVES_DEATHS_WARNING.get());
     }
 }

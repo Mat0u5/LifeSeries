@@ -11,6 +11,7 @@ import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilitie
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SmokeScreenAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonVexesAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ThrowEndCrystalsAbility;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.template.ChargeAbility;
 import net.mat0u5.lifeseries.seasons.subin.SubInManager;
@@ -148,6 +149,10 @@ public class AbilityManager {
 			amount = ability.modifyDamage(source, amount);
 		}
 		return amount;
+	}
+
+	public static boolean ignoresArmor(DamageSource source) {
+		return SnailProtectAbility.ignoresArmor(source) || SummonVexesAbility.ignoresArmor(source);
 	}
 
 	public static float capDamageAfterArmor(DamageSource source, float amount) {

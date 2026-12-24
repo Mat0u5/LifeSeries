@@ -169,7 +169,7 @@ public class InvisibilityAbility extends ChargeAbility {
 		//level.sendParticles(ParticleTypes.GUST_EMITTER, target.getX(), y, target.getZ(), 1, 0, 0, 0, 0);
 		//? if > 1.20.3
 		level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, target.getX(), y, target.getZ(), 1, 0, 0, 0, 0);
-		level.sendParticles(ParticleRegistry.POISON_CRIT, target.getX(), y, target.getZ(), 40, 0.2, 0.4, 0.2, 0.5);
+		level.sendParticles(ParticleRegistry.toPacket(ParticleRegistry.POISON_CRIT), target.getX(), y, target.getZ(), 40, 0.2, 0.4, 0.2, 0.5);
 	}
 
 	@Override

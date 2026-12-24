@@ -3,8 +3,8 @@ package net.mat0u5.lifeseries.mixin;
 import com.google.common.collect.Lists;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
 import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.MoreDropsAbility;
-import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SnailProtectAbility;
 import net.mat0u5.matlib.utils.world.ItemStackUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
@@ -277,11 +277,11 @@ public class EnchantmentHelperMixin {
     @Inject(method = "getDamageProtection", at = @At("HEAD"), cancellable = true)
     //? if <= 1.20.5 {
     /*private static void ignoreProtection(Iterable<ItemStack> armor, DamageSource source, CallbackInfoReturnable<Integer> cir) {
-        if (!LifeSeries.isClientOrDisabled() && SnailProtectAbility.ignoresArmor(source)) cir.setReturnValue(0);
+        if (!LifeSeries.isClientOrDisabled() && AbilityManager.ignoresArmor(source)) cir.setReturnValue(0);
     }
     *///?} else {
     private static void ignoreProtection(ServerLevel level, LivingEntity entity, DamageSource source, CallbackInfoReturnable<Float> cir) {
-        if (!LifeSeries.isClientOrDisabled() && SnailProtectAbility.ignoresArmor(source)) cir.setReturnValue(0F);
+        if (!LifeSeries.isClientOrDisabled() && AbilityManager.ignoresArmor(source)) cir.setReturnValue(0F);
     }
     //?}
 }
