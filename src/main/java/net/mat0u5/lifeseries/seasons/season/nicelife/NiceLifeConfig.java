@@ -68,7 +68,6 @@ public class NiceLifeConfig extends SeasonConfig {
     public final ConfigurableValue<Boolean> DISABLE_SNOW = ConfigurableValue.register(this, "disable_snow", false)
             .name("Disable Snowing")
             .description("Controls whether it snows at all.")
-            .setNew(true)
             .group("season");
     public final ConfigurableValue<Boolean> SNOWY_NETHER = ConfigurableValue.register(this, "snowy_nether", true)
             .name("Snowy Nether")

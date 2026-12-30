@@ -25,7 +25,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigHeader GROUP_TEXTS = ConfigHeader.register(this, "group_texts", "Modifiable Texts")
             .group("text").groupHeader(true);
     public final ConfigHeader GROUP_SOUNDS = ConfigHeader.register(this, "group_sounds", "Modifiable Sounds")
-            .group("sound").groupHeader(true).setNew(true);
+            .group("sound").groupHeader(true);
 
     public final ConfigHeader GROUP_GLOBAL_LIVES = ConfigHeader.register(this, "group_global_lives", "Lives Stuff")
             .group("global.lives").groupHeader(true);
@@ -147,7 +147,7 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigHeader GROUP_SPAWN_EGG = ConfigHeader.register(this, "group_spawn_egg", "Spawn Egg")
             .group("global.spawnegg").groupHeader(true);
     public final ConfigHeader GROUP_RECIPES = ConfigHeader.register(this, "group_recipes", "Custom Recipes")
-            .group("global.recipes").groupHeader(true).setNew(true);
+            .group("global.recipes").groupHeader(true);
     public final ConfigHeader GROUP_WATCHERS = ConfigHeader.register(this, "group_watchers", "Watchers §7('/watcher' command)")
             .group("global.watchers").groupHeader(true);
     public final ConfigHeader GROUP_SUBIN = ConfigHeader.register(this, "group_subin", "Sub-in Settings")
@@ -166,12 +166,10 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigurableValue<Boolean> ONLY_LOSE_HUNGER_IN_SESSION = ConfigurableValue.register(this, "only_lose_hunger_in_session", false)
             .name("Only Lose Hunger In Session")
             .description("Makes players only lose hunger while a session is active.")
-            .setNew(true)
             .group("global.session");
     public final ConfigurableValue<Boolean> ONLY_ADVANCE_TIME_IN_SESSION = ConfigurableValue.register(this, "only_advance_time_in_session", false)
             .name("Only Advance Time In Session")
             .description("Makes the day time freeze when not in session.")
-            .setNew(true)
             .group("global.session")
             .onChange((oldValue, newValue) -> LifeSeries.currentSeason().checkAdvanceTime());
     public final ConfigurableValue<Boolean> SESSION_START_COUNTDOWN = ConfigurableValue.register(this, "session_start_countdown", false)
@@ -417,43 +415,36 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigurableValue<Boolean> NAME_TAG_RECIPE = ConfigurableValue.register(this, "name_tag_recipe", true)
             .name("Name Tag Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> SADDLE_RECIPE = ConfigurableValue.register(this, "saddle_recipe", true)
             .name("Saddle Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> BUNDLE_RECIPE = ConfigurableValue.register(this, "bundle_recipe", true)
             .name("Bundle Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> TNT_RECIPE_VARIATION = ConfigurableValue.register(this, "tnt_recipe_variation", true)
             .name("TNT Recipe Variation")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> MOSS_BLOCK_RECIPE = ConfigurableValue.register(this, "moss_block_recipe", true)
             .name("Moss Block Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> SPORE_BLOSSOM_RECIPE = ConfigurableValue.register(this, "spore_blossom_recipe", true)
             .name("Spore Blossom Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> MAGMA_CREAM_RECIPE = ConfigurableValue.register(this, "magma_cream_recipe", true)
             .name("Magma Cream Recipe")
             .description("Controls whether this custom recipe is enabled.")
-            .setNew(true)
             .group("global.recipes")
             .setRequiresReload(true);
     public final ConfigurableValue<Boolean> WATCHERS_IN_TAB = ConfigurableValue.register(this, "watchers_in_tab", true)
@@ -463,12 +454,10 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigurableValue<Boolean> WATCHERS_SEE_BOOGEY_AND_SOCIETY = ConfigurableValue.register(this, "watchers_see_boogey_and_society", false)
             .name("Show Boogeymen And Society Members")
             .description("Controls whether Watchers have permissions for the '/boogeyman list' and '/society members list' commands.")
-            .setNew(true)
             .group("global.watchers");
     public final ConfigurableValue<Boolean> WATCHERS_LATEJOIN = ConfigurableValue.register(this, "watchers_latejoin", false)
             .name("Auto-Watcher Late Join Players")
             .description("Controls whether players that join the session late (without having joined before), will be added as watchers automatically.")
-            .setNew(true)
             .group("global.watchers");
     public final ConfigurableValue<Boolean> SUBIN_CHANGE_SKIN = ConfigurableValue.register(this, "subin_change_skin", true)
             .name("Sub-in Change Skin")
@@ -531,13 +520,11 @@ public abstract class DefaultConfigValues extends GuiConfig {
     public final ConfigurableValue<Boolean> DISABLE_MINIMAL_ARMOR_PACK = ConfigurableValue.register(this, "disable_minimal_armor_pack", false)
             .name("Disable Minimal Armor Pack")
             .description("Controls whether the minimal armor pack is disabled.")
-            .setNew(true)
             .group("global.disable")
             .onChange((oldValue, newValue) -> PlayerUtils.applyResourcepacks());
     public final ConfigurableValue<Boolean> DISABLE_HELMET_RENDERING = ConfigurableValue.register(this, "disable_helmet_rendering", false)
             .name("Disable Helmet Rendering")
             .description("Controls whether helmets of players will render.")
-            .setNew(true)
             .serverShared()
             .group("global.disable");
 

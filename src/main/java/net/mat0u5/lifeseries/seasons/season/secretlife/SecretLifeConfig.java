@@ -91,7 +91,6 @@ public class SecretLifeConfig extends SeasonConfig {
     public final ConfigurableValue<Boolean> GUESS_TASKS = ConfigurableValue.register(this, "guess_tasks", false)
             .name("Enable Task Guess Command")
             .description("Makes players be able to use /task guess.")
-            .setNew(true)
             .group("season.tasks.guess").groupHeader(true);
     public final ConfigHeader GROUP_TASKS_EASY = ConfigHeader.register(this, "group_tasks_easy", "Easy Tasks")
             .group("season.tasks.easy").groupHeader(true);
@@ -131,22 +130,18 @@ public class SecretLifeConfig extends SeasonConfig {
     public final ConfigurableValue<Boolean> GUESS_TASKS_PUBLIC = ConfigurableValue.register(this, "guess_tasks_public", false)
             .name("Public Guessing")
             .description("Makes the guess be broadcast publicly.")
-            .setNew(true)
             .group("season.tasks.guess");
     public final ConfigurableValue<Integer> GUESS_TASKS_LIFE_GUESSER_MIN = ConfigurableValue.register(this, "guess_tasks_life_guesser_min", 2)
             .name("Guessing Player Minimum Lives")
             .description("Minimum number of lives the player that's guessing needs to have.")
-            .setNew(true)
             .group("season.tasks.guess");
     public final ConfigurableValue<Integer> GUESS_TASKS_LIFE_GUESSER_MAX = ConfigurableValue.register(this, "guess_tasks_life_guesser_max", 2)
             .name("Guessing Player Maximum Lives")
             .description("Maximum number of lives the player that's guessing can have.")
-            .setNew(true)
             .group("season.tasks.guess");
     public final ConfigurableValue<Integer> GUESS_TASKS_LIFE_GUESSED_MIN = ConfigurableValue.register(this, "guess_tasks_life_guessed_min", 3)
             .name("Guessed Player Minimum Lives")
             .description("Minimum number of lives the player who's task you're guessing needs to have.")
-            .setNew(true)
             .group("season.tasks.guess");
 
     public SecretLifeConfig() {

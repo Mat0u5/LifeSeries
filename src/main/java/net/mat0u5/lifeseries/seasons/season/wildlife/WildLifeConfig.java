@@ -491,7 +491,6 @@ public class WildLifeConfig extends SeasonConfig {
     public final ConfigurableValue<Boolean> WILDCARD_SUPERPOWERS_TELEPORTATION_GIVE_PEARLS = ConfigurableValue.register(this, "wildcard_superpowers_teleportation_give_pearls", true)
             .name("Give Ender Pearls")
             .description("Controls whether players with this power continually get ender pearls.")
-            .setNew(true)
             .group("season.superpowers.teleportation");
 
     // Time Control
