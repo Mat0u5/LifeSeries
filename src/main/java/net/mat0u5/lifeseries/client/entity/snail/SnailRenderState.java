@@ -17,6 +17,7 @@ public class SnailRenderState extends LivingEntityRenderState {
     public final AnimationState startFlyAnimationState = new AnimationState();
     public final AnimationState idleAnimationState = new AnimationState();
     public boolean attacking;
+    public float chargeTime;
     public boolean flying;
     public boolean gliding;
     public boolean landing;

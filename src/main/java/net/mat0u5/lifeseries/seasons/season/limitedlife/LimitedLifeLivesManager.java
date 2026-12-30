@@ -1,6 +1,5 @@
 package net.mat0u5.lifeseries.seasons.season.limitedlife;
 
-import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeConfig;
 import net.mat0u5.matlib.config.entry.ConfigRef;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSound;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
@@ -15,13 +14,10 @@ import net.mat0u5.lifeseries.utils.world.AnimationUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 import java.util.*;
 
 import static net.mat0u5.lifeseries.LifeSeries.*;
-import static net.mat0u5.matlib.MatLib.*;
 import static net.mat0u5.lifeseries.seasons.util.WatcherManager.isWatcher;
 
 //? if >= 26.2 {
@@ -77,7 +73,7 @@ public class LimitedLifeLivesManager extends LivesManager {
             //?}
         }
         SessionTranscript.addRecordIfMissing(player);
-        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(player.getScoreboardName(), LivesManager.SCOREBOARD_NAME, lives);
+        if (!LIVES_SYSTEM_DISABLED.get()) ScoreboardUtils.setScore(getLivesScoreboardName(player), LivesManager.SCOREBOARD_NAME, lives);
         if (lives <= 0 && !ignoreFinalDeath) {
             playerLostAllLives(player, livesBefore);
         }

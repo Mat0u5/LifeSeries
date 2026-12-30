@@ -3,6 +3,9 @@ package net.mat0u5.lifeseries.client;
 import com.google.auto.service.AutoService;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.config.ClientConfig;
+import net.mat0u5.lifeseries.compatibilities.CompatibilityManager;
+import net.mat0u5.lifeseries.client.features.LifeSkinsClient;
+import net.mat0u5.lifeseries.client.features.abilities.AbilitiesClient;
 import net.mat0u5.lifeseries.client.network.LifeSeriesNetworkHandlerClient;
 import net.mat0u5.lifeseries.client.registries.ClientRegistries;
 import net.mat0u5.lifeseries.client.render.TextHud;
@@ -24,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
+import net.mat0u5.lifeseries.client.compatibilities.EMFCompatibility;
+
 @AutoService(MultiplatformClientModInitializer.class)
 public class LifeSeriesClient implements MultiplatformClientModInitializer, LifeSeriesClientAccessor {
 
@@ -37,10 +42,19 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     public static boolean NICELIFE_SNOWY_NETHER = true;
     public static boolean NICELIFE_DISABLE_SNOW = false;
     public static boolean SERVER_MINIMAL_ARMOR = false;
+    public static boolean RECEIVED_SNOWY_NETHER = false;
+    public static boolean RECEIVED_SERVER_MINIMAL_ARMOR = false;
+    public static boolean BOOGEYMAN_HEARTBEAT = false;
 
     public static Map<String, String> playerDisguiseNames = new HashMap<>();
     public static Map<UUID, UUID> playerDisguiseUUIDs = new HashMap<>();
     public static Map<UUID, Long> invisiblePlayers = new HashMap<>();
+
+    public static boolean isInvisible(UUID uuid) {
+        Long time = invisiblePlayers.get(uuid);
+        return time != null && (time == -1 || time > System.currentTimeMillis());
+    }
+
     public static int snailAir = 300;
     public static long snailAirTimestamp = 0;
     public static boolean preventGliding = false;
@@ -78,6 +92,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     //Config
     public static boolean COLORBLIND_SUPPORT = false;
     public static boolean SESSION_TIMER = false;
+    public static boolean DISABLE_CUSTOM_SHADERS = false;
     public static boolean TAB_LIST_SHOW_EXACT_LIVES = false;
     public static String RUN_COMMAND = "lifeseries config";
     public static boolean COLORED_HEARTS = false;
@@ -110,6 +125,14 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
 
         clientConfig = new ClientConfig();
         ClientConfigManager.registerConfig(clientConfig);
+        if (CompatibilityManager.emfLoaded()) {
+            try {
+                EMFCompatibility.register();
+            }
+            catch (Throwable e) {
+                LifeSeries.LOGGER.error("Failed to register EMF animation hook", e);
+            }
+        }
     }
 
     @Override
@@ -136,6 +159,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
     public static void reloadConfig() {
         COLORBLIND_SUPPORT = clientConfig.COLORBLIND_SUPPORT.get();
         SESSION_TIMER = clientConfig.SESSION_TIMER.get();
+        DISABLE_CUSTOM_SHADERS = clientConfig.DISABLE_CUSTOM_SHADERS.get();
         RUN_COMMAND = clientConfig.RUN_COMMAND.get();
         if (RUN_COMMAND.startsWith("/")) {
             RUN_COMMAND = RUN_COMMAND.substring(1);
@@ -165,6 +189,9 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
         NICELIFE_SNOWY_NETHER = true;
         NICELIFE_DISABLE_SNOW = false;
         SERVER_MINIMAL_ARMOR = false;
+        RECEIVED_SNOWY_NETHER = false;
+        RECEIVED_SERVER_MINIMAL_ARMOR = false;
+        BOOGEYMAN_HEARTBEAT = false;
         ClientSounds.resetSoundBehaviors();
 
 
@@ -204,5 +231,7 @@ public class LifeSeriesClient implements MultiplatformClientModInitializer, Life
         liveVotingEnabled = false;
 
         MorphManager.resetMorphs();
+        AbilitiesClient.reset();
+        LifeSkinsClient.reset();
     }
 }

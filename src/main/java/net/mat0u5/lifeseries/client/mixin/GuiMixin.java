@@ -1,25 +1,31 @@
 package net.mat0u5.lifeseries.client.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
-import net.mat0u5.lifeseries.client.render.ClientRenderer;
+import net.mat0u5.lifeseries.client.gui.other.AbilitiesScreen;
+import net.mat0u5.lifeseries.client.features.abilities.AbilityChargesClient;
+import net.mat0u5.lifeseries.client.features.abilities.SecondWindClient;
+import net.mat0u5.lifeseries.client.features.abilities.ShieldBashClient;
+import net.mat0u5.lifeseries.client.features.abilities.ThrowWeaponsClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.client.utils.ClientUtils;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.matlib.client.render.RenderUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.InBedChatScreen;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if > 1.20
 import org.spongepowered.asm.mixin.injection.Redirect;
-
-import java.util.Locale;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 //? if <= 1.20.3 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -73,6 +79,12 @@ public class GuiMixin {
     //?}
 
         //? if <= 1.20 {
+        /*if (heartType == Gui.HeartType.CONTAINER) SecondWindClient.onRenderHeartContainer(x, y);
+        *///?} else {
+        if (identifier.getPath().startsWith("hud/heart/container")) SecondWindClient.onRenderHeartContainer(x, y);
+        //?}
+
+        //? if <= 1.20 {
         /*String texturePath = "hud/heart/";
         boolean isHardcore = k > 0;
         if (isHardcore) texturePath += "hardcore_";
@@ -85,27 +97,8 @@ public class GuiMixin {
         *///?} else {
         String texturePath = identifier.getPath();
         //?}
-        String playerTeamColor = ClientUtils.getPlayerTeamColorOrPacket();
-        String playerTeamName = ClientUtils.getPlayerTeamNameOrPacket();
-
-        boolean shouldRenderHearts = false;
-
-        boolean isValidState = !LifeSeries.modFullyDisabled()
-                && playerTeamColor != null
-                && playerTeamName != null
-                && ClientRenderer.lifeSkinsAllowedColors.contains(playerTeamColor.toLowerCase(Locale.ROOT))
-                && ClientRenderer.lifeSkinsAllowedHearts.contains(texturePath);
-
-        if (isValidState) {
-            if (LifeSeriesClient.COLORED_HEARTS || LifeSeriesClient.HARDCORE_HEARTS_ALL_LIVES) {
-                shouldRenderHearts = true;
-            }
-            else if (LifeSeriesClient.HARDCORE_HEARTS_LAST_LIFE && playerTeamName.equals("lives_1")) {
-                shouldRenderHearts = true;
-            }
-        }
-
-        if (!shouldRenderHearts) {
+        Identifier customHeart = ClientUtils.customHeart(texturePath);
+        if (customHeart == null) {
             if (LifeSeries.isSeason(Seasons.SECRET_LIFE) && texturePath.startsWith("hud/heart/container")) {
                 return;
             }
@@ -123,22 +116,6 @@ public class GuiMixin {
             return;
         }
 
-        String color = LifeSeriesClient.COLORED_HEARTS ? playerTeamColor.toLowerCase(Locale.ROOT) : "red";
-
-        String heartTypeStr = texturePath.replaceFirst("hud/heart/", "");
-
-        if (!heartTypeStr.startsWith("hardcore_")) {
-            if (LifeSeriesClient.HARDCORE_HEARTS_ALL_LIVES || (playerTeamName.equals("lives_1") && LifeSeriesClient.HARDCORE_HEARTS_LAST_LIFE)) {
-                heartTypeStr = "hardcore_"+heartTypeStr;
-            }
-        }
-
-        //? if <= 1.20 {
-        /*var customHeart = IdentifierHelper.lifeseries("textures/gui/sprites/"+color+"_"+heartTypeStr+".png");
-         *///?} else {
-        var customHeart = IdentifierHelper.lifeseries(color+"_"+heartTypeStr);
-        //?}
-
         //? if <= 1.20 {
         /*guiGraphics.blit(customHeart, x, y, 0, 0, 9, 9, 9, 9);
         ls$afterHeartDraw(guiGraphics, customHeart, x, y, 0, 0);
@@ -153,6 +130,73 @@ public class GuiMixin {
         instance.blitSprite(renderPipeline, customHeart, x, y, u, v);
         ls$afterHeartDraw(instance, renderPipeline, identifier, x, y, u, v);
         //?}
+    }
+
+    //? if <= 1.21.11 {
+    /*@Inject(method = "renderHearts", at = @At("HEAD"))
+    *///?} else {
+    @Inject(method = "extractHearts", at = @At("HEAD"))
+    //?}
+    private void startRenderingHearts(CallbackInfo ci) {
+        SecondWindClient.startHeartRender();
+    }
+
+    //? if <= 1.21.11 {
+    /*@Inject(method = "renderHearts", at = @At("TAIL"))
+    *///?} else {
+    @Inject(method = "extractHearts", at = @At("TAIL"))
+    //?}
+    private void customHeartBorders(GuiGraphicsExtractor guiGraphics, Player player, int x, int y, int rowHeight, int regenHeart, float maxHealth, int health, int displayHealth, int absorption, boolean blink, CallbackInfo ci) {
+        SecondWindClient.renderHeartBorders(guiGraphics, maxHealth);
+    }
+
+    //? if <= 1.20.5 {
+    /*@Inject(method = "renderSlot", at = @At("TAIL"))
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else if <= 1.21.11 {
+    /*@Inject(method = "renderSlot", at = @At("TAIL"))
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else if <= 26.3 {
+    /*@Inject(method = "extractSlot", at = @At("TAIL"))
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "extractSlot", at = @At("TAIL"))
+    private void overSlot(GuiGraphicsExtractor guiGraphics, int x, int y, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    //?}
+        AbilityChargesClient.renderCrossbowCharges(guiGraphics, x, y, player, stack);
+        ThrowWeaponsClient.renderCooldown(guiGraphics, x, y, player, stack);
+    }
+
+    //? if <= 1.20.5 {
+    /*@Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else if <= 1.21.11 {
+    /*@Inject(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else if <= 26.3 {
+    /*@Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    *///?} else {
+    @Inject(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
+    private void underSlot(GuiGraphicsExtractor guiGraphics, int x, int y, Player player, ItemStack stack, int seed, CallbackInfo ci) {
+    //?}
+        ShieldBashClient.renderShieldBorder(guiGraphics, x, y, player, stack);
+        TridentClient.renderOutline(guiGraphics, x, y, player, stack);
+    }
+
+    //? if <= 1.20.3 {
+    /*@Inject(method = "renderHotbar", at = @At("TAIL"))
+    *///?} else if <= 1.21.11 {
+    /*@Inject(method = "renderItemHotbar", at = @At("TAIL"))
+    *///?} else {
+    @Inject(method = "extractItemHotbar", at = @At("TAIL"))
+    //?}
+    private void abilityCharges(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor guiGraphics) {
+        AbilityChargesClient.renderCharges(guiGraphics);
+        AbilityChargesClient.renderHotbarIcons(guiGraphics);
+        if (LifeSeriesClient.BOOGEYMAN_HEARTBEAT) {
+            AbilitiesScreen.heart(guiGraphics, "full", true, guiGraphics.guiWidth() - 22, guiGraphics.guiHeight() - 20, 18, false);
+        }
     }
 
     @Unique

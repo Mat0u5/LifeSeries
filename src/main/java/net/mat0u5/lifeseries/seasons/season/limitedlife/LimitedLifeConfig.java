@@ -73,14 +73,17 @@ public class LimitedLifeConfig extends SeasonConfig {
             .group("season.time").groupHeader(true);
 
     public final ConfigurableValue<Integer> TIME_DEFAULT = ConfigurableValue.register(this, "time_default", 86400, ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Time Default")
             .description("The time with which players start, in seconds.")
             .group("season.time");
     public final ConfigurableValue<Integer> TIME_YELLOW = ConfigurableValue.register(this, "time_yellow", 57600, ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Time Yellow")
             .description("The Green-Yellow time border, in seconds.")
             .group("season.time");
     public final ConfigurableValue<Integer> TIME_RED = ConfigurableValue.register(this, "time_red", 28800, ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Time Red")
             .description("The Yellow-Red time border, in seconds.")
             .group("season.time");
@@ -102,10 +105,12 @@ public class LimitedLifeConfig extends SeasonConfig {
             .group("season.time");
 
     public final ConfigurableValue<Integer> TIME_RANDOMIZE_INTERVAL = ConfigurableValue.register(this, "time_randomize_interval", Time.hours(1).getSeconds(), ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Time Randomize Intervals")
             .description("The intervals on which the time randomize can land.")
             .group("global.lives.random");
     public final ConfigurableValue<Integer> TIME_RANDOMIZE_AVERAGE = ConfigurableValue.register(this, "time_randomize_average", Time.hours(24).getSeconds(), ConfigTypes.SECONDS)
+            .bounded(1, null)
             .name("Average Time")
             .description("The average time a player gets after randomization.")
             .group("global.lives.random.customavg");
@@ -150,7 +155,7 @@ public class LimitedLifeConfig extends SeasonConfig {
         LIVES_RANDOMIZE_MIN.name("Minimum Time");
         LIVES_RANDOMIZE_MIN.description("The minimum number of time any player can have after randomization, in seconds.");
         LIVES_RANDOMIZE_MAX.name("Maximum Time");
-        LIVES_RANDOMIZE_MAX.description("The minimum number of time any player can have after randomization, in seconds.");
+        LIVES_RANDOMIZE_MAX.description("The maximum number of time any player can have after randomization, in seconds.");
         LIVES_RANDOMIZE_MIN.type(ConfigTypes.SECONDS);
         LIVES_RANDOMIZE_MAX.type(ConfigTypes.SECONDS);
         LIVES_LIFE_DIFF_MESSAGE.name("Show Time Diff In Death Message");

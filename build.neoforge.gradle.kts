@@ -67,6 +67,12 @@ dependencies {
 	implementation(libs.moulberry.mixinconstraints)
 	jarJar(libs.moulberry.mixinconstraints)
 	compileOnly("maven.modrinth:appleskin:O6Swxqrh")
+	if (stonecutter.eval(stonecutter.current.version, "<=1.20.4")) {
+		compileOnly("maven.modrinth:entity-model-features:TwUPqq1C")
+	}
+	else {
+		compileOnly("maven.modrinth:entity-model-features:u8G9bycc")
+	}
 	compileOnly("de.maxhenkel.voicechat:voicechat-api:2.5.27")
 	if (isValidVersion(prop("deps.voicechat"))) {
 		implementation ("maven.modrinth:simple-voice-chat:${prop("deps.voicechat")}")

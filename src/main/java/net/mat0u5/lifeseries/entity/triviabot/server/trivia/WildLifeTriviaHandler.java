@@ -80,8 +80,8 @@ import net.minecraft.world.entity.EntityTypes;
 //?}
 
 public class WildLifeTriviaHandler extends TriviaHandler {
-    private static int AUTO_OPEN_TIME = Time.seconds(120).getTicks();
-    private static int AUTO_OPEN_NEAR_PLAYER_TIME = Time.seconds(15).getTicks();
+    public static int AUTO_OPEN_TIME = Time.seconds(120).getTicks();
+    public static int AUTO_OPEN_NEAR_PLAYER_TIME = Time.seconds(45).getTicks();
     private long ticks = 0;
     private long ticksNearPlayer = 0;
 
@@ -156,18 +156,21 @@ public class WildLifeTriviaHandler extends TriviaHandler {
         ticks++;
         if (distanceToPlayer <= 4) ticksNearPlayer++;
         if (player != null && !bot.interactedWith()) {
-            if (ticks > AUTO_OPEN_TIME) {
-                if (distanceToPlayer <= 4) {
-                    startTrivia(player);
-                }
-                else {
-                    bot.pathfinding.fakeTeleportToPlayer();
-                    startTrivia(player);
-                }
+            if (ticks > AUTO_OPEN_TIME && distanceToPlayer > 4) {
+                TriviaBot newBot = bot.pathfinding.fakeTeleportToPlayer();
+                if (newBot != null) newBot.triviaHandler.startTrivia(player);
             }
-            if (ticksNearPlayer > AUTO_OPEN_NEAR_PLAYER_TIME) {
+            else if (ticks > AUTO_OPEN_TIME || ticksNearPlayer > AUTO_OPEN_NEAR_PLAYER_TIME) {
                 startTrivia(player);
             }
+        }
+    }
+
+    @Override
+    public void copyTimers(TriviaHandler previous) {
+        if (previous instanceof WildLifeTriviaHandler handler) {
+            ticks = handler.ticks;
+            ticksNearPlayer = handler.ticksNearPlayer;
         }
     }
 
@@ -183,6 +186,7 @@ public class WildLifeTriviaHandler extends TriviaHandler {
 
         return InteractionResult.SUCCESS;
     }
+
     public Tuple<Integer, TriviaQuestion> generateTrivia(ServerPlayer boundPlayer) {
         return TriviaWildcard.getTriviaQuestion(boundPlayer);
     }
@@ -495,7 +499,7 @@ public class WildLifeTriviaHandler extends TriviaHandler {
         ItemStack patat = new ItemStack(Items.POISONOUS_POTATO);
         patat.set(DataComponents.CUSTOM_NAME, Component.nullToEmpty("§6§l§nThe Sacred Patat"));
         ItemStackUtils.addLoreToItemStack(patat,
-                List.of(Component.nullToEmpty("§5§oEating bot might help you. Or maybe not..."))
+                List.of(Component.nullToEmpty("§5§oEating this might help you. Or maybe not..."))
         );
         itemSpawner.addItem(patat, 1);
         //?}

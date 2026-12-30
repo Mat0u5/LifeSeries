@@ -4,10 +4,12 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableSoundManager;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableTextManager;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
+import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeLivesManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLifeTriviaManager;
 import net.mat0u5.lifeseries.seasons.season.secretlife.SecretLifeUsedTasks;
 import net.mat0u5.lifeseries.seasons.season.secretlife.TaskManager;
@@ -17,6 +19,7 @@ import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.trivia.T
 import net.mat0u5.lifeseries.seasons.util.LivesManager;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.utils.other.TaskScheduler;
+import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.world.DatapackIntegration;
 import net.mat0u5.matlib.config.entry.ConfigEntry;
 import net.mat0u5.matlib.config.entry.ConfigGuiEntry;
@@ -64,6 +67,9 @@ public class SeasonConfig extends DefaultConfigValues {
                 if (!newValue) OtherUtils.setFreezeGame(false);
             });
         });
+        DISABLE_HELMET_RENDERING.onChange((oldValue, newValue) -> {
+            if (isActive()) PlayerUtils.resendVisibleEquipment();
+        });
         WORLDBORDER_SIZE.onChange((oldValue, newValue) -> setWorldborderSize(Level.OVERWORLD, newValue));
         //? if >= 1.21.9 {
         WORLDBORDER_NETHER_SIZE.onChange((oldValue, newValue) -> setWorldborderSize(Level.NETHER, newValue));
@@ -98,6 +104,7 @@ public class SeasonConfig extends DefaultConfigValues {
             if (server == null) return;
             ServerLevel level = server.getLevel(dimension);
             if (level != null) level.getWorldBorder().setSize(size);
+            Season.checkIncorrectSpawn();
         });
     }
 
@@ -344,6 +351,9 @@ public class SeasonConfig extends DefaultConfigValues {
         if (LifeSeries.isSeason(Seasons.NICE_LIFE) && NiceLifeTriviaManager.triviaQuestions != null) {
             addTriviaEntries(result, NiceLifeTriviaManager.triviaQuestions, "normal", "season.trivia.questions");
         }
+        if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && InBetweenTriviaManager.triviaQuestions != null) {
+            addTriviaEntries(result, InBetweenTriviaManager.triviaQuestions, "normal", "season.inbetween.trivia.questions");
+        }
     }
 
     private void addTriviaEntries(List<DynamicEntry> result, TriviaQuestionManager manager, String type, String group) {
@@ -351,7 +361,8 @@ public class SeasonConfig extends DefaultConfigValues {
             List<String> info = new ArrayList<>();
             info.add(type);
             info.add(question.getQuestion());
-            info.add(String.valueOf(question.getCorrectAnswerIndex()));
+            info.add(TriviaQuestion.joinCorrectAnswerIndexes(question.getCorrectAnswers()));
+            info.add(question.hasPlayer() ? question.getPlayer() : ""); // Optional player target
             info.addAll(question.getAnswers());
             result.add(new DynamicEntry(
                     LifeSeriesConfigTypes.TRIVIA_QUESTION,

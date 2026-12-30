@@ -8,11 +8,14 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.datafixers.util.Pair;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.compatibilities.CompatibilityManager;
+import net.mat0u5.lifeseries.compatibilities.voicechat.VoicechatMain;
 import net.mat0u5.lifeseries.mixin.ChunkMapAccessor;
 import net.mat0u5.lifeseries.mixin.PlayerAccessor;
 import net.mat0u5.lifeseries.mixin.TrackedEntityAccessor;
 import net.mat0u5.lifeseries.utils.interfaces.IPlayer;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
+import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.matlib.utils.other.Tuple;
 import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.level.ServerChunkCache;
@@ -23,6 +26,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.BiomeManager;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -30,6 +34,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 
 import static net.mat0u5.lifeseries.LifeSeries.currentSeason;
 import static net.mat0u5.matlib.MatLib.server;
@@ -76,17 +81,17 @@ public class ProfileManager {
     }
 
     public static CompletableFuture<Boolean> modifyProfile(ServerPlayer player, ProfileChange skinChange, ProfileChange usernameChange) {
+        return modifyProfile(player, skinChange, usernameChange, null);
+    }
+
+    public static CompletableFuture<Boolean> modifyProfile(ServerPlayer player, ProfileChange skinChange, ProfileChange usernameChange, @Nullable BooleanSupplier beforeRefresh) {
         CompletableFuture<Property> fetchedSkin = skinChange.type == ProfileChangeType.SET
                 ? CompletableFuture.supplyAsync(() -> fetchSkinFromUsername(skinChange.info))
                 : CompletableFuture.completedFuture(null);
         return fetchedSkin.thenApplyAsync(skin -> {
             try {
-                if (!originalSkins.containsKey(player.getUUID())) {
-                    Property originalSkin = getSkinProperty(player.getGameProfile());
-                    originalSkins.put(player.getUUID(), originalSkin);
-                }
                 if (!originalNames.containsKey(player.getUUID())) {
-                    originalNames.put(player.getUUID(), player.getScoreboardName());
+                    storeOriginalProfile(player);
                 }
 
                 Property targetSkin = null;
@@ -100,12 +105,14 @@ public class ProfileManager {
                 Tuple<Boolean, Boolean> changed = setProfile(player, skinChange, usernameChange, targetSkin);
                 boolean changedSkin = changed.x;
                 boolean changedName = changed.y;
+                boolean forceRefresh = beforeRefresh != null && beforeRefresh.getAsBoolean();
 
-                if (changedSkin || changedName) {
+                if (changedSkin || changedName || forceRefresh) {
                     refreshPlayerProfile(player);
                     if (usernameChange.type != ProfileChangeType.NONE && changedName) {
                         currentSeason.onPlayerJoin(player);
                         currentSeason.usernameChanged(player);
+                        if (CompatibilityManager.voicechatLoaded()) VoicechatMain.updatePlayerName(player);
                     }
                     LifeSkinsManager.refreshLifeSkin(player);
                 }
@@ -117,6 +124,16 @@ public class ProfileManager {
                 return false;
             }
         }, server);
+    }
+
+    private static void storeOriginalProfile(ServerPlayer player) {
+        originalSkins.put(player.getUUID(), getSkinProperty(player.getGameProfile()));
+        originalNames.put(player.getUUID(), player.getScoreboardName());
+    }
+
+    public static void renameBeforeJoin(ServerPlayer player, String name) {
+        storeOriginalProfile(player);
+        setProfile(player, ProfileChange.empty(), ProfileChange.set(name), null);
     }
 
     private static Tuple<Boolean, Boolean> setProfile(ServerPlayer player, ProfileChange skinChange, ProfileChange usernameChange, Property targetSkin) {
@@ -368,9 +385,11 @@ public class ProfileManager {
     }
 
     public static void onPlayerDisconnect(ServerPlayer player) {
-        resetPlayer(player).thenRun(() -> {
-            originalSkins.remove(player.getUUID());
-            originalNames.remove(player.getUUID());
+        UUID uuid = player.getUUID();
+        TaskScheduler.scheduleTask(1, () -> {
+            if (PlayerUtils.getPlayer(uuid) != null) return;
+            originalSkins.remove(uuid);
+            originalNames.remove(uuid);
         });
     }
 
@@ -380,6 +399,10 @@ public class ProfileManager {
             return modifyProfile(player, ProfileChange.original(), ProfileChange.original());
         }
         return CompletableFuture.completedFuture(false);
+    }
+
+    public static String getOriginalName(UUID uuid) {
+        return originalNames.get(uuid);
     }
 
     public static boolean hasChangedName(ServerPlayer player) {

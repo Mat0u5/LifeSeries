@@ -1,6 +1,8 @@
 package net.mat0u5.lifeseries.compatibilities.voicechat;
 
+import de.maxhenkel.voicechat.Voicechat;
 import de.maxhenkel.voicechat.api.*;
+import de.maxhenkel.voicechat.api.events.ClientReceiveSoundEvent;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.PlayerConnectedEvent;
@@ -9,7 +11,12 @@ import de.maxhenkel.voicechat.api.opus.OpusDecoder;
 import de.maxhenkel.voicechat.api.opus.OpusEncoder;
 import de.maxhenkel.voicechat.api.packets.LocationalSoundPacket;
 import de.maxhenkel.voicechat.api.packets.MicrophonePacket;
+import de.maxhenkel.voicechat.intercompatibility.CommonCompatibilityManager;
+import de.maxhenkel.voicechat.voice.common.PlayerState;
+import de.maxhenkel.voicechat.voice.server.Server;
 import net.mat0u5.lifeseries.LifeSeries;
+import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.MuffledEffect;
+import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.ReverbEffect;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RadioEffect;
 import net.mat0u5.lifeseries.compatibilities.voicechat.soundeffects.RoboticVoice;
 import net.mat0u5.lifeseries.entity.triviabot.server.trivia.WildLifeTriviaHandler;
@@ -56,6 +63,19 @@ public class VoicechatMain implements VoicechatPlugin {
         registration.registerEvent(VoicechatServerStartedEvent.class, this::onServerStarted, 100);
         registration.registerEvent(MicrophonePacketEvent.class, this::onAudioPacket);
         registration.registerEvent(PlayerConnectedEvent.class, this::onPlayerConnected);
+        registration.registerEvent(ClientReceiveSoundEvent.EntitySound.class, this::onClientReceiveSound);
+        registration.registerEvent(ClientReceiveSoundEvent.LocationalSound.class, this::onClientReceiveSound);
+        registration.registerEvent(ClientReceiveSoundEvent.StaticSound.class, this::onClientReceiveSound);
+    }
+
+    private void onClientReceiveSound(ClientReceiveSoundEvent event) {
+        if (!ReverbEffect.isActive(event.getId()) && !MuffledEffect.isActive()) return;
+        try {
+            short[] audio = ReverbEffect.applyEffect(event.getId(), event.getRawAudio());
+            event.setRawAudio(MuffledEffect.applyEffect(event.getId(), audio));
+        } catch (Exception e) {
+            LifeSeries.LOGGER.error("Error processing audio", e);
+        }
     }
 
     public void onServerStarted(VoicechatServerStartedEvent event) {
@@ -69,6 +89,16 @@ public class VoicechatMain implements VoicechatPlugin {
 
     public static boolean isConnectedToSVC(UUID uuid) {
         return connectedPlayers.containsKey(uuid);
+    }
+
+    public static void updatePlayerName(ServerPlayer player) {
+        Server server = Voicechat.SERVER == null ? null : Voicechat.SERVER.getServer();
+        if (server == null) return;
+        PlayerState state = server.getPlayerStateManager().getState(player.getUUID());
+        String name = player.getScoreboardName();
+        if (state == null || name.equals(state.getName())) return;
+        state.setName(name);
+        PlayerUtils.getAllPlayers().forEach(CommonCompatibilityManager.INSTANCE::emitPlayerCompatibilityCheckSucceeded);
     }
 
 
@@ -118,9 +148,6 @@ public class VoicechatMain implements VoicechatPlugin {
     }
     private void roboticVoice(MicrophonePacketEvent event) {
         if (!LifeSeries.isSeason(Seasons.WILD_LIFE)) {
-            return;
-        }
-        if (!WildcardManager.isActiveWildcard(Wildcards.TRIVIA)) {
             return;
         }
         try {

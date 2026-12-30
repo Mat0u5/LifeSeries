@@ -5,6 +5,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 //? if >= 1.21.6
 import net.minecraft.client.animation.KeyframeAnimation;
@@ -130,13 +131,13 @@ public class SnailModel extends EntityModel<SnailRenderState> {
         this.animate(entity.clientData.idleAnimationState, SnailAnimations.idle, ageInTicks);
         this.animate(entity.clientData.startFlyAnimationState, SnailAnimations.startFly, ageInTicks);
         this.animate(entity.clientData.stopFlyAnimationState, SnailAnimations.stopFly, ageInTicks);
+        wiggle(entity.clientData.getChargeTime(ageInTicks));
 
         boolean parachuteHidden = !entity.clientData.glideAnimationState.isStarted();
         boolean propellerHidden = !entity.clientData.flyAnimationState.isStarted() && !entity.clientData.startFlyAnimationState.isStarted();
         boolean triviaHidden = !entity.isFromTrivia();
 
-        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
-        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+        hideFlyingParts(parachuteHidden, propellerHidden);
         //this.trivia.traverse().forEach(part -> part.hidden = triviaHidden);
     }
 
@@ -176,14 +177,23 @@ public class SnailModel extends EntityModel<SnailRenderState> {
         this.startFlyAnimation.apply(state.startFlyAnimationState, state.ageInTicks);
         this.stopFlyAnimation.apply(state.stopFlyAnimationState, state.ageInTicks);
         //?}
+        wiggle(state.chargeTime);
 
         boolean parachuteHidden = !state.glideAnimationState.isStarted();
         boolean propellerHidden = !state.flyAnimationState.isStarted() && !state.startFlyAnimationState.isStarted();
         boolean triviaHidden = !state.fromTrivia;
 
-        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
-        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+        hideFlyingParts(parachuteHidden, propellerHidden);
         //this.trivia.traverse().forEach(part -> part.hidden = triviaHidden);
     }
     //?}
+
+    private void wiggle(float chargeTime) {
+        this.main.yRot += Mth.sin(chargeTime * Mth.TWO_PI / 5) * 0.25F;
+    }
+
+    public void hideFlyingParts(boolean parachuteHidden, boolean propellerHidden) {
+        this.parachute.getAllParts().forEach(part -> part.skipDraw = parachuteHidden);
+        this.propeller.getAllParts().forEach(part -> part.skipDraw = propellerHidden);
+    }
 }

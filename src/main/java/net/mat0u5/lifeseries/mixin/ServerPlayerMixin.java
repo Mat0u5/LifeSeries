@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Either;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
+import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.BoogeymanAnonymizer;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLifeTriviaManager;
@@ -16,6 +17,7 @@ import net.mat0u5.lifeseries.utils.other.TaskScheduler;
 import net.mat0u5.lifeseries.utils.player.NicknameManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -32,6 +34,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -53,6 +56,11 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(value = ServerPlayer.class, priority = 1)
 @MixinEnvironment(type = MixinEnvironment.Env.MAIN)
 public class ServerPlayerMixin implements IPlayer {
+
+    @ModifyVariable(method = "sendChatMessage", at = @At("HEAD"), argsOnly = true)
+    private OutgoingChatMessage disguiseBoogeymanChat(OutgoingChatMessage message) {
+        return BoogeymanAnonymizer.disguiseChat((ServerPlayer) (Object) this, message);
+    }
 
     @Inject(method = "onEffectAdded", at = @At("TAIL"))
     private void onStatusEffectApplied(MobEffectInstance effect, Entity source, CallbackInfo ci) {

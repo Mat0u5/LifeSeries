@@ -159,6 +159,7 @@ dependencies {
 		compileOnly("maven.modrinth:appleskin:2.5.1+mc1.20.2")
 	}
 
+	compileOnly("maven.modrinth:entity-model-features:TwUPqq1C")
 	compileOnly("de.maxhenkel.voicechat:voicechat-api:2.5.27")
 	if (isValidVersion(prop("deps.voicechat"))) {
 		implementation ("maven.modrinth:simple-voice-chat:${prop("deps.voicechat")}")

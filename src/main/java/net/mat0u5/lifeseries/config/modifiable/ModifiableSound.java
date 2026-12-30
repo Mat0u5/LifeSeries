@@ -4,8 +4,9 @@ import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.minecraft.core.Holder;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -140,8 +141,8 @@ public enum ModifiableSound {
 	,WILDLIFE_SNAIL_PROPELLER(Seasons.WILD_LIFE, IdentifierHelper.lifeseries("wildlife_snail_propeller"))
 	,WILDLIFE_SNAIL_WALK(Seasons.WILD_LIFE, IdentifierHelper.lifeseries("wildlife_snail_walk"))
 
-	,PASTLIFE_SOCIETY(Seasons.PAST_LIFE, IdentifierHelper.lifeseries("pastlife_society"))
-	,PASTLIFE_SOCIETY_END_MEMBER(Seasons.PAST_LIFE, IdentifierHelper.lifeseries("pastlife_society_end_member"))
+	,PASTLIFE_SOCIETY(IdentifierHelper.lifeseries("pastlife_society"))
+	,PASTLIFE_SOCIETY_END_MEMBER(IdentifierHelper.lifeseries("pastlife_society_end_member"))
 
 	,NICELIFE_SANTABOT_INTRO(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_santabot_intro"))
 	,NICELIFE_SANTABOT_SUSPENSE(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_santabot_suspense"))
@@ -171,8 +172,105 @@ public enum ModifiableSound {
 	,NICELIFE_NICELIST_END(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_nicelist_end"))
 	,NICELIFE_NICELIST_VOTE_FAIL(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_naughtylist"))
 	,NICELIFE_NICELIST_WINNER(Seasons.NICE_LIFE, SoundEvents.FIREWORK_ROCKET_LAUNCH)
-	,NICELIFE_SNOWMAN_HIT(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_snowman_hit"))
-	,NICELIFE_SNOWMAN_GROWL(Seasons.NICE_LIFE, IdentifierHelper.lifeseries("nicelife_snowman_growl"))
+	,NICELIFE_SNOWMAN_HIT(IdentifierHelper.lifeseries("nicelife_snowman_hit"))
+	,NICELIFE_SNOWMAN_GROWL(IdentifierHelper.lifeseries("nicelife_snowman_growl"))
+
+	,FINALLIFE_BOOGEYMAN_JOIN(Seasons.FINAL_LIFE, SoundEvents.LIGHTNING_BOLT_THUNDER)
+	,FINALLIFE_BOOGEYMAN_HEARTBEAT(Seasons.FINAL_LIFE, SoundEvents.WARDEN_HEARTBEAT)
+	,FINALLIFE_INBETWEEN_ENTER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_enter"))
+	,FINALLIFE_INBETWEEN_EXIT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_inbetween_exit"))
+	,FINALLIFE_DIMENSION_LEAVE(Seasons.FINAL_LIFE, SoundEvents.PORTAL_TRIGGER)
+	,FINALLIFE_DIMENSION_LEAVE_CANCEL(Seasons.FINAL_LIFE, SoundEvents.BEACON_DEACTIVATE)
+	,FINALLIFE_FINAL_DEATH(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_final_death"))
+	,FINALLIFE_CREDITS(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_credits"))
+	,FINALLIFE_CREDITS_END(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_credits_end"))
+	,FINALLIFE_TRIVIA_INTRO(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_trivia_intro"))
+	,FINALLIFE_TRIVIA_SUSPENSE(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_suspense"))
+	,FINALLIFE_TRIVIA_SUSPENSE_END(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_suspense_end"))
+	,FINALLIFE_TRIVIA_CORRECT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_correct"))
+	,FINALLIFE_TRIVIA_INCORRECT(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_trivia_incorrect"))
+	//? if <= 1.20.2 {
+	/*,FINALLIFE_TRIVIA_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.ENDERMAN_TELEPORT)
+	*///?} else {
+	,FINALLIFE_TRIVIA_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
+	//?}
+	,FINALLIFE_ABILITY_GAIN(Seasons.FINAL_LIFE, SoundEvents.EXPERIENCE_ORB_PICKUP)
+	,FINALLIFE_ABILITY_LOSE(Seasons.FINAL_LIFE, SoundEvents.NOTE_BLOCK_DIDGERIDOO)
+	,FINALLIFE_SECOND_WIND_HEARTBEAT(Seasons.FINAL_LIFE, SoundEvents.WARDEN_HEARTBEAT)
+	,FINALLIFE_SHIELD_BASH(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXPLODE)
+	,FINALLIFE_STICKY_FEET(Seasons.FINAL_LIFE, SoundEvents.HONEY_BLOCK_SLIDE)
+	,FINALLIFE_GRAPPLING_CROSSBOW_SHOOT(Seasons.FINAL_LIFE, SoundEvents.CROSSBOW_SHOOT)
+	,FINALLIFE_GRAPPLING_CROSSBOW_HOOK(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_HIT_GROUND)
+	,FINALLIFE_GRAPPLING_CROSSBOW_PULL(Seasons.FINAL_LIFE, SoundEvents.CROSSBOW_LOADING_END)
+	,FINALLIFE_TRIDENT_PULL(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_RIPTIDE_1)
+	,FINALLIFE_TRIDENT_SPIN(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_RIPTIDE_1)
+	//? if <= 1.21.5 {
+	/*,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, SoundEvents.LEASH_KNOT_BREAK)
+	*///?} else {
+	,FINALLIFE_TRIDENT_SNAP(Seasons.FINAL_LIFE, SoundEvents.LEAD_BREAK)
+	//?}
+	,FINALLIFE_ABILITY_NO_FOOD(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EAT)
+	//~ if >= 1.21 'SoundEvents.BAT_TAKEOFF' -> 'SoundEvents.WIND_CHARGE_BURST' {
+	,FINALLIFE_AIR_JUMP(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
+	,FINALLIFE_DASH(Seasons.FINAL_LIFE, SoundEvents.WIND_CHARGE_BURST)
+	//~}
+	,FINALLIFE_ABILITY_SUMMON(Seasons.FINAL_LIFE, SoundEvents.WARDEN_EMERGE)
+	,FINALLIFE_ABILITY_SUMMON_SUN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_summon_sun"))
+	,FINALLIFE_ABILITY_SUMMON_CHERRY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_summon_cherry"))
+	,FINALLIFE_SNAIL_PROTECT_BLOCK(Seasons.FINAL_LIFE, SoundEvents.SHIELD_BLOCK)
+	,FINALLIFE_SNAIL_PROTECT_HIT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_ATTACK_KNOCKBACK)
+	,FINALLIFE_SNAIL_PROTECT_RETURN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)
+	,FINALLIFE_SNAIL_PROTECT_READY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
+	,FINALLIFE_SNAIL_PROTECT_ATTACK(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_attack"))
+	,FINALLIFE_SNAIL_PROTECT_BURN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_burn"))
+	,FINALLIFE_SNAIL_PROTECT_DROWN(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_drown"))
+	,FINALLIFE_SNAIL_PROTECT_FALL(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_fall"))
+	,FINALLIFE_SNAIL_PROTECT_FLY(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_fly"))
+	,FINALLIFE_SNAIL_PROTECT_LAVA(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_lava"))
+	,FINALLIFE_SNAIL_PROTECT_PROPELLER(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_propeller"))
+	,FINALLIFE_SNAIL_PROTECT_WALK(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("wildlife_snail_walk"))
+	,FINALLIFE_SNAIL_PROTECT_HURT(Seasons.FINAL_LIFE, SoundEvents.HOSTILE_HURT)
+	,FINALLIFE_SNAIL_PROTECT_DEATH(Seasons.FINAL_LIFE, SoundEvents.HOSTILE_DEATH)
+	//? if <= 1.20.2 {
+	/*,FINALLIFE_SNAIL_PROTECT_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.ENDERMAN_TELEPORT)
+	*///?} else {
+	,FINALLIFE_SNAIL_PROTECT_TELEPORT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
+	//?}
+	//? if <= 1.20.2 {
+	/*,FINALLIFE_INVISIBILITY_START(Seasons.FINAL_LIFE, SoundEvents.ENDERMAN_TELEPORT)
+	*///?} else {
+	,FINALLIFE_INVISIBILITY_START(Seasons.FINAL_LIFE, SoundEvents.PLAYER_TELEPORT)
+	//?}
+	,FINALLIFE_INVISIBILITY_WARNING(Seasons.FINAL_LIFE, SoundEvents.BEACON_POWER_SELECT)
+	//? if < 1.21 {
+	/*,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.ILLUSIONER_MIRROR_MOVE)
+	*///?} else {
+	,FINALLIFE_INVISIBILITY_END(Seasons.FINAL_LIFE, SoundEvents.VAULT_OPEN_SHUTTER)
+	//?}
+	//? if <= 1.20.3 {
+	/*,FINALLIFE_GROUND_POUND(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXPLODE)
+	*///?} else {
+	,FINALLIFE_GROUND_POUND(Seasons.FINAL_LIFE, SoundEvents.MACE_SMASH_GROUND)
+	//?}
+	,FINALLIFE_THROW_END_CRYSTALS(Seasons.FINAL_LIFE, SoundEvents.END_PORTAL_FRAME_FILL)
+	,FINALLIFE_SMOKE_SCREEN(Seasons.FINAL_LIFE, SoundEvents.GENERIC_EXTINGUISH_FIRE)
+	,FINALLIFE_PARRY_START(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_parry"))
+	,FINALLIFE_PARRY_HIT(Seasons.FINAL_LIFE, SoundEvents.SHIELD_BLOCK)
+	,FINALLIFE_SUMMON_VEXES(Seasons.FINAL_LIFE, SoundEvents.EVOKER_PREPARE_SUMMON)
+	,FINALLIFE_RIDE_RAVAGER_MOUNT(Seasons.FINAL_LIFE, SoundEvents.HORSE_SADDLE)
+	,FINALLIFE_RIDE_RAVAGER_DESPAWN(Seasons.FINAL_LIFE, SoundEvents.ITEM_PICKUP)
+	,FINALLIFE_RIDE_RAVAGER_MINING_MODE(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_ravager_mine"))
+	,FINALLIFE_RIDE_RAVAGER_NORMAL_MODE(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_ravager_normal"))
+	,FINALLIFE_RIDE_RAVAGER_LAND(Seasons.FINAL_LIFE, SoundEvents.RAVAGER_STEP)
+	,FINALLIFE_RIDE_RAVAGER_AMBIENT(Seasons.FINAL_LIFE, SoundEvents.RAVAGER_AMBIENT)
+	,FINALLIFE_RIDE_RAVAGER_HURT(Seasons.FINAL_LIFE, SoundEvents.RAVAGER_HURT)
+	,FINALLIFE_RIDE_RAVAGER_DEATH(Seasons.FINAL_LIFE, SoundEvents.RAVAGER_DEATH)
+	,FINALLIFE_RIDE_RAVAGER_STEP(Seasons.FINAL_LIFE, SoundEvents.RAVAGER_STEP)
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_THROW(Seasons.FINAL_LIFE, SoundEvents.TRIDENT_THROW)
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_HIT(Seasons.FINAL_LIFE, SoundEvents.PLAYER_ATTACK_STRONG)
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_BREAK(Seasons.FINAL_LIFE, SoundEvents.ITEM_BREAK)
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_AIR(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_fly_woosh"))
+	,FINALLIFE_ABILITY_THROWABLE_WEAPON_CHARGING(Seasons.FINAL_LIFE, IdentifierHelper.lifeseries("finallife_throw_pull"))
 	;
 
 	final String name;
@@ -213,14 +311,12 @@ public enum ModifiableSound {
 		this(season, SoundEvent.createVariableRangeEvent(sound));
 	}
 
-//~ if >= 26.4 'Holder.Reference<SoundEvent>' -> 'Holder<SoundEvent>' {
 	ModifiableSound(Holder<SoundEvent> soundRef) {
 		this(null, soundRef.value());
 	}
 	ModifiableSound(Seasons season, Holder<SoundEvent> soundRef) {
 		this(season, soundRef.value());
 	}
-//~}
 
 	ModifiableSound(Seasons season, SoundEvent sound) {
 		this.requiredSeason = season;
@@ -298,7 +394,7 @@ public enum ModifiableSound {
 		PlayerUtils.playSoundWithSourceToPlayers(players, source, soundEventOptional.get(), soundCategory, volume, pitch);
 	}
 
-	public void playFromWorld(ServerLevel world, final double x, final double y, final double z, final SoundSource source, final float volume, final float pitch) {
+	public void playFromWorld(Level world, final double x, final double y, final double z, final SoundSource source, final float volume, final float pitch) {
 		Optional<SoundEvent> soundEventOptional = this.get();
 		if (soundEventOptional.isEmpty()) return;
 		world.playSound(null, x, y, z, soundEventOptional.get(), source, volume, pitch);
@@ -308,6 +404,10 @@ public enum ModifiableSound {
 		Optional<SoundEvent> soundEventOptional = this.get();
 		if (soundEventOptional.isEmpty()) return;
 		entity.playSound(soundEventOptional.get(), volume, pitch);
+	}
+
+	public void stop(ServerPlayer player) {
+		player.connection.send(new ClientboundStopSoundPacket(IdentifierHelper.parse(getCurrentSoundId()), null));
 	}
 
 	public static void registerAllSounds() {

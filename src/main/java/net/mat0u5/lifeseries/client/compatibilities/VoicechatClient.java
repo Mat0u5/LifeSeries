@@ -5,10 +5,23 @@ import de.maxhenkel.voicechat.voice.client.ClientPlayerStateManager;
 
 public class VoicechatClient {
     public static boolean shouldBeMuted = false;
+    private static boolean unmuteAfterServerMute = false;
 
     public static void checkMute() {
         if (shouldBeMuted && !isMuted()) {
             setMuted(true);
+        }
+    }
+
+    public static void setServerMuted(boolean muted) {
+        if (muted) {
+            if (isMuted()) return;
+            unmuteAfterServerMute = true;
+            setMuted(true);
+        }
+        else if (unmuteAfterServerMute) {
+            unmuteAfterServerMute = false;
+            setMuted(false);
         }
     }
 

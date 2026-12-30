@@ -247,6 +247,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				"discord_url" to prop("mod.discord_url"),
 				"dependencies" to dependencies
 			)
+			inputs.properties(props)
+			inputs.property("breaks", breaks)
 
 			when {
 				isFabric -> {
@@ -568,7 +570,8 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 			replace ("net.minecraft.world.entity.monster.WitherSkeleton", "net.minecraft.world.entity.monster.skeleton.WitherSkeleton")
 			replace ("net.minecraft.world.entity.animal.horse.TraderLlama", "net.minecraft.world.entity.animal.equine.TraderLlama")
 			replace ("net.minecraft.world.entity.npc.WanderingTrader;", "net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;")
-	
+			replace ("net.minecraft.world.entity.projectile.AbstractArrow;", "net.minecraft.world.entity.projectile.arrow.AbstractArrow;")
+
 			replace ("GameRules.RULE_DAYLIGHT", "GameRules.ADVANCE_TIME")
 			replace ("GameRules.RULE_KEEPINVENTORY", "GameRules.KEEP_INVENTORY")
 			replace ("GameRules.RULE_ANNOUNCE_ADVANCEMENTS", "GameRules.SHOW_ADVANCEMENT_MESSAGES")
@@ -579,7 +582,6 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		}
 		stonecutter.replacements.string(stonecutter.eval(stonecutter.current.version, ">=26.1"), "!renames_26_1") {
 			replace ("GuiGraphics", "GuiGraphicsExtractor")
-			replace (".renderItem(", ".item(")
 			replace ("renderEntityInInventoryFollowsMouse(", "extractEntityInInventoryFollowsMouse(")
 			replace ("ClientCommandManager.argument", "ClientCommands.argument")
 			replace ("ClientCommandManager.literal", "ClientCommands.literal")
@@ -596,6 +598,7 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 		}
 		stonecutter.replacements.string(stonecutter.eval(stonecutter.current.version, ">=26.1"), "renames_26_1_volatile") {
 			replace ("render(", "extractRenderState(")
+			replace (".renderItem(", ".item(")
 			replace ("renderListItems(", "extractListItems(")
 			replace ("renderContent(", "extractContent(")
 			replace ("renderBackground(", "extractBackground(")

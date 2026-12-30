@@ -6,6 +6,9 @@ import net.mat0u5.lifeseries.mixin.PlayerListS2CPacketAccessor;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.FinalLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.SummonAbility;
 import net.mat0u5.lifeseries.seasons.season.secretlife.SecretLife;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
@@ -17,8 +20,12 @@ import net.mat0u5.matlib.utils.player.AttributeUtils;
 import net.minecraft.Optionull;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.RemoteChatSession;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +63,10 @@ public class PlayerUtils extends net.mat0u5.matlib.utils.player.PlayerUtils {
             return;
         }
         if (LifeSeries.isSeason(Seasons.SECRET_LIFE)) return;
+        if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+            AbilityManager.resetPlayerMaxHealth(player);
+            return;
+        }
         double currentMaxHealth = AttributeUtils.MAX_HEALTH.of(player).get();
         if (currentMaxHealth == 13 && WildLifeTriviaHandler.cursedHeartPlayers.contains(player.getUUID())) return;
         if (currentMaxHealth == SuperpowersWildcard.ZOMBIES_HEALTH.get() && Necromancy.isRessurectedPlayer(player)) return;
@@ -108,6 +119,22 @@ public class PlayerUtils extends net.mat0u5.matlib.utils.player.PlayerUtils {
         ((IPlayer) player).ls$message(text, true);
     }
 
+    public static void resendVisibleEquipment() {
+        if (server == null || !LifeSeries.isLogicalSide()) return;
+        for (ServerPlayer player : getAllPlayers()) {
+            List<Pair<EquipmentSlot, ItemStack>> equipment = new ArrayList<>();
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                equipment.add(Pair.of(slot, player.getItemBySlot(slot).copy()));
+            }
+            ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(player.getId(), currentSeason.filterVisibleEquipment(player, equipment));
+            //? if <= 1.21.6 {
+            /*getPlayerServerLevel(player).getChunkSource().broadcast(player, packet);
+            *///?} else {
+            getPlayerServerLevel(player).getChunkSource().sendToTrackingPlayers(player, packet);
+            //?}
+        }
+    }
+
     public static void updatePlayerLists() {
         if (server == null) return;
         if (currentSeason == null) return;
@@ -149,10 +176,22 @@ public class PlayerUtils extends net.mat0u5.matlib.utils.player.PlayerUtils {
     }
 
     public static boolean hidePlayerFrom(ServerPlayer receivingPlayer, ServerPlayer player) {
+        if (receivingPlayer == player) return false;
         if (receivingPlayer == null || player == null) return false;
         if (isFakePlayer(player)) return true;
+        if (hideFinalBoogeyPlayerFrom(receivingPlayer, player)) return true;
+        if (SummonAbility.isAwaitingSummon(player)) return true;
         if (hideDeadPlayerFrom(receivingPlayer, player)) return true;
         if (hideWatcherPlayerFrom(receivingPlayer, player)) return true;
+        return false;
+    }
+
+    private static boolean hideFinalBoogeyPlayerFrom(ServerPlayer receivingPlayer, ServerPlayer player) {
+        if (currentSeason instanceof FinalLife finalLife) {
+            if (finalLife.finalLifeBoogeymanManager.BOOGEYMAN_HIDE_IN_TAB.get() && finalLife.finalLifeBoogeymanManager.isBoogeyman(player)) {
+                return true;
+            }
+        }
         return false;
     }
 

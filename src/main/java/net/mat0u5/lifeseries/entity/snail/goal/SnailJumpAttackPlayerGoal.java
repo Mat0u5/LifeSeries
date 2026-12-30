@@ -14,6 +14,7 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
     private final Snail mob;
     @NotNull
     private Vec3 previousTargetPosition = Vec3.ZERO;
+    private static final int COMMIT_TO_JUMP_COOLDOWN = 8;
     private int attackCooldown = Snail.JUMP_COOLDOWN_SHORT;
     private int attackCooldown2 = 0;
     private static final Random rnd = new Random();
@@ -61,7 +62,7 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
             return false;
         }
 
-        if (attackCooldown <= 4) {
+        if (attackCooldown <= COMMIT_TO_JUMP_COOLDOWN) {
             return true;
         }
 
@@ -84,7 +85,6 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
             this.previousTargetPosition = boundEntity.position();
         }
         this.attackCooldown = Snail.JUMP_COOLDOWN_SHORT;
-        mob.setSnailAttacking(true);
     }
 
     @Override
@@ -100,12 +100,14 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
             attackCooldown2--;
             return;
         }
+        mob.setSnailAttacking(true);
 
         Entity boundEntity = mob.serverData.getBoundEntity();
+        mob.standStill = boundEntity != null && shouldStandStill(boundEntity);
         if (attackCooldown > 0) {
             attackCooldown--;
         }
-        if (attackCooldown == 4) {
+        if (attackCooldown == COMMIT_TO_JUMP_COOLDOWN) {
             mob.sounds.playAttackSound();
         }
         if (attackCooldown <= 0) {
@@ -118,6 +120,14 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
         }
     }
 
+    private boolean shouldStandStill(Entity target) {
+        boolean isTooFar = mob.distanceToSqr(target) > mob.serverData.getJumpRangeSquared() * 0.75;
+        double previousDistance = previousTargetPosition.subtract(mob.position()).horizontalDistance();
+        double distance = target.position().subtract(mob.position()).horizontalDistance();
+        boolean isRunningAway = distance - previousDistance > 0.3;
+        return !isTooFar && !isRunningAway;
+    }
+
     private void jumpAttackPlayer() {
         Entity boundEntity = mob.serverData.getBoundEntity();
         if (boundEntity == null) {
@@ -126,6 +136,7 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
 
         this.attackCooldown = Snail.JUMP_COOLDOWN_SHORT;
         this.attackCooldown2 = Snail.JUMP_COOLDOWN_LONG;
+        mob.setSnailAttacking(false);
 
         Vec3 mobVelocity = mob.getDeltaMovement();
         Vec3 relativeTargetPos = new Vec3(
@@ -134,7 +145,7 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
                 previousTargetPosition.z() - mob.getZ()
         );
 
-        if (rnd.nextInt(3) == 0) {
+        if (rnd.nextInt(2) == 0) {
             //Harder attack variant
             relativeTargetPos = new Vec3(
                     boundEntity.getX() - mob.getX(),
@@ -143,7 +154,7 @@ public final class SnailJumpAttackPlayerGoal extends Goal {
             );
         }
 
-        if (rnd.nextInt(6) == 0) {
+        if (rnd.nextInt(4) == 0) {
             //EVEN harder attack variant
             Vec3 targetVelocity = boundEntity.position().subtract(previousTargetPosition);
             relativeTargetPos = relativeTargetPos.add(targetVelocity.scale(3));

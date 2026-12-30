@@ -62,9 +62,11 @@ public class SubInManager {
             }
         }
 
+        currentSeason.preSubIn(player);
         savePlayer(player);
         subIns.add(new SubIn(playerProfile, targetProfile, startingLives));
         loadPlayer(player);
+        currentSeason.postSubIn(player);
 
         PlayerUtils.updatePlayerInventory(player);
         player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
@@ -102,6 +104,11 @@ public class SubInManager {
         String targetProfileName = getName(getSubstitutedPlayer(player.getUUID()));
         if (targetProfileName == null) return;
 
+        Integer subInLives = livesManager.getScoreLives(targetProfileName);
+        if (!CHANGE_NAME.get() && ProfileManager.hasChangedName(player) && subInLives != null) {
+            livesManager.setScore(getName(getSubstituterOriginal(player.getUUID())), subInLives);
+        }
+
         ProfileManager.ProfileChange skinChange = CHANGE_SKIN.get() ? ProfileManager.ProfileChange.set(targetProfileName) : ProfileManager.ProfileChange.original();
         ProfileManager.ProfileChange nameChange = CHANGE_NAME.get() ? ProfileManager.ProfileChange.set(targetProfileName) : ProfileManager.ProfileChange.original();
         ProfileManager.modifyProfile(player, skinChange, nameChange);
@@ -129,10 +136,14 @@ public class SubInManager {
                 ((IPlayer) player2).ls$message(ModifiableText.SUBIN_END_OTHER.get(getName(subIn.substituter())));
             }
 
+            if (player1 != null) currentSeason.preSubIn(player1);
+            if (player2 != null) currentSeason.preSubIn(player2);
             savePlayer(player1);
             subIns.remove(subIn);
             loadPlayer(player1);
             loadPlayer(player2);
+            if (player1 != null) currentSeason.postSubIn(player1);
+            if (player2 != null) currentSeason.postSubIn(player2);
             if (player1 != null) {
                 Integer startingLives = subIn.startingLives();
                 livesManager.setPlayerLives(player1, startingLives, true);
@@ -240,6 +251,11 @@ public class SubInManager {
         return getId(profile);
     }
 
+    public static String getLivesName(ServerPlayer player) {
+        GameProfile target = CHANGE_NAME.get() ? getSubstitutedPlayer(player.getUUID()) : null;
+        return target != null ? getName(target) : player.getScoreboardName();
+    }
+
     public static UUID getOrSub(ServerPlayer player) {
         GameProfile subinProfile = getSubstitutingPlayer(player.getUUID());
         if (subinProfile != null)  {
@@ -247,6 +263,8 @@ public class SubInManager {
         }
         return player.getUUID();
     }
+
+    //
     public static UUID subOrSubout(UUID uuid) {
         GameProfile subinProfile = getSubstitutingPlayer(uuid);
         if (subinProfile != null)  {

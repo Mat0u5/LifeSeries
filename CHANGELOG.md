@@ -1,1 +1,3 @@
-Updated to 26.4
+Added Final Life.
+New configs.
+Bug fixes.

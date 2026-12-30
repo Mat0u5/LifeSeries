@@ -32,9 +32,9 @@ Have questions, suggestions or bug fixes? Join the [Life Series Mod Discord serv
 ## Feature Complete
 This mod faithfully recreates all the seasons of the Life Series - everything works exactly as in the originals.
 
-| Third Life | Last Life | Double Life | Limited Life | Secret Life | **Wild Life** | Past Life | **Nice Life** |
-|------------|-----------|-------------|--------------|-------------|---------------|-----------|---------------|
-| Completed  | Completed | Completed   | Completed    | Completed   | Completed     | Completed | Completed     |
+| Third Life | Last Life | Double Life | Limited Life | Secret Life | **Wild Life** | Past Life | **Nice Life** | **Final Life** |
+|------------|-----------|-------------|--------------|-------------|---------------|-----------|---------------|----------------|
+| Completed  | Completed | Completed   | Completed    | Completed   | Completed     | Completed | Completed     | Completed      |
 
 All in a single mod. No more shady, unmaintained, buggy datapacks.
 
@@ -48,7 +48,7 @@ The [MatLib](https://modrinth.com/mod/matlib) library is a required dependency.
 
 [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) is recommended for social interactions.
 
-The mod is server-side required and optional client-side.
+The mod is server-side required and optional client-side, with the more complex seasons - Wild Life, Nice Life and Final Life also requiring the mod client-side.
 
 #### Client-side features
 While having the mod client-side is not required, having it adds a lot of cool features, such as:

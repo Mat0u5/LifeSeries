@@ -2,6 +2,11 @@ package net.mat0u5.lifeseries.seasons.blacklist;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.Superpowers;
 import net.mat0u5.lifeseries.seasons.season.wildlife.wildcards.wildcard.superpowers.SuperpowersWildcard;
 import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
@@ -160,16 +165,14 @@ public class Blacklist {
         List<Identifier> newList = new ArrayList<>();
 
         if (seasonConfig != null) {
-            if (!seasonConfig.SPAWNER_RECIPE.get()) {
-                newList.add(IdentifierHelper.lifeseries("spawner_recipe"));
-            }
-        }
-        if (!LifeSeries.isSeason(Seasons.LAST_LIFE)) {
-            newList.add(IdentifierHelper.lifeseries("moss_block_recipe"));
-            newList.add(IdentifierHelper.lifeseries("spore_blossom_recipe"));
-        }
-        if (!LifeSeries.isSeason(Seasons.LIMITED_LIFE)) {
-            newList.add(IdentifierHelper.lifeseries("magma_cream_recipe"));
+            blacklistRecipeIfDisabled(newList, seasonConfig.SPAWNER_RECIPE.get(), "spawner_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.NAME_TAG_RECIPE.get(), "name_tag_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.SADDLE_RECIPE.get(), "saddle_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.BUNDLE_RECIPE.get(), "bundle_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.TNT_RECIPE_VARIATION.get(), "tnt_recipe_variation");
+            blacklistRecipeIfDisabled(newList, seasonConfig.MOSS_BLOCK_RECIPE.get(), "moss_block_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.SPORE_BLOSSOM_RECIPE.get(), "spore_blossom_recipe");
+            blacklistRecipeIfDisabled(newList, seasonConfig.MAGMA_CREAM_RECIPE.get(), "magma_cream_recipe");
         }
 
         for (String itemId : loadRecipeBlacklist()) {
@@ -185,6 +188,12 @@ public class Blacklist {
 
         loadedRecipeBlacklist = newList;
         return newList;
+    }
+
+    private static void blacklistRecipeIfDisabled(List<Identifier> list, boolean enabled, String recipe) {
+        if (!enabled) {
+            list.add(IdentifierHelper.lifeseries(recipe));
+        }
     }
 
     public List<Block> getBlockBlacklist() {
@@ -435,6 +444,9 @@ public class Blacklist {
         if (player.isCreative() && CREATIVE_IGNORE_BLACKLIST.get()) return;
         if (itemStack.isEmpty()) return;
         if (itemStack.getItem() == Items.AIR) return;
+        if (ThrownWeaponManager.isBlacklistedFor(player, itemStack)) {
+            ThrownWeaponManager.removeThrowableWeaponNBT(itemStack);
+        }
         if (isBlacklistedItem(itemStack) && !ItemStackUtils.hasCustomComponentEntry(itemStack, "IgnoreBlacklist")) {
             itemStack.setCount(0);
             player.getInventory().tick();
@@ -455,6 +467,16 @@ public class Blacklist {
                 }
             }
             //?}
+            if (ItemStackUtils.hasCustomComponentEntry(itemStack, GrapplingCrossbowAbility.CROSSBOW_TAG)) {
+                if (AbilityManager.hasAbility(player, Abilities.GRAPPLING_CROSSBOW)) {
+                    remove = false;
+                }
+            }
+            if (ItemStackUtils.hasCustomComponentEntry(itemStack, TridentAbility.TRIDENT_TAG)) {
+                if (AbilityManager.hasAbility(player, Abilities.TRIDENT)) {
+                    remove = false;
+                }
+            }
             if (remove) {
                 itemStack.setCount(0);
                 player.getInventory().tick();

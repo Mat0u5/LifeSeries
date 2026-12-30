@@ -24,6 +24,25 @@ public class SimplePackets {
     public static final SimpleStringListPacket NICELIFE_TRIVIA_NONSLEEPING = new SimpleStringListPacket("NICELIFE_TRIVIA_NONSLEEPING");
     public static final SimpleStringListPacket NICELIFE_LIVE_VOTING = new SimpleStringListPacket("NICELIFE_LIVE_VOTING");
     public static final SimpleStringListPacket SOUND_BEHAVIORS = new SimpleStringListPacket("SOUND_BEHAVIORS");
+    public static final SimpleStringListPacket IN_BETWEEN_WINDOWS = new SimpleStringListPacket("IN_BETWEEN_WINDOWS");
+    public static final SimpleStringListPacket IN_BETWEEN_MEMORY_FILES = new SimpleStringListPacket("IN_BETWEEN_MEMORY_FILES");
+    public static final SimpleStringListPacket IN_BETWEEN_MEMORY_FILE_REQUEST = new SimpleStringListPacket("IN_BETWEEN_MEMORY_FILE_REQUEST");
+    public static final SimpleStringListPacket IN_BETWEEN_TRIVIA = new SimpleStringListPacket("IN_BETWEEN_TRIVIA");
+    public static final SimpleStringListPacket IN_BETWEEN_SOUNDS = new SimpleStringListPacket("IN_BETWEEN_SOUNDS");
+    public static final SimpleStringListPacket IN_BETWEEN_CHOICE_LABELS = new SimpleStringListPacket("IN_BETWEEN_CHOICE_LABELS");
+    public static final SimpleStringListPacket IN_BETWEEN_CREDITS = new SimpleStringListPacket("IN_BETWEEN_CREDITS");
+    public static final SimpleStringListPacket ACTIVE_ABILITIES = new SimpleStringListPacket("ACTIVE_ABILITIES");
+    public static final SimpleStringListPacket HEALTH_VISION = new SimpleStringListPacket("HEALTH_VISION");
+    public static final SimpleStringListPacket SECOND_WIND = new SimpleStringListPacket("SECOND_WIND");
+    public static final SimpleStringListPacket SHIELD_BASH_COOLDOWN = new SimpleStringListPacket("SHIELD_BASH_COOLDOWN");
+    public static final SimpleStringListPacket ABILITY_CHARGES = new SimpleStringListPacket("ABILITY_CHARGES");
+    public static final SimpleStringListPacket SHOULDER_SNAILS_INFO = new SimpleStringListPacket("SHOULDER_SNAILS_INFO");
+    public static final SimpleStringListPacket SMOKE_SCREEN_MUFFLED = new SimpleStringListPacket("SMOKE_SCREEN_MUFFLED");
+    public static final SimpleStringListPacket TRIDENT_LEADS = new SimpleStringListPacket("TRIDENT_LEADS");
+    public static final SimpleStringListPacket TRIDENT_SPIN = new SimpleStringListPacket("TRIDENT_SPIN");
+    public static final SimpleStringListPacket TRIDENT_COOLDOWN = new SimpleStringListPacket("TRIDENT_COOLDOWN");
+    public static final SimpleStringListPacket THROW_WEAPON_COOLDOWN = new SimpleStringListPacket("THROW_WEAPON_COOLDOWN");
+    public static final SimpleStringListPacket PARRY = new SimpleStringListPacket("PARRY");
 
     public static final SimpleStringPacket CURRENT_SEASON = new SimpleStringPacket("CURRENT_SEASON");
     public static final SimpleStringPacket SESSION_STATUS = new SimpleStringPacket("SESSION_STATUS");
@@ -35,6 +54,8 @@ public class SimplePackets {
     public static final SimpleStringPacket TEAM_NAME = new SimpleStringPacket("TEAM_NAME");
     public static final SimpleStringPacket TEAM_COLOR = new SimpleStringPacket("TEAM_COLOR");
     public static final SimpleStringPacket TRIVIA_GUI_TYPE = new SimpleStringPacket("TRIVIA_GUI_TYPE");
+    public static final SimpleStringPacket IN_BETWEEN_TRANSITION = new SimpleStringPacket("IN_BETWEEN_TRANSITION");
+    public static final SimpleStringPacket ABILITY_GAIN_MESSAGE = new SimpleStringPacket("ABILITY_GAIN_MESSAGE");
 
     public static final SimpleBooleanPacket PREVENT_GLIDING = new SimpleBooleanPacket("PREVENT_GLIDING");
     public static final SimpleBooleanPacket TABLIST_SHOW_EXACT = new SimpleBooleanPacket("TABLIST_SHOW_EXACT");
@@ -53,9 +74,11 @@ public class SimplePackets {
     public static final SimpleBooleanPacket LIMITED_LIFE_ACTIONBAR_TIME = new SimpleBooleanPacket("LIMITED_LIFE_ACTIONBAR_TIME");
     public static final SimpleBooleanPacket NICELIFE_DISABLE_SNOW = new SimpleBooleanPacket("NICELIFE_DISABLE_SNOW");
     public static final SimpleBooleanPacket SERVER_MINIMAL_ARMOR = new SimpleBooleanPacket("SERVER_MINIMAL_ARMOR");
+    public static final SimpleBooleanPacket BOOGEYMAN_HEARTBEAT = new SimpleBooleanPacket("BOOGEYMAN_HEARTBEAT");
 
     public static final SimpleDoublePacket PLAYER_MIN_MSPT = new SimpleDoublePacket("PLAYER_MIN_MSPT");
     public static final SimpleDoublePacket SIZESHIFTING_CHANGE = new SimpleDoublePacket("SIZESHIFTING_CHANGE");
+    public static final SimpleDoublePacket IN_BETWEEN_PATH_YAW = new SimpleDoublePacket("IN_BETWEEN_PATH_YAW");
 
     public static final SimpleLongPacket CURSE_SLIDING = new SimpleLongPacket("CURSE_SLIDING");
     public static final SimpleLongPacket SUPERPOWER_COOLDOWN = new SimpleLongPacket("SUPERPOWER_COOLDOWN");
@@ -71,6 +94,9 @@ public class SimplePackets {
     public static final SimpleIntegerPacket TRIVIA_TIMER = new SimpleIntegerPacket("TRIVIA_TIMER");
     public static final SimpleIntegerPacket VOTING_TIME = new SimpleIntegerPacket("VOTING_TIME");
     public static final SimpleIntegerPacket POWER_TJ_JUMPS = new SimpleIntegerPacket("POWER_TJ_JUMPS");
+    public static final SimpleIntegerPacket DASH_GHOSTS = new SimpleIntegerPacket("DASH_GHOSTS");
+    public static final SimpleIntegerPacket SUMMON_SUN = new SimpleIntegerPacket("SUMMON_SUN");
+    public static final SimpleIntegerPacket TRIGGER_ABILITY = new SimpleIntegerPacket("TRIGGER_ABILITY");
 
     public static final SimpleEmptyPacket HOLDING_JUMP = new SimpleEmptyPacket("HOLDING_JUMP");
     public static final SimpleEmptyPacket SUPERPOWER_KEY = new SimpleEmptyPacket("SUPERPOWER_KEY");
@@ -85,6 +111,15 @@ public class SimplePackets {
     public static final SimpleEmptyPacket REMOVE_SLEEP_SCREENS = new SimpleEmptyPacket("REMOVE_SLEEP_SCREENS");
     public static final SimpleEmptyPacket SUPERPOWER_SHOW_COOLDOWN = new SimpleEmptyPacket("SUPERPOWER_SHOW_COOLDOWN");
     public static final SimpleEmptyPacket LIFESKINS_RELOAD_START = new SimpleEmptyPacket("LIFESKINS_RELOAD_START");
+    public static final SimpleEmptyPacket IN_BETWEEN_LOADED = new SimpleEmptyPacket("IN_BETWEEN_LOADED");
+    public static final SimpleEmptyPacket IN_BETWEEN_CREDITS_EXIT = new SimpleEmptyPacket("IN_BETWEEN_CREDITS_EXIT");
+    public static final SimpleEmptyPacket SHIELD_BASH = new SimpleEmptyPacket("SHIELD_BASH");
+    public static final SimpleEmptyPacket AIR_JUMP = new SimpleEmptyPacket("AIR_JUMP");
+    public static final SimpleEmptyPacket DASH = new SimpleEmptyPacket("DASH");
+    public static final SimpleEmptyPacket GRAPPLING_TRIGGER = new SimpleEmptyPacket("GRAPPLING_CLICK");
+    public static final SimpleEmptyPacket TRIDENT_SPIN_TRIGGER = new SimpleEmptyPacket("TRIDENT_SPIN_TRIGGER");
+    public static final SimpleEmptyPacket TRIDENT_PULL_TRIGGER = new SimpleEmptyPacket("TRIDENT_PULL_TRIGGER");
+    public static final SimpleEmptyPacket THROW_WEAPON = new SimpleEmptyPacket("THROW_WEAPON");
 
 
     //public static final SimpleLongPacket _______ = new SimpleLongPacket("_______");

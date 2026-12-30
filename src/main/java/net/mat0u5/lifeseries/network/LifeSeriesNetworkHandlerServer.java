@@ -9,9 +9,22 @@ import net.mat0u5.lifeseries.config.modifiable.ModifiableSoundManager;
 import net.mat0u5.lifeseries.config.modifiable.ModifiableText;
 import net.mat0u5.lifeseries.network.packets.*;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.Abilities;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.AirJumpAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.DashAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.GrapplingCrossbowAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.ShieldBashAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.TridentAbility;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.abilities.weapons.ThrownWeaponManager;
 import net.mat0u5.lifeseries.seasons.season.Season;
 import net.mat0u5.lifeseries.seasons.season.Seasons;
 import net.mat0u5.lifeseries.seasons.season.doublelife.DoubleLife;
+import net.mat0u5.lifeseries.seasons.season.finallife.boogeyman.FinalLifeBoogeymanManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenFinalDeath;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.InBetweenManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.ability.AbilityManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.trivia.InBetweenTriviaManager;
+import net.mat0u5.lifeseries.seasons.season.finallife.inbetween.window.InBetweenFileSync;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLife;
 import net.mat0u5.lifeseries.seasons.season.limitedlife.LimitedLifeConfig;
 import net.mat0u5.lifeseries.seasons.season.nicelife.NiceLife;
@@ -44,7 +57,6 @@ import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.utils.player.LifeSkinsManager;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.lifeseries.utils.versions.VersionControl;
-import net.mat0u5.matlib.MatLib;
 import net.mat0u5.matlib.events.common.CommonRegistryEvents;
 import net.mat0u5.matlib.events.server.ServerNetworkEvents;
 import net.mat0u5.matlib.network.NetworkHandlerServer;
@@ -68,8 +80,6 @@ import java.util.*;
 
 import static net.mat0u5.lifeseries.LifeSeries.*;
 import static net.mat0u5.matlib.MatLib.server;
-import net.mat0u5.lifeseries.utils.player.*;
-import net.mat0u5.matlib.utils.player.*;
 
 //? if > 1.20.5 {
 import net.minecraft.network.DisconnectionDetails;
@@ -105,6 +115,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         PAYLOADS.put(SidetitlePacket.ID, SidetitlePacket::read);
         PAYLOADS.put(VoteScreenPayload.ID, VoteScreenPayload::read);
         PAYLOADS.put(LifeSkinsTexturePayload.ID, LifeSkinsTexturePayload::read);
+        PAYLOADS.put(InBetweenMemoryPayload.ID, InBetweenMemoryPayload::read);
     }
     *///?} else {
     public static final List<CustomPacketPayload.TypeAndCodec<? super RegistryFriendlyByteBuf, ? extends CustomPacketPayload>> PAYLOADS = List.of(
@@ -114,6 +125,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
             , new CustomPacketPayload.TypeAndCodec<>(SidetitlePacket.ID, SidetitlePacket.CODEC)
             , new CustomPacketPayload.TypeAndCodec<>(VoteScreenPayload.ID, VoteScreenPayload.CODEC)
             , new CustomPacketPayload.TypeAndCodec<>(LifeSkinsTexturePayload.ID, LifeSkinsTexturePayload.CODEC)
+            , new CustomPacketPayload.TypeAndCodec<>(InBetweenMemoryPayload.ID, InBetweenMemoryPayload.CODEC)
     );
     //?}
 
@@ -154,10 +166,19 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
     }
 
     public void initializeSimplePacketReceivers() {
+        SimplePackets.TRIGGER_ABILITY.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                if (payload.number() == 0 && FinalLifeBoogeymanManager.onTriggerKey(player)) return;
+                AbilityManager.onTriggerAbilityPacket(player, payload.number());
+            }
+        });
         SimplePackets.TRIVIA_ANSWER.setServerReceive((player, payload) -> {
             if (VersionControl.isDevVersion()) LifeSeries.LOGGER.info(TextUtils.formatString("[PACKET_SERVER] Received trivia answer (from {}): {}", player, payload.number()));
             if (LifeSeries.isSeason(Seasons.NICE_LIFE)) {
                 NiceLifeTriviaManager.handleAnswer(player, payload.number());
+            }
+            else if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                InBetweenTriviaManager.handleAnswer(player, payload.number());
             }
             else {
                 TriviaWildcard.handleAnswer(player, payload.number());
@@ -177,6 +198,52 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         SimplePackets.TRANSCRIPT.setServerReceive((player, payload) -> {
             ((IPlayer) player).ls$message(SessionTranscript.getTranscriptMessage());
         });
+        SimplePackets.IN_BETWEEN_MEMORY_FILE_REQUEST.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                InBetweenFileSync.onMemoryRequestPacket(player, payload.value());
+            }
+        });
+        SimplePackets.IN_BETWEEN_LOADED.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                InBetweenManager.onClientLoaded(player);
+            }
+        });
+        SimplePackets.IN_BETWEEN_CREDITS_EXIT.setServerReceive((player, payload) -> {
+            if (InBetweenManager.isInInBetween(player) && InBetweenFinalDeath.hasFinalDied(player)) {
+                InBetweenFinalDeath.exit(player);
+            }
+        });
+        SimplePackets.SHIELD_BASH.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.SHIELD_BASH) instanceof ShieldBashAbility ability) {
+                ability.bash(player);
+            }
+        });
+        SimplePackets.AIR_JUMP.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.AIR_JUMP) instanceof AirJumpAbility ability) {
+                ability.airJump(player);
+            }
+        });
+        SimplePackets.DASH.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.DASH) instanceof DashAbility ability) {
+                ability.dash(player);
+            }
+        });
+        SimplePackets.GRAPPLING_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.GRAPPLING_CROSSBOW) instanceof GrapplingCrossbowAbility ability) {
+                ability.onTrigger(player);
+            }
+        });
+        SimplePackets.TRIDENT_SPIN_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.TRIDENT) instanceof TridentAbility ability) {
+                ability.onTriggerSpinPacket(player);
+            }
+        });
+        SimplePackets.TRIDENT_PULL_TRIGGER.setServerReceive((player, payload) -> {
+            if (LifeSeries.isSeason(Seasons.FINAL_LIFE) && AbilityManager.getAbility(player, Abilities.TRIDENT) instanceof TridentAbility ability) {
+                ability.onPullPacket(player);
+            }
+        });
+        SimplePackets.THROW_WEAPON.setServerReceive((player, payload) -> ThrownWeaponManager.onThrowPacket(player));
         SimplePackets.SELECTED_WILDCARD.setServerReceive((player, payload) -> {
             if (PermissionManager.isAdmin(player)) {
                 Wildcards wildcard = Wildcards.getFromString(payload.value());
@@ -348,16 +415,19 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
                 List<TriviaQuestion> triviaQuestions = new ArrayList<>();
                 for (String questionStr : payload.value()) {
                     try {
+                        // question~~~correct answer indexes (comma separated, can be empty)~~~player (opt)~~~answers...
                         if (!questionStr.contains("~~~")) continue;
                         String[] splitQuestion = questionStr.split("~~~");
-                        if (splitQuestion.length < 3) continue;
+                        if (splitQuestion.length < 4) continue;
                         String questionText = splitQuestion[0];
-                        int correctAnswerIndex = Integer.parseInt(splitQuestion[1]);
+                        List<Integer> correctAnswers = TriviaQuestion.parseCorrectAnswerIndexes(splitQuestion[1]);
+                        correctAnswers.replaceAll(index -> index-1);
+                        String playerName = splitQuestion[2];
                         List<String> answers = new ArrayList<>();
-                        for (int i = 2; i < splitQuestion.length; i++) {
+                        for (int i = 3; i < splitQuestion.length; i++) {
                             answers.add(splitQuestion[i]);
                         }
-                        triviaQuestions.add(new TriviaQuestion(questionText, answers, correctAnswerIndex-1));
+                        triviaQuestions.add(new TriviaQuestion(questionText, answers, correctAnswers, playerName));
                     }catch(Exception e) {}
                 }
                 TriviaQuestionManager manager = null;
@@ -372,8 +442,11 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
                         manager = TriviaWildcard.hardTrivia;
                     }
                 }
-                else {
+                else if (LifeSeries.isSeason(Seasons.NICE_LIFE)){
                     manager = NiceLifeTriviaManager.triviaQuestions;
+                }
+                else if (LifeSeries.isSeason(Seasons.FINAL_LIFE)) {
+                    manager = InBetweenTriviaManager.triviaQuestions;
                 }
                 if (manager == null) return;
                 try {
@@ -525,24 +598,7 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         SimplePackets.SERVER_MINIMAL_ARMOR.sendToClient(!Season.DISABLE_MINIMAL_ARMOR_PACK.get(), players);
         SimplePackets.SOUND_BEHAVIORS.sendToClient(ModifiableSoundManager.getSoundBehaviorEntries(), players);
 
-        if (Season.skyColor != null) {
-            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode), String.valueOf((int)Season.skyColor.x), String.valueOf((int)Season.skyColor.y), String.valueOf((int)Season.skyColor.z)), players);
-        }
-        else {
-            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode)), players);
-        }
-        if (Season.fogColor != null) {
-            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode), String.valueOf((int)Season.fogColor.x), String.valueOf((int)Season.fogColor.y), String.valueOf((int)Season.fogColor.z)), players);
-        }
-        else {
-            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode)), players);
-        }
-        if (Season.cloudColor != null) {
-            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode), String.valueOf((int)Season.cloudColor.x), String.valueOf((int)Season.cloudColor.y), String.valueOf((int)Season.cloudColor.z)), players);
-        }
-        else {
-            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode)), players);
-        }
+        sendColorPackets(players);
 
         LifeSkinsManager.sendTeamNumUpdatesTo(players);
         if (blacklist != null) {
@@ -565,6 +621,28 @@ public class LifeSeriesNetworkHandlerServer implements RegistrableServer {
         }
 
         SimplePackets.NICELIFE_LIVE_VOTING_ENABLED.sendToClient(NiceLifeVotingManager.PUBLIC_VOTING.get(), players);
+        AbilityManager.sendUpdatePacket(players);
+    }
+
+    public static void sendColorPackets(List<ServerPlayer> players) {
+        if (Season.skyColor != null) {
+            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode), String.valueOf((int)Season.skyColor.x), String.valueOf((int)Season.skyColor.y), String.valueOf((int)Season.skyColor.z)), players);
+        }
+        else {
+            SimplePackets.SKYCOLOR.sendToClient(List.of(String.valueOf(Season.skyColorSetMode)), players);
+        }
+        if (Season.fogColor != null) {
+            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode), String.valueOf((int)Season.fogColor.x), String.valueOf((int)Season.fogColor.y), String.valueOf((int)Season.fogColor.z)), players);
+        }
+        else {
+            SimplePackets.FOGCOLOR.sendToClient(List.of(String.valueOf(Season.fogColorSetMode)), players);
+        }
+        if (Season.cloudColor != null) {
+            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode), String.valueOf((int)Season.cloudColor.x), String.valueOf((int)Season.cloudColor.y), String.valueOf((int)Season.cloudColor.z)), players);
+        }
+        else {
+            SimplePackets.CLOUDCOLOR.sendToClient(List.of(String.valueOf(Season.cloudColorSetMode)), players);
+        }
     }
 
     public static void sendUpdatePackets() {

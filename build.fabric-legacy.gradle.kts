@@ -23,7 +23,6 @@ platform {
 
 loom {
 	accessWidenerPath = rootProject.file("src/main/resources/aw/${stonecutter.current.version}.accesswidener")
-	val isJbr = System.getProperty("java.vendor")?.contains("JetBrains", ignoreCase = true) == true
 	runs.named("client") {
 		client()
 		ideConfigGenerated(false)
@@ -31,7 +30,6 @@ loom {
 		environment = "client"
 		programArgs("--username=Player")
 		configName = "Fabric Client"
-		if (isJbr) vmArg("-XX:+AllowEnhancedClassRedefinition")
 	}
 	runs.named("server") {
 		server()
@@ -39,8 +37,15 @@ loom {
 		runDir = "run/"
 		environment = "server"
 		configName = "Fabric Server"
-		if (isJbr) vmArg("-XX:+AllowEnhancedClassRedefinition")
 	}
+}
+
+tasks.withType<net.fabricmc.loom.task.RunGameTask>().configureEach {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(25)
+		vendor = JvmVendorSpec.JETBRAINS
+	}
+	jvmArgs("-XX:+AllowEnhancedClassRedefinition")
 }
 
 repositories {
@@ -64,6 +69,7 @@ dependencies {
 	modImplementation(libs.fabric.loader)
 	modCompileOnly("maven.modrinth:flashback:z0SX4zNw")
 	modCompileOnly("maven.modrinth:replaymod:1.21-2.6.23")
+	modCompileOnly("maven.modrinth:entity-model-features:WpwVKrAj")
 	modCompileOnly("de.maxhenkel.voicechat:voicechat-api:2.5.27") //TODO this is a patch for older versions of SVC
 	if (stonecutter.eval(stonecutter.current.version, "<=1.20")) {
 		compileOnly("maven.modrinth:appleskin:2.5.2+mc1.20.1")

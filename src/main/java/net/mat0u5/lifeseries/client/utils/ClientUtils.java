@@ -2,6 +2,8 @@ package net.mat0u5.lifeseries.client.utils;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
+import net.mat0u5.lifeseries.client.render.ClientRenderer;
+import net.mat0u5.lifeseries.utils.other.IdentifierHelper;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.mat0u5.lifeseries.utils.player.PlayerUtils;
 import net.mat0u5.matlib.MatLib;
@@ -13,12 +15,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Locale;
 
 //? if > 1.20 {
 import net.mat0u5.lifeseries.seasons.season.Seasons;
@@ -66,6 +71,42 @@ public class ClientUtils extends net.mat0u5.matlib.client.utils.ClientUtils {
     public static String getPlayerTeamNameOrPacket() {
         if (LifeSeriesClient.teamName != null && !LifeSeriesClient.teamName.isEmpty()) return LifeSeriesClient.teamName;
         return getPlayerTeamName();
+    }
+
+    @Nullable
+    public static Identifier customHeart(String texturePath) {
+        if (!ClientRenderer.lifeSkinsAllowedHearts.contains(texturePath)) return null;
+        HeartStyle style = heartStyle(getPlayerTeamColorOrPacket(), getPlayerTeamNameOrPacket());
+        if (style == null) return null;
+
+        String heartType = texturePath.replaceFirst("hud/heart/", "");
+        if (style.hardcore() && !heartType.startsWith("hardcore_")) heartType = "hardcore_" + heartType;
+        //? if <= 1.20 {
+        /*return IdentifierHelper.lifeseries("textures/gui/sprites/" + style.color() + "_" + heartType + ".png");
+        *///?} else {
+        return IdentifierHelper.lifeseries(style.color() + "_" + heartType);
+        //?}
+    }
+
+    public static Identifier getSkinTexture(PlayerInfo info) {
+        //? if <= 1.20 {
+        /*return info.getSkinLocation();
+        *///?} else if <= 1.21.6 {
+        /*return info.getSkin().texture();
+        *///?} else {
+        return info.getSkin().body().texturePath();
+        //?}
+    }
+
+    public record HeartStyle(String color, boolean hardcore) {}
+
+    @Nullable
+    public static HeartStyle heartStyle(@Nullable String teamColor, @Nullable String teamName) {
+        if (LifeSeries.modFullyDisabled() || teamColor == null || teamName == null) return null;
+        if (!ClientRenderer.lifeSkinsAllowedColors.contains(teamColor.toLowerCase(Locale.ROOT))) return null;
+        boolean hardcore = LifeSeriesClient.HARDCORE_HEARTS_ALL_LIVES || (LifeSeriesClient.HARDCORE_HEARTS_LAST_LIFE && teamName.equals("lives_1"));
+        if (!LifeSeriesClient.COLORED_HEARTS && !hardcore) return null;
+        return new HeartStyle(LifeSeriesClient.COLORED_HEARTS ? teamColor.toLowerCase(Locale.ROOT) : "red", hardcore);
     }
 
     //? if > 1.20.3 {

@@ -1,9 +1,11 @@
 package net.mat0u5.lifeseries.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.kikugie.fletching_table.annotation.MixinEnvironment;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.features.LifeSkinsClient;
+import net.mat0u5.lifeseries.client.features.abilities.ParryClient;
 import net.mat0u5.lifeseries.utils.other.OtherUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -30,7 +32,7 @@ public class AbstractClientPlayerMixin {
     @Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
     public void getSkinTextures(CallbackInfoReturnable<PlayerSkin> cir) {
     //?}
-        if (LifeSeries.modFullyDisabled()) return;
+        if (LifeSkinsClient.isDisabled()) return;
         AbstractClientPlayer abstrPlayer = (AbstractClientPlayer) (Object) this;
         UUID uuid = abstrPlayer.getUUID();
         if (uuid == null) return;
@@ -51,5 +53,11 @@ public class AbstractClientPlayerMixin {
                 cir.setReturnValue(lifeSkinsLocation);
             }
         }
+    }
+
+    @ModifyReturnValue(method = "getFieldOfViewModifier", at = @At("RETURN"))
+    private float modifyPov(float original) {
+        if (LifeSeries.modDisabled()) return original;
+        return ParryClient.modifyFov((AbstractClientPlayer) (Object) this, original);
     }
 }

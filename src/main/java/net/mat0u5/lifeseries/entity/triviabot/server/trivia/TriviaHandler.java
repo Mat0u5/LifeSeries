@@ -50,8 +50,10 @@ public abstract class TriviaHandler {
         bot.setInteractedWith(true);
     }
 
-    abstract Tuple<Integer, TriviaQuestion> generateTrivia(ServerPlayer boundPlayer);
-    abstract void setTimeBasedOnDifficulty(int difficulty);
+    public void copyTimers(TriviaHandler previous) {}
+
+    public abstract Tuple<Integer, TriviaQuestion> generateTrivia(ServerPlayer boundPlayer);
+    public abstract void setTimeBasedOnDifficulty(int difficulty);
 
     public InteractionResult interactMob(Player player, InteractionHand hand) {
         return InteractionResult.SUCCESS;
@@ -74,7 +76,7 @@ public abstract class TriviaHandler {
         if (bot.level().isClientSide()) return false;
         if (bot.submittedAnswer()) return false;
         bot.setSubmittedAnswer(true);
-        if (answer == question.getCorrectAnswerIndex()) {
+        if (question.isCorrectAnswer(answer)) {
             answeredCorrect();
         }
         else {

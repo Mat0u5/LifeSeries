@@ -161,20 +161,21 @@ public class VersionControl implements VersionTrackedMod {
      *   1.5.10-pre2
      *   1.5.10      -   1.5.10.8
      *   1.5.11-pre1
-     *   1.5.11      -   *
+     *   1.5.11      -   1.5.11.12
+     *   1.6.0       -   *
      */
 
     @Override
     public VersionCompatibility clientCompatibility() {
         // This is the version that the SERVER needs to have for the current client.
         if (LifeSeries.ISOLATED_ENVIRONMENT) return VersionCompatibility.equal(MOD_VERSION);
-        return VersionCompatibility.min("1.5.11");
+        return VersionCompatibility.min("1.6.0");
     }
 
     @Override
     public VersionCompatibility serverCompatibility() {
         // This is the version that the CLIENT needs to have for the current server.
         if (LifeSeries.ISOLATED_ENVIRONMENT) return VersionCompatibility.equal(MOD_VERSION);
-        return VersionCompatibility.min("1.5.11");
+        return VersionCompatibility.min("1.6.0");
     }
 }

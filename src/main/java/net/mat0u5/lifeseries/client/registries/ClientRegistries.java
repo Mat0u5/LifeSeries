@@ -2,6 +2,7 @@ package net.mat0u5.lifeseries.client.registries;
 
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.entity.angrysnowman.AngrySnowmanRenderer;
+import net.mat0u5.lifeseries.client.entity.grapplinghook.GrapplingHookRenderer;
 import net.mat0u5.lifeseries.client.entity.snail.SnailModel;
 import net.mat0u5.lifeseries.client.entity.snail.SnailRenderer;
 import net.mat0u5.lifeseries.client.entity.triviabot.TriviaBotModel;
@@ -11,6 +12,11 @@ import net.mat0u5.lifeseries.client.events.ClientKeybinds;
 import net.mat0u5.lifeseries.client.features.EntityRenderModifier;
 import net.mat0u5.lifeseries.client.features.LifeSkinsClient;
 import net.mat0u5.lifeseries.client.network.LifeSeriesNetworkHandlerClient;
+import net.mat0u5.lifeseries.client.particle.InBetweenRingAccentParticle;
+import net.mat0u5.lifeseries.client.particle.InBetweenBackgroundParticle;
+import net.mat0u5.lifeseries.client.particle.InBetweenSquareParticle;
+import net.mat0u5.lifeseries.client.particle.PoisonCritProvider;
+import net.mat0u5.lifeseries.client.particle.SecondWindSteamParticle;
 import net.mat0u5.lifeseries.client.particle.TriviaSpiritParticle;
 import net.mat0u5.lifeseries.client.render.ClientRenderer;
 import net.mat0u5.lifeseries.client.utils.ClientSounds;
@@ -26,6 +32,7 @@ import net.mat0u5.matlib.client.utils.TickRateSoundScaling;
 import net.mat0u5.matlib.events.EventResult;
 import net.mat0u5.matlib.events.common.CommonEntityEvents;
 import net.mat0u5.matlib.events.server.ServerLifecycleEvents;
+import net.minecraft.client.renderer.entity.RavagerRenderer;
 
 import java.util.List;
 
@@ -65,10 +72,20 @@ public class ClientRegistries {
 		ClientRegistryEvents.ENTITY_RENDERER.register(() -> List.of(
 				new RenderableEntity<>(MobRegistry.SNAIL, SnailRenderer::new),
 				new RenderableEntity<>(MobRegistry.TRIVIA_BOT, TriviaBotRenderer::new),
-				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new)
+				new RenderableEntity<>(MobRegistry.ANGRY_SNOWMAN, AngrySnowmanRenderer::new),
+				new RenderableEntity<>(MobRegistry.GRAPPLING_HOOK, GrapplingHookRenderer::new),
+				new RenderableEntity<>(MobRegistry.RIDE_RAVAGER, RavagerRenderer::new),
+				new RenderableEntity<>(MobRegistry.SNAIL_PROTECT, SnailRenderer::new)
 		));
 		ClientRegistryEvents.PARTICLE_PROVIDER.register(() -> List.of(
-				new ProvidedParticle<>(ParticleRegistry.TRIVIA_SPIRIT, new TriviaSpiritParticle.Provider())
+				new ProvidedParticle<>(ParticleRegistry.TRIVIA_SPIRIT, new TriviaSpiritParticle.Provider()),
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_BACKGROUND, new InBetweenBackgroundParticle.Provider("in_between_background")),
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_BACKGROUND_TRIVIA, new InBetweenBackgroundParticle.Provider("in_between_background_trivia")),
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_RING_ACCENT, new InBetweenRingAccentParticle.Provider()),
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_PATH, new InBetweenSquareParticle.Provider(InBetweenSquareParticle.NORMAL_SIZE)),
+				new ProvidedParticle<>(ParticleRegistry.IN_BETWEEN_PATH_SMALL, new InBetweenSquareParticle.Provider(InBetweenSquareParticle.SMALL_SIZE)),
+				new ProvidedParticle<>(ParticleRegistry.POISON_CRIT, new PoisonCritProvider()),
+				new ProvidedParticle<>(ParticleRegistry.SECOND_WIND_STEAM, new SecondWindSteamParticle.Provider())
 		));
 		ClientRegistryEvents.ENTITY_MODEL_LAYER_DEFINITION.register(() -> List.of(
 				new LayerDefinitionModel(SnailModel.SNAIL, SnailModel.getTexturedModelData()),

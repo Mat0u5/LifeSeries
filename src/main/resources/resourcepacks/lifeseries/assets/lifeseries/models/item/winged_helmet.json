@@ -2,7 +2,8 @@
 	"credit": "Made with Blockbench",
 	"texture_size": [32, 32],
 	"textures": {
-		"1": "lifeseries:item/winged_helmet"
+		"1": "lifeseries:item/winged_helmet",
+		"particle": "lifeseries:item/winged_helmet"
 	},
 	"elements": [
 		{

@@ -4,6 +4,20 @@ import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.client.utils.ClientSeasonChanger;
 import net.mat0u5.lifeseries.client.LifeSeriesClient;
 import net.mat0u5.lifeseries.client.compatibilities.VoicechatClient;
+import net.mat0u5.lifeseries.client.features.abilities.AirJumpClient;
+import net.mat0u5.lifeseries.client.features.abilities.DashClient;
+import net.mat0u5.lifeseries.client.features.abilities.GrapplingCrossbowClient;
+import net.mat0u5.lifeseries.client.features.abilities.InvisibilityClient;
+import net.mat0u5.lifeseries.client.features.abilities.TridentClient;
+import net.mat0u5.lifeseries.client.features.abilities.SummonClient;
+import net.mat0u5.lifeseries.client.features.abilities.ThrowEndCrystalsClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenChoicesClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenCreditsClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenEffectsClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenMemoryCache;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenSoundsClient;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenTransition;
+import net.mat0u5.lifeseries.client.features.inbetween.InBetweenWindowsClient;
 import net.mat0u5.lifeseries.client.gui.EmptySleepScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.NewQuizScreen;
 import net.mat0u5.lifeseries.client.gui.trivia.QuizScreen;
@@ -91,6 +105,13 @@ public class ClientEvents {
         checkReplayServer(null);
         LifeSeries.LOGGER.info("Client disconnected from server, clearing some client data.");
         LifeSeriesClient.resetClientData();
+        InBetweenWindowsClient.clear();
+        InBetweenChoicesClient.clear();
+        InBetweenEffectsClient.clear();
+        InBetweenSoundsClient.clear();
+        InBetweenTransition.stopTransition();
+        InBetweenMemoryCache.clear();
+        InBetweenCreditsClient.clear();
         ClientSeasonChanger.restoreLocalSeasonConfig();
         if (LifeSeries.modDisabled()) return;
     }
@@ -109,7 +130,11 @@ public class ClientEvents {
     public static void onClientTickStart(LocalPlayer player) {
         if (LifeSeries.modDisabled()) return;
         if (player != null) {
+            clearGroundJumpBoost(player);
             sendPackets(player);
+            DashClient.applyMotion(player);
+            GrapplingCrossbowClient.onTickHookMotion(player);
+            TridentClient.pullToTridentMotion(player);
         }
     }
 
@@ -125,7 +150,18 @@ public class ClientEvents {
 
             if (player != null) {
                 tryTripleJump(player);
+                AirJumpClient.tick(player);
+                DashClient.tick(player);
+                GrapplingCrossbowClient.tick(player);
+                SummonClient.tick(player);
+                ThrowEndCrystalsClient.tick(player);
+                InvisibilityClient.tick();
                 checkOnGroundFor(player);
+                InBetweenEffectsClient.tick(player);
+                InBetweenWindowsClient.tick(player);
+                InBetweenChoicesClient.tick(player);
+                InBetweenSoundsClient.tick(player);
+                InBetweenMemoryCache.tick();
                 if (!player.isSleeping() && (RenderUtils.getScreen() instanceof EmptySleepScreen || (RenderUtils.getScreen() instanceof NewQuizScreen quizScreen && !quizScreen.shouldCloseOnEsc()) || (RenderUtils.getScreen() instanceof QuizScreen quizScreenOld && !quizScreenOld.shouldCloseOnEsc()) || (RenderUtils.getScreen() instanceof VotingScreen votingScreen && votingScreen.requiresSleep))) {
                     RenderUtils.setScreen(null);
                 }
@@ -150,7 +186,7 @@ public class ClientEvents {
     }
 
     public static void spawnInvisibilityParticles(Minecraft client) {
-        if (!LifeSeriesClient.powerInvisParticles) return;
+        if (!LifeSeriesClient.powerInvisParticles || LifeSeries.isSeason(Seasons.FINAL_LIFE)) return;
         if (client.level == null) return;
         //? if <= 1.20.3 {
         /*if (client.level.random.nextInt(30) != 0) return;
@@ -267,6 +303,12 @@ public class ClientEvents {
         player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.MASTER, 0.25f, 1f, false);
         //?}
         SimplePackets.TRIPLE_JUMP.sendToServer(true);
+    }
+
+    private static void clearGroundJumpBoost(LocalPlayer player) {
+        if (LifeSeriesClient.tripleJumpActive && player.onGround() && hasTripleJumpEffect(player)) {
+            player.removeEffectNoUpdate(MobEffects.JUMP_BOOST);
+        }
     }
 
     private static boolean hasTripleJumpEffect(LocalPlayer player) {

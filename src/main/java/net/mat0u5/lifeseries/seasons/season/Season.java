@@ -1,5 +1,6 @@
 package net.mat0u5.lifeseries.seasons.season;
 
+import com.mojang.datafixers.util.Pair;
 import net.mat0u5.lifeseries.LifeSeries;
 import net.mat0u5.lifeseries.command.manager.CustomCommand;
 import net.mat0u5.lifeseries.config.SeasonConfig;
@@ -12,6 +13,7 @@ import net.mat0u5.lifeseries.entity.triviabot.TriviaBot;
 import net.mat0u5.lifeseries.events.Events;
 import net.mat0u5.lifeseries.network.LifeSeriesNetworkHandlerServer;
 import net.mat0u5.lifeseries.network.packets.simple.SimplePackets;
+import net.mat0u5.lifeseries.registries.EffectRegistry;
 import net.mat0u5.lifeseries.seasons.blacklist.Blacklist;
 import net.mat0u5.lifeseries.seasons.boogeyman.BoogeymanManager;
 import net.mat0u5.lifeseries.seasons.boogeyman.advanceddeaths.AdvancedDeathsManager;
@@ -46,6 +48,7 @@ import net.mat0u5.matlib.utils.player.PlayerReference;
 import net.mat0u5.matlib.utils.player.ScoreboardUtils;
 import net.mat0u5.matlib.utils.player.TeamUtils;
 import net.mat0u5.matlib.utils.world.LevelUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.OutgoingChatMessage;
@@ -56,10 +59,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.ElderGuardian;
@@ -74,6 +74,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.border.BorderStatus;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
@@ -124,6 +126,7 @@ public abstract class Season {
     private static final ConfigRef<Boolean> BROADCAST_LIFE_GAIN = ConfigRef.of(() -> LifeSeries.seasonConfig.BROADCAST_LIFE_GAIN);
     public final ConfigRef<Boolean> LOCATOR_BAR = ConfigRef.of(() -> LifeSeries.seasonConfig.LOCATOR_BAR);
     private final ConfigRef<Double> ADDITIONAL_WITHER_SKULL_RATE = ConfigRef.of(() -> LifeSeries.seasonConfig.ADDITIONAL_WITHER_SKULL_RATE);
+    public static final ConfigRef<Boolean> DISABLE_HELMET_RENDERING = ConfigRef.of(() -> LifeSeries.seasonConfig.DISABLE_HELMET_RENDERING); //Synced value
     public static Random rnd = new Random();
     public static Vec3 skyColor = null;
     public static boolean skyColorSetMode = false;
@@ -171,6 +174,9 @@ public abstract class Season {
 
     public abstract Seasons getSeason();
     public abstract SeasonConfig createConfig();
+
+    public void onConfigFilesReset() {
+    }
 
     public Blacklist createBlacklist() {
         return new Blacklist();
@@ -224,6 +230,7 @@ public abstract class Season {
         if (nether != null && nether.getWorldBorder().getStatus() == BorderStatus.STATIONARY) nether.getWorldBorder().setSize(seasonConfig.WORLDBORDER_NETHER_SIZE.get());
         if (end != null && end.getWorldBorder().getStatus() == BorderStatus.STATIONARY) end.getWorldBorder().setSize(seasonConfig.WORLDBORDER_END_SIZE.get());
         //?}
+        checkIncorrectSpawn();
 
         checkAdvanceTime();
         if (overworld != null) {
@@ -280,6 +287,33 @@ public abstract class Season {
         if (getSeason() != Seasons.SIMPLE_LIFE) {
             OtherUtils.executeCommand("/kill @e[type=wandering_trader,tag=SimpleLifeTrader]");
         }
+    }
+
+    public static void checkIncorrectSpawn() {
+        if (server == null || LifeSeries.modDisabled()) return;
+        ServerLevel overworld = server.overworld();
+        WorldBorder border = overworld.getWorldBorder();
+
+        //? if <= 1.20.3 {
+        /*BlockPos oldSpawn = new BlockPos(overworld.getLevelData().getXSpawn(), overworld.getLevelData().getYSpawn(), overworld.getLevelData().getZSpawn());
+        *///?} else if <= 1.21.6 {
+        /*BlockPos oldSpawn = overworld.getLevelData().getSpawnPos();
+        *///?} else {
+        LevelData.RespawnData respawnData = overworld.getLevelData().getRespawnData();
+        if (respawnData.dimension() != Level.OVERWORLD) return;
+        BlockPos oldSpawn = respawnData.pos();
+        //?}
+        if (border.isWithinBounds(oldSpawn)) return;
+
+        BlockPos center = BlockPos.containing(border.getCenterX(), 0, border.getCenterZ());
+        overworld.getChunk(center);
+        BlockPos newSpawnPos = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, center);
+        //? if <= 1.21.6 {
+        /*overworld.setDefaultSpawnPos(newSpawnPos, overworld.getLevelData().getSpawnAngle());
+        *///?} else {
+        overworld.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, newSpawnPos, respawnData.yaw(), respawnData.pitch()));
+        //?}
+        LifeSeries.LOGGER.info("Moved world spawn from {} (outside border) to {}.", oldSpawn.toShortString(), newSpawnPos.toShortString());
     }
 
     public void reload() {
@@ -391,8 +425,8 @@ public abstract class Season {
     }
 
     private void reloadPlayerTeam(ServerPlayer player, boolean waited) {
-        if (TEAMS_SYSTEM_DISABLED.get()) return;
         if (player == null) return;
+        if (isTeamsSystemDisabledFor(player)) return;
 
         if (!player.isAlive() && !waited) {
             PlayerReference ref = PlayerReference.of(player);
@@ -407,6 +441,16 @@ public abstract class Season {
             TeamUtils.addEntityToTeam(team, player);
             playerChangedTeam(player);
         }
+    }
+
+    public boolean isTeamsSystemDisabledFor(ServerPlayer player) {
+        if (TEAMS_SYSTEM_DISABLED.get()) return true;
+        //? if <= 1.21.11 {
+        /*if (player.getTags().contains("lifeseries_disable_teams")) return true;
+        *///?} else {
+        if (player.entityTags().contains("lifeseries_disable_teams")) return true;
+        //?}
+        return false;
     }
 
     public void playerChangedTeam(ServerPlayer player) {
@@ -598,11 +642,15 @@ public abstract class Season {
             onPlayerDiedNaturally(player, source);
         }
         DatapackIntegration.EVENT_PLAYER_DEATH.trigger(new DatapackIntegration.Events.MacroEntry("Player", player.getScoreboardName()));
-        if (!DatapackIntegration.EVENT_PLAYER_DEATH.isCanceled() && livesManager.canChangeLivesNaturally(player) && ((IPlayer) player).ls$hasAssignedLives()) {
+        if (!DatapackIntegration.EVENT_PLAYER_DEATH.isCanceled() && livesManager.canChangeLives(player) && ((IPlayer) player).ls$hasAssignedLives()) {
             if (killedByPlayer || !livesManager.LIVES_LOSE_KILLS_ONLY.get()) {
                 ((IPlayer) player).ls$removeLife();
             }
         }
+    }
+
+    public EventResult onPlayerPreDeath(ServerPlayer player, DamageSource source) {
+        return EventResult.PASS;
     }
 
     public void onPlayerDiedNaturally(ServerPlayer player, DamageSource source) {
@@ -653,7 +701,7 @@ public abstract class Season {
                 new DatapackIntegration.Events.MacroEntry("Killer", killer.getScoreboardName()),
                 new DatapackIntegration.Events.MacroEntry("Victim", victim.getScoreboardName())
         ));
-        if (!DatapackIntegration.EVENT_CLAIM_KILL.isCanceled() && !isBoogeyCure && livesManager.canChangeLivesNaturally()) {
+        if (!DatapackIntegration.EVENT_CLAIM_KILL.isCanceled() && !isBoogeyCure && canGainLifeFromKill(killer, victim)) {
             tryClaimKillLifeGain(killer, victim);
         }
 
@@ -663,9 +711,13 @@ public abstract class Season {
         killer.awardKillScore(victim, killer.damageSources().playerAttack(killer));
         //?}
 
-        if (livesManager.LIVES_LOSE_KILLS_ONLY.get()) {
+        if (livesManager.LIVES_LOSE_KILLS_ONLY.get() && livesManager.canChangeLives(victim)) {
             ((IPlayer) victim).ls$removeLife();
         }
+    }
+
+    public boolean canGainLifeFromKill(ServerPlayer killer, ServerPlayer victim) {
+        return livesManager.canChangeLives(killer) && !livesManager.isExcludedFromLivesSystem(victim);
     }
 
     public void tryClaimKillLifeGain(ServerPlayer killer, ServerPlayer victim) {
@@ -701,6 +753,7 @@ public abstract class Season {
     }
 
     public void onPlayerDamage(ServerPlayer player, DamageSource source, float amount) {
+        EffectRegistry.poisonAttack(source.getEntity(), player);
         DatapackIntegration.EVENT_PLAYER_TAKE_DAMAGE.trigger(List.of(
                 new DatapackIntegration.Events.MacroEntry("Player", player.getScoreboardName()),
                 new DatapackIntegration.Events.MacroEntry("Amount", String.valueOf(amount))
@@ -748,7 +801,7 @@ public abstract class Season {
         SessionTranscript.onPlayerKilledByPlayer(victim, killer);
 
         DatapackIntegration.EVENT_PLAYER_PVP_KILLED.trigger(eventMacros);
-        if (!DatapackIntegration.EVENT_PLAYER_PVP_KILLED.isCanceled() && !isBoogeyCure && isAllowedToAttack && livesManager.canChangeLivesNaturally()) {
+        if (!DatapackIntegration.EVENT_PLAYER_PVP_KILLED.isCanceled() && !isBoogeyCure && isAllowedToAttack && canGainLifeFromKill(killer, victim)) {
             tryKillLifeGain(killer, victim);
         }
     }
@@ -889,6 +942,7 @@ public abstract class Season {
     }
 
     public void onAttackEntity(ServerPlayer player, Level level, Entity entity) {
+        EffectRegistry.poisonAttack(player, entity);
     }
 
     public void onUpdatedInventory(ServerPlayer player, Inventory inventory) {
@@ -899,6 +953,12 @@ public abstract class Season {
 
     public void usernameChanged(ServerPlayer player) {
 
+    }
+
+    public void preSubIn(ServerPlayer player) {
+    }
+
+    public void postSubIn(ServerPlayer player) {
     }
 
     public void mutedPlayersChat(ServerPlayer sender, PlayerChatMessage message) {
@@ -913,5 +973,23 @@ public abstract class Season {
                 player.sendChatMessage(outgoingChatMessage, true, bind);
             }
         }
+    }
+
+    public List<Pair<EquipmentSlot, ItemStack>> filterVisibleEquipment(Entity entity, List<Pair<EquipmentSlot, ItemStack>> equipment) {
+        if (LifeSeries.isClientOrDisabled()) return equipment;
+        if (!(entity instanceof ServerPlayer player)) return equipment;
+
+        List<Pair<EquipmentSlot, ItemStack>> result = new ArrayList<>(equipment.size());
+        for (Pair<EquipmentSlot, ItemStack> entry : equipment) {
+            EquipmentSlot slot = entry.getFirst();
+            boolean hide = shouldHideEquipment(player, slot, entry.getSecond());
+            result.add(hide ? Pair.of(slot, ItemStack.EMPTY) : entry);
+        }
+        return result;
+    }
+
+    public boolean shouldHideEquipment(ServerPlayer player, EquipmentSlot slot, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return false;
+        return DISABLE_HELMET_RENDERING.get() && slot == EquipmentSlot.HEAD && OtherUtils.isHelmet(stack);
     }
 }

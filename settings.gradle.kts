@@ -88,6 +88,7 @@ stonecutter {
 			// Main Fabric versions, this is the recommended setting for development
 			match("27.1", "fabric")
 			match("26.4", "fabric")
+			match("26.3", "fabric")
 			match("26.1", "fabric")
 			match("1.21.11", "fabric")
 			match("1.21", "fabric")
